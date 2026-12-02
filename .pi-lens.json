@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/apmantza/pi-lens/master/docs/schema/pi-lens-config-v1.json",
+  "format": {
+    "enabled": false
+  },
+  "rules": {
+    "python-hardcoded-secrets": {
+      "ignorePaths": [
+        "sms_tool/**",
+        "tests/**"
+      ]
+    },
+    "python-unsafe-regex": {
+      "ignorePaths": [
+        "sms_tool/**",
+        "tests/**"
+      ]
+    }
+  },
+  "ignore": [
+    "sms_tool/sentinel/runtime/**",
+    "native/*/target/**",
+    "rust/*/target/**",
+    "rust/*/.rust-anything/**",
+    "rust/*/python/**",
+    "scripts/**",
+    "dist/**",
+    "runtime/**",
+    "sessions/**",
+    ".dotnet/**",
+    ".workbuddy/**",
+    ".workbuddy-ai/**",
+    "SmsWorkbench/bin/**",
+    "SmsWorkbench/obj/**",
+    "SmsWorkbench.Contracts/bin/**",
+    "SmsWorkbench.Contracts/obj/**",
+    "tests/**/bin/**",
+    "tests/**/obj/**"
+  ]
+}

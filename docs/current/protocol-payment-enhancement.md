@@ -1,0 +1,176 @@
+# Protocol Payment Architecture
+
+> **Scope.** 现行契约。设计提案与改动前的 recon 已归档到
+> [`docs/audits/plans/plan-2026-10-06-protocol-payment-enhancement.md`](../audits/plans/plan-2026-10-06-protocol-payment-enhancement.md)。
+> 本文只描述当前代码实际如何路由、执行与归一提链结果。
+
+## 1. Shared Flow Executor And Routing
+
+Protocol-payment extraction now uses three common modules:
+
+- `payment/flow.py` defines the canonical stage vocabulary and method profiles.
+- `payment/routing.py` compiles named pools and stage routes into one immutable, redacted `PaymentRoutePlan`.
+- `payment/executor.py` owns execution states, cancellation/unknown outcomes, normalization, and progress history.
+
+CLI and batch paths compile the route plan before JIT authentication and pass
+the same object through probes, retries, adapters, and transports. Checkout and
+Approve legacy pools are still accepted, but selection and country-session
+rotation are centralized in the planner.
+
+## 2. Paylink Extraction Server Migration
+
+The legacy in-repo source extractors (the former protocol-payment subprocess
+tree, UPI link package, PayPal link package, wallet package, OAICS provider,
+subprocess adapter layer, and regional payment adapter) have been retired. All
+15 catalog payment methods now dispatch through the single `extract_server`
+adapter (`sms_tool/pay_link/registry.py` → `sms_tool/pay_link/extract_server.py`),
+while `sms_tool/payment/capability.py` and `sms_tool/payment/qualification.py` remain in-tree
+for read-only capability and payment-qualification checks.
+
+## 3. Native Protocol Card Payment
+
+Offline codecs and protocol card-payment workflows live in focused modules under `sms_tool/payment/`:
+
+- `payment/protocol_codec.py` owns Hosted Checkout `rv_timestamp` encode/decode, Stripe.js build-field extraction, deep quote parsing, billing catalog lookups (`BILLING_REGIONS` — also the single source for shared markets in `checkout_contract.COUNTRY_BROWSER_PROFILES`), card secret scrubbing, and Stripe outcome classification (with optional PyO3 acceleration via `rust/protocol-payment-rs/`, **9.4×** geometric mean, pure-Python fallback preserved, zero network I/O, zero CAPTCHA solving). Transport interruptions (`payment_outcome_unknown`) and HTTP 408/5xx gateway errors during `/confirm` classify as `unknown` (requiring reconciliation), while HTTP 429 classifies as `confirm_error` rather than `card_declined`.
+- `payment/protocol_pay.py` (with sibling `protocol_pay_common.py`, `protocol_pay_hosted.py`, and `protocol_pay_custom.py`) owns the protocol card-payment execution flow and result assembly, dispatched via CLI (`--protocol-card-pay` / `--protocol-card-quote` / `--protocol-read-only`, `sms_tool/commands/payment.py`) and the desktop `ProtocolCardPaymentWindow` (`SmsWorkbench/Views/ProtocolCardPaymentWindow.xaml` + `ProtocolCardPaymentViewModel`).
+- Key safety and contract guarantees:
+  - **Durable idempotency (`PaymentOperationStore`)**: non-read-only runs record `side_effect_started` before `/confirm` leaves the process; completed or `unknown` runs block blind replay until reconciled, while conclusive non-paid outcomes (`card_declined`, `challenge_required`, `request_rejected`) remain retryable with a replacement card.
+  - **Hosted amount-mismatch recovery**: on `checkout_amount_mismatch`, Hosted Checkout re-quotes, refreshes `amount_minor`, `eid`, and `checkout_config_id`, and classifies any secondary confirmation error through the same structured formatter.
+  - **`oaics_` Custom Checkout parity**: `execute_protocol_card_payment` forwards billing `country` cleanly into `/checkout/taxes`, fails fast if an existing `pm_` ID is supplied without card details, returns structured read-only quotes (`ok=True`, `status="read_only"`, `amount_minor`, `currency`), polls settlement briefly after Stripe intent confirmation, and recognizes any active non-free paid plan.
+  - **Cross-language contract locks**: `tests/governance/test_protocol_payment_contracts_parity.py` locks Stripe zero-decimal currencies across Python, Rust (`protocol-payment-rs`), and C# (`ProtocolCardPaymentModels.cs`, 16 currencies excluding 2-decimal `IDR`), as well as the 25-region billing catalog and shared Python country/currency/locale tables.
+
+## 4. 支付资格查询（read-only）
+
+`payment/qualification.py` answers “can this account reach a zero-due Checkout
+for a method its **exit country** supports?”. It creates a Checkout and calls
+Stripe init, then stops; it never creates a payment method, confirms, or
+approves. The batch wrapper is `payment/qualification_batch.py`; persistence is
+`store/markers.mark_payment_qualification_status` and the desktop reads
+`payment_qualification_display` / `_state`.
+
+Load-bearing rules:
+
+* **Country comes from a measurement, not a hint.** `_measured_country` calls
+  the shared resolver with `hint=""` and `need_timezone=True`; a hint-only
+  answer is rejected. The server compares `billing_details.country` with the
+  request's egress, so trusting `region-XX` is exactly the
+  `Billing country must match request country` failure this probe exists to
+  prevent.
+* **One Checkout per probed *contract*, not per method.**
+  `CheckoutRequestContract.checkout_payload()` carries only
+  `billing_details.country/currency`, plan, entry point and the promo campaign —
+  **not** the payment method — so a per-method loop bought the same answer twice
+  (measured 2026-10-27: `grabpay` and `direct_card` from a PH exit send byte-identical
+  creates). `_contract_key` groups candidates by (probe transport, country, currency);
+  the first probe's published-method inventory answers the rest, and those rows are
+  marked `evidence_source=shared_checkout` + `derived_from`. Only the *availability*
+  differs between them — the currency/zero-due verdict is contract-level, which is
+  exactly the split `build_capability_probe_result` already makes. A method that is
+  not in the published list is a conclusive `payment_method_unavailable`, not a
+  failure. PayPal and GCash own separate probes, so they never share a checkout;
+  evidence without a method list (a failure, an unnamed `oaics` channel id) is
+  never used to derive. `payment_qualification.probe_all_methods` (CLI
+  `--payment-qualification-all-methods`) is the diagnostic grid: every method pays
+  for its own create. The default still stops at the first eligible *probe*; the
+  siblings of that same contract are reported from the one answer it already got.
+* **Unknown method ids are rows, not exceptions.** `_select_candidates` emits
+  an `unknown_method` row and the probe continues.
+* **Country-agnostic methods use the exit currency, and refuse an unknown one.**
+  `direct_card` / `paypal` take `payment.wire.CURRENCY_MAP[country]`. When the exit
+  country is not in that map there is no valid billing currency, so the method is
+  skipped as `currency_unknown` (badge 币种未知, state `unknown`) instead of being
+  billed in the catalogue default (PH/PHP) and paying for a guaranteed rejection
+  reported as 检测失败.
+* **Per-method errors are proxy-redacted before persistence.**
+  `_safe_error` masks `http(s)` and `socks5` URL credentials; `_run_method`
+  scrubs the exact candidate proxy as a second gate.
+* **Egress attribution is retained.** Batch rows carry
+  `proxy_fingerprint` / `proxy_host` / `proxy_attempts` (credential-free) for
+  “which exit produced this verdict” diagnosis.
+* **The batch breaker uses the shared vocabulary.** `_env_failure_class`
+  returns `network` for transport/risk blocks and `account` for an invalid AT;
+  `BatchCircuitBreaker` only trips on `network` / `auth_state`.
+* **Stripe is a separate egress gate, and no longer a hard one.**
+  `_stripe_preflight` probes `https://api.stripe.com/` through the candidate
+  pool before any account. A proxy can answer `chatgpt.com` with 200 and still
+  deny Stripe at the tunnel (measured 2026-10-27: all nine proxylane exits
+  returned `503 Target host denied`). A failed preflight now **warns and keeps
+  going** (`batch_warning` + `summary.warnings` + first denial host/status),
+  because the `oaics_` custom checkout answers without Stripe — measured the
+  same day, one account returned `可用·PayPal` that way through the very pool
+  that denied Stripe. `stripe_preflight: "strict"` restores the hard abort
+  (`abort_reason=stripe_unreachable`), `false` skips the probe, and a selection
+  whose previous verdicts were all `oaics_` skips it automatically
+  (`reason=oaics_only`).
+* **A dedicated pool is tried first.**
+  `payment_qualification.proxy_pool` (or `proxy.lanes.payment_qualification`)
+  is passed as *explicit* egress input, so it outranks the registration proxy
+  that the desktop always also passes; the desktop pool stays as a fallback.
+  When empty, the promotion lane is used unchanged. This exists because the
+  registration pool is a ChatGPT edge, not a Stripe edge.
+* **Rotation moves exactly one step per attempt.** The batch resolves the whole
+  egress order once (`_routing_inputs`: dedicated pool, then the desktop route)
+  and hands one candidate per attempt with `pinned_proxy=True`, which puts that
+  candidate at the head instead of letting the dedicated pool demote it. Without
+  the flag the single-account probe's dedicated-pool promotion (the rule above)
+  made every rotation re-dial `dedicated[0]`: `max_proxy_attempts` was a no-op
+  and `proxy_host` named an exit that was never used. The single-account/CLI path
+  keeps the promotion, because there the caller hands the *desktop* proxy.
+* **An exit refusal has its own state.** `egress_denied` (markers: `Target host
+  denied` / `Tunnel connection failed` / `403 forbidden ip` / `407`) sits between
+  `auth_invalid` and the generic `probe_failed`, both in `qualification_state`
+  and in `_aggregate_state`. The badge reads 出口被拒, `_summary` and the
+  completion line carry an `出口被拒 N` counter (so the counters add up to
+  `total`), the desktop result dialog counts it separately, and the batch
+  breaker treats it as `network`. Before this it was indistinguishable from a
+  dead token or an unavailable method.
+* **A proven-dead pool is not re-dialled.** `_retryable_transport` treats
+  `egress_denied` as exit-level (another exit may differ in a mixed pool), but
+  `_probe_with_rotation` stops after the first denial when the batch preflight
+  already found 0/N Stripe-reachable candidates. Measured 2026-10-27: two
+  accounts burnt 3 attempts each (54 s + 43 s) against a pool the preflight had
+  just proven dead. A risk refusal (`400 unusual activity`) keeps rotating: it
+  happens on `chatgpt.com` and *is* exit-dependent. The rule "an HTTP answer
+  proves the exit worked, so do not rotate" reads `status_code`, which
+  `check_payment_qualification` now carries from the first non-eligible row
+  (`_method_row` keeps `http_status` / `retryable`) — before that the field was
+  dropped and the rule could never see a status.
+* **The egress preflight probes the head first.** `_stripe_preflight` dials
+  `candidates[0]` alone; only a denial widens to the rest in parallel, so a
+  healthy pool costs **one** request instead of nine. The `chatgpt.com` preflight
+  samples `PREFLIGHT_SAMPLE` and reports `sampled` / `pool` separately, so the
+  abort line says "抽样的 3 条（池内共 9 条）" instead of implying all nine died.
+* **The account badge keeps the failure's flavour.** `_aggregate_label` consults
+  `is_risk_blocked()` for `probe_failed`, so a risk refusal renders 风控拦截
+  instead of the generic 检测失败 (measured: bo***@icloud.com, 2026-10-27 17:45).
+* **The preflight verdict is cached per candidate set.** `_stripe_preflight`
+  keys a 5-minute (configurable, `0` disables) cache on a credential-free hash of
+  the sorted exits + their source, so an operator retry does not re-probe a pool
+  that already answered. Changing the pool invalidates the key.
+* **The account budget is derived, not configured.** `--refresh-timeout` stays
+  the per-request HTTP timeout; each attempt is additionally capped by the time
+  left of `timeout × max_proxy_attempts`, and an exhausted budget returns
+  `error_code=account_budget_exhausted` instead of starting another request.
+* **`max_proxy_attempts` is configurable.** Default 3, clamped 1..32; a
+  proxy-level failure may need the full pool, but raising it only helps when
+  the pool actually contains reachable exits.
+* **A transient failure preserves the last conclusive verdict.**
+  `payment_qualification.last_conclusive` is written by the store marker; the
+  desktop renders `检测失败（上次：可用·PayPal）` instead of erasing a good
+  badge.
+* **The badge names the checkout kind.** `checkout_kind` / `probe_checkout_kind`
+  is retained on every method row: `可用·PayPal（自定义）` for an `oaics_`
+  custom checkout and `可用·PayPal（Stripe）` for a `cs_*` path that passed
+  Stripe init. A custom-checkout success is not evidence that the Stripe path
+  works through the same exit.
+* **PayPal failures keep their real stage.** `_paypal_capability_probe` wraps
+  checkout-create and Stripe-init exceptions in `CapabilityProbeError`, so the
+  row reports `checkout_create` / `checkout_transport_failed` or
+  `stripe_init` / `stripe_init_transport_failed` instead of a generic
+  `capability_probe`.
+
+There is deliberately no separate durable job queue. Each account's verdict is
+persisted the moment it finishes (`mark_payment_qualification_status`), so a
+restart loses only the in-flight accounts; rerunning with the same email list is
+the resume path. This keeps the desktop task model (one IPC run, per-account
+progress events) without a second source of truth.

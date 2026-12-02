@@ -1,0 +1,328 @@
+{
+  "edges": {
+    "sms_tool/accounts/account_import.py -> sms_tool.kernel.paths": {
+      "reason": "deferred",
+      "why": "CPA 导出导入器 (2026-11-19): the sessions directory is resolved from the runtime config only when an import actually runs, so `kernel.paths` (and the config it reads for the default output directory) is not part of importing this module. Deferring also keeps the frozen `accounts -> sms_tool/kernel` pair count unchanged."
+    },
+    "sms_tool/accounts/account_import.py -> sms_tool.session.builder": {
+      "reason": "deferred",
+      "why": "CPA 导出导入器 (2026-11-19): the importer is a leaf reached only from `--import-account-json`, and `accounts -> sms_tool` is a frozen module-level pair count (scripts/import_layer_ratchet.py). Importing build_session_file inside the function keeps that count intact and keeps `import sms_tool.accounts.account_import` free of the session/converter/storage stack."
+    },
+    "sms_tool/accounts/account_import.py -> sms_tool.session.converter": {
+      "reason": "deferred",
+      "why": "CPA 导出导入器 (2026-11-19): the importer is a leaf reached only from `--import-account-json`, and `accounts -> sms_tool` is a frozen module-level pair count (scripts/import_layer_ratchet.py). Importing parse_jwt_payload inside the function keeps that count intact and keeps `import sms_tool.accounts.account_import` free of the session/converter/storage stack."
+    },
+    "sms_tool/accounts/account_import.py -> sms_tool.storage": {
+      "reason": "deferred",
+      "why": "CPA 导出导入器 (2026-11-19): the importer is a leaf reached only from `--import-account-json`, and `accounts -> sms_tool` is a frozen module-level pair count (scripts/import_layer_ratchet.py). Importing get_account_record inside the function keeps that count intact and keeps `import sms_tool.accounts.account_import` free of the session/converter/storage stack."
+    },
+    "sms_tool/accounts/account_import.py -> sms_tool.store.accounts": {
+      "reason": "deferred",
+      "why": "CPA 导出导入器 (2026-11-19): the importer is a leaf reached only from `--import-account-json`, and `accounts -> sms_tool` is a frozen module-level pair count (scripts/import_layer_ratchet.py). Importing upsert_account inside the function keeps that count intact and keeps `import sms_tool.accounts.account_import` free of the session/converter/storage stack."
+    },
+    "sms_tool/browser/fingerprint_pool.py -> sms_tool.proxy.entry": {
+      "reason": "deferred",
+      "why": "Proxy authority consolidation (2026-11-24): replaces the retired phone_proxy delayed import with proxy.entry.infer_proxy_country inside the helper so importing browser.fingerprint_pool does not grow browser -> proxy at module scope."
+    },
+    "sms_tool/codex/oauth_helpers.py -> sms_tool.mailbox.quarantine": {
+      "reason": "deferred",
+      "why": "Relocated from codex/oauth.py during monolith split: quarantine check only runs when rehydrating a mailbox for email-OTP recovery."
+    },
+    "sms_tool/codex/oauth_helpers.py -> sms_tool.mailbox.router": {
+      "reason": "deferred",
+      "why": "Relocated from codex/oauth.py during monolith split: mailbox pool lookup runs only on fallback rehydration paths to avoid pulling pool I/O at import time."
+    },
+    "sms_tool/config/schema.py -> sms_tool.payment.catalog": {
+      "reason": "deferred",
+      "why": "validate_config imports the catalog inside the function so sms_tool.config (imported by ~64 modules) does not pull the payment lane in at module scope"
+    },
+    "sms_tool/config/schema.py -> sms_tool.payment.flow": {
+      "reason": "deferred",
+      "why": "validate_config imports the stage vocabulary inside the function for the same reason as payment_catalog: the config hub must stay above the payment lane at import time"
+    },
+    "sms_tool/desktop/read.py -> sms_tool.accounts.account_identity": {
+      "reason": "deferred",
+      "why": "Account identity provenance (2026-10-28): _identity_payload reads identity_context through the canonical account_identity() reader so the fingerprint_key/proxy_affinity field names have one owner instead of a second copy here. account_identity pulls the fingerprint pool and phone_proxy (requests), and the account read is the desktop's hot start path, so the import runs inside the payload builder."
+    },
+    "sms_tool/desktop/read.py -> sms_tool.proxy.admin": {
+      "reason": "deferred",
+      "why": "Proxy-pool admin (2026-10-26): `--desktop-read proxy-pool` calls proxy.admin.list_pool. The account read path is the desktop's hot start path, so the proxy admin stack (registry/health/screening) is imported inside read_proxy_pool instead of at module scope."
+    },
+    "sms_tool/doctor.py -> sms_tool.config.usage": {
+      "reason": "deferred",
+      "why": "doctor only scans unread config keys during the full config diagnostic, avoiding AST scanning setup on lightweight probes (relocated from root sms_tool/config_usage.py)."
+    },
+    "sms_tool/doctor.py -> sms_tool.transport.auth_headers": {
+      "reason": "deferred",
+      "why": "curl_cffi capability probe (2026-11-19): the accepted version bracket now lives in auth_headers (CURL_CFFI_MIN/MINOR), so doctor reads it instead of repeating the literals that drifted. Deferred because doctor's own import surface is deliberately light."
+    },
+    "sms_tool/mailbox/reclaim.py -> sms_tool.kernel.cross_process_gate": {
+      "reason": "deferred",
+      "why": "The reclaim ledger append must hold the same cross-process write lock as the pool writer, but cross_process_gate is a root module and scripts/import_layer_ratchet.py freezes mailbox->root edges at module scope. The import is function-local so the cost lands in this baseline instead of widening the architecture ceiling."
+    },
+    "sms_tool/mailbox/reclaim.py -> sms_tool.kernel.error_classification": {
+      "reason": "deferred",
+      "why": "The failure class is only needed when the caller did not supply one (finalize knows the error string, not its class). Keeping the classifier local leaves the frozen module-level mailbox->kernel edge count untouched and keeps reclaim importable without the kernel stack."
+    },
+    "sms_tool/mailbox/reclaim.py -> sms_tool.kernel.paths": {
+      "reason": "deferred",
+      "why": "runtime_file resolves the runtime/ ledger path inside reclaim_pool_path(); a module-level import would add a mailbox->kernel edge to the frozen architecture count for a one-call path helper."
+    },
+    "sms_tool/pay_link/base.py -> sms_tool.payment.contracts": {
+      "reason": "deferred",
+      "why": "P2-4: the tolerant boolean parser has one owner (payment.contracts.as_bool). pay_link -> payment is already a frozen facade edge, so importing one more payment module at module scope would grow the layer ratchet for a one-line delegation; the import runs inside _as_bool instead."
+    },
+    "sms_tool/pay_link/core.py -> sms_tool.payment.capability_browser": {
+      "reason": "deferred",
+      "why": "Capability browser fallback (2026-11-20): the seam existed since 2026-10-21 with zero production readers. It is wired here behind PP_CAPABILITY_BROWSER_FALLBACK and imported inside the branch so a default probe neither pays for playwright nor pulls the browser driver stack into every `import sms_tool.pay_link.core`."
+    },
+    "sms_tool/payment/batch.py -> sms_tool.kernel.error_classification": {
+      "reason": "deferred",
+      "why": "P2-3: the shared failure classifier is a leaf utility with one call site in this module (_worker_exception_row). A module-level edge would grow the layer ratchet for one use, so the import runs inside the per-row fallback."
+    },
+    "sms_tool/payment/qualification.py -> sms_tool.config": {
+      "reason": "deferred",
+      "why": "支付资格 (2026-10-26, payment lane): the qualification probe is reached only by the batch/CLI. Its config/phone_proxy/proxy.routing imports are function-local so a payment-module import does not pull the proxy transport stack in, and so the frozen import-layer pairs stay flat."
+    },
+    "sms_tool/payment/qualification.py -> sms_tool.geo": {
+      "reason": "deferred",
+      "why": "支付资格 country-aware probe (2026-10-26): the probe resolves the effective country from the measured exit and builds the checkout contract from the canonical catalogues. Both lookups run inside the probe so a payment-module import does not pull the geo/proxy/contract stack in, and the frozen payment -> sms_tool and payment -> proxy pairs stay flat."
+    },
+    "sms_tool/payment/qualification.py -> sms_tool.payment.checkout_contract": {
+      "reason": "deferred",
+      "why": "支付资格 country-aware probe (2026-10-26): the probe resolves the effective country from the measured exit and builds the checkout contract from the canonical catalogues. Both lookups run inside the probe so a payment-module import does not pull the geo/proxy/contract stack in, and the frozen payment -> sms_tool and payment -> proxy pairs stay flat."
+    },
+    "sms_tool/payment/qualification.py -> sms_tool.payment.wire": {
+      "reason": "deferred",
+      "why": "the country -> currency map is imported inside _probe_kwargs; qualification already defers its payment imports so it stays a leaf for the CLI/desktop"
+    },
+    "sms_tool/payment/qualification.py -> sms_tool.phone.phone_proxy": {
+      "reason": "deferred",
+      "why": "支付资格 (2026-10-26, payment lane): the qualification probe is reached only by the batch/CLI. Its config/phone_proxy/proxy.routing imports are function-local so a payment-module import does not pull the proxy transport stack in, and so the frozen import-layer pairs stay flat. phone_proxy is used for URL normalization/redaction only."
+    },
+    "sms_tool/payment/qualification.py -> sms_tool.proxy.entry": {
+      "reason": "deferred",
+      "why": "Proxy authority (2026-11-20): the qualification probe imports the proxy string helpers inside its two use sites, so the payment lane gains no module-level edge to the proxy package and `import sms_tool.payment.qualification` stays free of the proxy stack. The names now come from proxy/entry (the single authority) instead of phone_proxy."
+    },
+    "sms_tool/payment/qualification.py -> sms_tool.proxy.routing": {
+      "reason": "deferred",
+      "why": "支付资格 (2026-10-26, payment lane): the qualification probe is reached only by the batch/CLI. Its config/phone_proxy/proxy.routing imports are function-local so a payment-module import does not pull the proxy transport stack in, and so the frozen import-layer pairs stay flat. The egress candidate order is resolved per account inside the probe."
+    },
+    "sms_tool/payment/qualification_batch.py -> sms_tool.config": {
+      "reason": "deferred",
+      "why": "支付资格 batch (2026-10-26): _runtime_config() resolves CFG at call time so the payment lane does not add a module-level payment -> sms_tool edge for a value only used by the runner/preflight."
+    },
+    "sms_tool/payment/qualification_batch.py -> sms_tool.desktop.ipc": {
+      "reason": "deferred",
+      "why": "支付资格 batch (2026-10-26, payment lane): mirrors promotion_batch's deferred imports (account store, persistence marker, progress sink, egress routing). Deferring them keeps a desktop read-only start from loading the account store through this module. Progress events are the only IPC use and emit_event is already env-gated."
+    },
+    "sms_tool/payment/qualification_batch.py -> sms_tool.kernel.circuit_breaker": {
+      "reason": "deferred",
+      "why": "支付资格 batch (relocated 2026-11-27 from batch_circuit_breaker to kernel/circuit_breaker): _breaker() resolves BatchCircuitBreaker at call time to keep qualification_batch module-scope imports minimal."
+    },
+    "sms_tool/payment/qualification_batch.py -> sms_tool.proxy.edge_probe": {
+      "reason": "deferred",
+      "why": "支付资格 batch (2026-10-26, payment lane): mirrors promotion_batch's deferred imports (account store, persistence marker, progress sink, egress routing). Deferring them keeps a desktop read-only start from loading the account store through this module. The one-shot egress preflight is the only edge-probe use."
+    },
+    "sms_tool/payment/qualification_batch.py -> sms_tool.proxy.routing": {
+      "reason": "deferred",
+      "why": "支付资格 batch (2026-10-26, payment lane): mirrors promotion_batch's deferred imports (account store, persistence marker, progress sink, egress routing). Deferring them keeps a desktop read-only start from loading the account store through this module."
+    },
+    "sms_tool/payment/qualification_batch.py -> sms_tool.storage": {
+      "reason": "deferred",
+      "why": "支付资格 batch (2026-10-26, payment lane): mirrors promotion_batch's deferred imports (account store, persistence marker, progress sink, egress routing). Deferring them keeps a desktop read-only start from loading the account store through this module."
+    },
+    "sms_tool/payment/qualification_batch.py -> sms_tool.store.markers": {
+      "reason": "deferred",
+      "why": "支付资格 batch (2026-10-26, payment lane): mirrors promotion_batch's deferred imports (account store, persistence marker, progress sink, egress routing). Deferring them keeps a desktop read-only start from loading the account store through this module. The marker is imported at the write point rather than through the storage star facade."
+    },
+    "sms_tool/payment/qualification_batch.py -> sms_tool.transport": {
+      "reason": "deferred",
+      "why": "the Stripe preflight root is resolved through endpoints.STRIPE_API_BASE at call time: the host literal is forbidden by endpoints_literal_ratchet and a module-level import would grow the frozen payment->root edge count"
+    },
+    "sms_tool/payment/qualification_batch.py -> sms_tool.transport.endpoints": {
+      "reason": "deferred",
+      "why": "the Stripe preflight root is resolved through endpoints.STRIPE_API_BASE at call time: the host literal is forbidden by endpoints_literal_ratchet and a module-level import would grow the frozen payment->root edge count"
+    },
+    "sms_tool/payment/qualification_batch.py -> urllib.parse": {
+      "reason": "deferred",
+      "why": "proxy fingerprint attribution imports urlsplit/unquote inside the helper so the batch module keeps its existing startup edge count"
+    },
+    "sms_tool/payment/routing.py -> sms_tool.paypal.proxy": {
+      "reason": "deferred",
+      "why": "Stage-proxy decoupling (2026-11-28): the former payment.routing <-> paypal.proxy cycle was broken when paypal.proxy switched to payment.method_config and stage-proxy health moved to proxy.stage_health. select_proxy_from_pool and rotate_proxy_session stay function-local so importing payment.routing never pulls requests/curl_cffi, while preserving the test patch seams on sms_tool.paypal.proxy."
+    },
+    "sms_tool/payment/routing.py -> sms_tool.proxy.entry": {
+      "reason": "deferred",
+      "why": "Proxy authority consolidation (2026-11-24): redact_proxy_url is imported from proxy.entry inside public_dict so payment.routing stays free of a new module-level payment -> proxy edge."
+    },
+    "sms_tool/payment/routing.py -> sms_tool.proxy.routing": {
+      "reason": "deferred",
+      "why": "P1 (2026-10-23): proxy.routing imports phone_proxy at module scope, which imports requests; a module-level import here made every payment.routing consumer pay ~300 ms for a helper used by one branch (_named_pools). The planner is pure data shaping and must not pull a transport stack in."
+    },
+    "sms_tool/payment/routing.py -> sms_tool.proxy.stage_health": {
+      "reason": "deferred",
+      "why": "Stage-proxy decoupling (2026-11-28): proxy_state_from_config moved out of paypal.proxy into neutral proxy.stage_health and is imported only when a caller does not inject proxy_state, keeping payment.routing module-scope imports unchanged."
+    },
+    "sms_tool/paypal/proxy.py -> sms_tool.payment.method_config": {
+      "reason": "deferred",
+      "why": "Cycle B break (2026-11-24): paypal.proxy now reads payment_proxy_pools from the pure leaf payment.method_config instead of payment.routing, kept function-local to avoid growing module-level paypal -> payment edges."
+    },
+    "sms_tool/providers/mailbox_cfworker.py -> sms_tool.mailbox.poll": {
+      "reason": "deferred",
+      "why": "the cfworker adapter pulls the settle loop in inside the poll function so the provider layer never imports the mailbox package at module scope (Rule 3)"
+    },
+    "sms_tool/providers/mailbox_remail.py -> sms_tool.storage": {
+      "reason": "deferred",
+      "why": "the terminal-remail account lookup is imported inside the function; a provider must not depend on the account store at module scope"
+    },
+    "sms_tool/providers/mailbox_smailr.py -> sms_tool.storage": {
+      "reason": "deferred",
+      "why": "the account-record lookup is imported inside the function for the same reason as the remail adapter"
+    },
+    "sms_tool/providers/ports.py -> sms_tool.desktop.ipc": {
+      "reason": "deferred",
+      "why": "provider port wires lazily so provider adapters never import the IPC channel at module scope (Rule 3)"
+    },
+    "sms_tool/providers/ports.py -> sms_tool.mailbox.pool_writer": {
+      "reason": "deferred",
+      "why": "provider port wires lazily so provider adapters never import pool persistence at module scope (Rule 3)"
+    },
+    "sms_tool/providers/ports.py -> sms_tool.transport.http_client": {
+      "reason": "deferred",
+      "why": "the vendor adapter receives the shared retry transport through the port so providers never import http_client at module scope; same seam as the desktop_ipc and mailbox_pool_writer entries above (Rule 3)"
+    },
+    "sms_tool/proxy/admin.py -> sms_tool.geo": {
+      "reason": "deferred",
+      "why": "Proxy-pool admin (2026-10-26): list_pool reads the shared geo cache only (never probes). Deferred so proxy -> geo stays at its frozen module-level count, same trade as proxy/screening.py."
+    },
+    "sms_tool/proxy/admin.py -> sms_tool.proxy.asn_registry": {
+      "reason": "deferred",
+      "why": "the ASN ledger is only opened when a screening report is actually recorded; list/test must not create the SQLite file"
+    },
+    "sms_tool/proxy/asn_registry.py -> sms_tool.geo": {
+      "reason": "deferred",
+      "why": "P1 (2026-10-26): cached_asn_of() reads the shared geo cache to attribute a registration outcome to an ASN. It must never probe on the attempt path, and a module-level proxy -> geo edge would widen the frozen layer count, so the resolver is imported inside the function."
+    },
+    "sms_tool/proxy/asn_registry.py -> sms_tool.kernel.paths": {
+      "reason": "deferred",
+      "why": "P1 (2026-10-26): runtime_file resolves the ASN ledger inside runtime/; same deferral as mailbox/reclaim.py -> sms_tool.kernel.paths, so proxy -> kernel does not grow at module scope for a one-call path helper."
+    },
+    "sms_tool/proxy/asn_registry.py -> sms_tool.proxy.entry": {
+      "reason": "deferred",
+      "why": "the proxy parser is imported inside _proxy_key so the ledger stays importable without the parser module"
+    },
+    "sms_tool/proxy/asn_registry.py -> sms_tool.proxy.health": {
+      "reason": "deferred",
+      "why": "ProxyHealthTracker.key is imported inside _proxy_key to keep the two journals on one credential-free key without a module-level proxy->health edge"
+    },
+    "sms_tool/proxy/routing.py -> sms_tool.accounts.account_identity": {
+      "reason": "deferred",
+      "why": "Cycle ledger cleanup (2026-11-28): the former five-module cycle through fingerprint_pool -> paypal.proxy -> payment.routing was broken when fingerprint_pool moved to proxy.entry and paypal.proxy moved to payment.method_config. proxy.routing (layer 5) still defers accounts.account_identity (layer 3) inside _saved_registration_proxy for opt-in registration affinity without inverting the module-scope layer order."
+    },
+    "sms_tool/proxy/screening.py -> sms_tool.geo.resolver": {
+      "reason": "deferred",
+      "why": "P0 proxy screening (2026-10-26): the dual-pass intel probe needs geo.resolver on every call, but scripts/import_layer_ratchet.py has no proxy -> geo module-level edge and the transport layer must not pull the geo probe stack in at import time. The import runs inside probe_once()/secondary_endpoints(), so only the screen command and the batch runner pay for it."
+    },
+    "sms_tool/registration/batch_helpers.py -> sms_tool.desktop.ipc": {
+      "reason": "deferred",
+      "why": "Relocated from registration/batch_runner.py during monolith split: desktop IPC skipped-mailbox notification is optional and only imported when mailboxes are skipped."
+    },
+    "sms_tool/registration/batch_helpers.py -> sms_tool.registration.cancel": {
+      "reason": "deferred",
+      "why": "Relocated from registration/batch_runner.py during monolith split: cancel_scope/cancellable_sleep are only imported when batch dispatch or retry sleep actually executes."
+    },
+    "sms_tool/registration/batch_helpers.py -> sms_tool.registration.pulse": {
+      "reason": "deferred",
+      "why": "Relocated from registration/batch_runner.py during monolith split: pulse batch scheduler is only imported when multi-worker batch execution runs."
+    },
+    "sms_tool/registration/batch_runner.py -> sms_tool.proxy.asn_registry": {
+      "reason": "deferred",
+      "why": "P1 (2026-10-26): the batch attempt path records the ASN outcome and the pool selector applies the opt-in ASN rotation. Imported at the two call sites because scripts/import_layer_ratchet.py freezes the root -> proxy count and batch_runner already carries the health tracker's edge."
+    },
+    "sms_tool/registration/batch_runner.py -> sms_tool.proxy.dynamic": {
+      "reason": "deferred",
+      "why": "dynamic generation is opt-in and only imported after the static pool is resolved; a module-level edge would put the screening/geo stack on every batch start"
+    },
+    "sms_tool/registration/preflight.py -> sms_tool.transport": {
+      "reason": "deferred",
+      "why": "Protocol transport seam (2026-11-19): function-local so the frozen module-level `registration -> sms_tool` pair count (import_layer_ratchet) does not grow for a selector that is consulted once per session. The preflight must probe with the SAME transport the run will use, otherwise a pass here says nothing about the account's own ClientHello."
+    },
+    "sms_tool/registration/preflight.py -> sms_tool.transport.http_backend": {
+      "reason": "deferred",
+      "why": "Protocol transport seam (2026-11-19): function-local so the frozen module-level `registration -> sms_tool` pair count (import_layer_ratchet) does not grow for a selector that is consulted once per session. The preflight must probe with the SAME transport the run will use, otherwise a pass here says nothing about the account's own ClientHello."
+    },
+    "sms_tool/registration/protocol_helpers.py -> sms_tool.proxy.bridge": {
+      "reason": "deferred",
+      "why": "Two-hop proxy chaining (2026-11-24): the local asyncio SOCKS5 bridge is imported only when GPT_PROXY_CHAIN_HOP / PROXY_CHAIN_HOP is explicitly configured, keeping normal registration runs free of the bridge stack."
+    },
+    "sms_tool/registration/protocol_helpers.py -> sms_tool.transport": {
+      "reason": "deferred",
+      "why": "Protocol transport seam (2026-11-19): function-local so the frozen module-level `registration -> sms_tool` pair count (import_layer_ratchet) does not grow for a selector that is consulted once per session. The preflight must probe with the SAME transport the run will use, otherwise a pass here says nothing about the account's own ClientHello."
+    },
+    "sms_tool/registration/protocol_helpers.py -> sms_tool.transport.http_backend": {
+      "reason": "deferred",
+      "why": "Protocol transport seam (2026-11-19): function-local so the frozen module-level `registration -> sms_tool` pair count (import_layer_ratchet) does not grow for a selector that is consulted once per session. The preflight must probe with the SAME transport the run will use, otherwise a pass here says nothing about the account's own ClientHello."
+    },
+    "sms_tool/registration/result.py -> sms_tool.mailbox.reclaim": {
+      "reason": "deferred",
+      "why": "Result assembly records a failed run's purchased mailbox on demand. A module-level registration->mailbox edge would widen the frozen import-layer count for a failure-only path."
+    },
+    "sms_tool/registration_drivers/browser_session.py -> sms_tool.proxy.bridge": {
+      "reason": "deferred",
+      "why": "Two-hop proxy chaining (2026-11-24): open_browser_proxy_bridge is imported only when a browser session is configured with a hop proxy, keeping standard browser startup free of the asyncio bridge module."
+    },
+    "sms_tool/registration_drivers/external_sessions/managed.py -> sms_tool.browser": {
+      "reason": "deferred",
+      "why": "Browser process-pool adapter (2026-11-20): the managed external-session driver imports BrowserProcessPool only when the configured browser pool is requested. Keeping it local prevents an ordinary external-session import from pulling the browser process/driver stack; the package move changes only the owning path."
+    },
+    "sms_tool/sentinel/bundle.py -> sms_tool.kernel.paths": {
+      "reason": "deferred",
+      "why": "Sentinel SDK 在线刷新 (2026-11-19): the download cache lives under the configured runtime directory, which only the refresh path needs. Deferring keeps `import sms_tool.sentinel.bundle` free of the config/kernel stack so the offline selfcheck and the pinned-hash guard stay cheap."
+    },
+    "sms_tool/sentinel/bundle.py -> sms_tool.transport": {
+      "reason": "deferred",
+      "why": "Sentinel SDK 在线刷新 (2026-11-19): the refresh downloads sdk.js under the registration profile's own TLS identity, which lives in auth_headers. Importing it at module scope would give the hash-pinned bundle an edge into the fingerprint stack for every caller that only wants sentinel_version(), and auth_headers imports geo.profiles -- a root-module weight the sentinel package should not carry at import time."
+    },
+    "sms_tool/sentinel/bundle.py -> sms_tool.transport.auth_headers": {
+      "reason": "deferred",
+      "why": "Sentinel SDK 在线刷新 (2026-11-19): the refresh downloads sdk.js under the registration profile's own TLS identity, which lives in auth_headers. Importing it at module scope would give the hash-pinned bundle an edge into the fingerprint stack for every caller that only wants sentinel_version(), and auth_headers imports geo.profiles -- a root-module weight the sentinel package should not carry at import time."
+    },
+    "sms_tool/sentinel/bundle.py -> sms_tool.transport.endpoints": {
+      "reason": "deferred",
+      "why": "SDK refresh headers (2026-11-19): the Referer host is owned by transport/endpoints.py, and the endpoints-literal ratchet counts an inline auth.openai.com literal as a defeat. Deferred because only the refresh path builds that header and the pinned-bundle guard must stay importable without the endpoint table."
+    },
+    "sms_tool/session/refresh.py -> base64": {
+      "reason": "deferred",
+      "why": "the refresh/decode helpers import the stdlib helper where the token body is parsed, so account-health callers that only probe a token never pay for the decode path"
+    },
+    "sms_tool/session/refresh.py -> json": {
+      "reason": "deferred",
+      "why": "the refresh/decode helpers import the stdlib helper where the token body is parsed, so account-health callers that only probe a token never pay for the decode path"
+    },
+    "sms_tool/session/refresh.py -> time": {
+      "reason": "deferred",
+      "why": "the refresh/decode helpers import the stdlib helper where the token body is parsed, so account-health callers that only probe a token never pay for the decode path"
+    },
+    "sms_tool/transport/fingerprint_pool.py -> sms_tool.proxy.entry": {
+      "reason": "deferred",
+      "why": "Cycle A break (2026-11-24): infer_proxy_country moved from phone_proxy (Layer 4) to proxy.entry (Layer 3), kept function-local so transport.fingerprint_pool stays transport-only at import time."
+    },
+    "sms_tool/transport/http_backend.py -> sms_tool.config": {
+      "reason": "deferred",
+      "why": "Protocol transport seam (2026-11-19): the selected backend is read from email_registration.protocol_http_backend at call time, so a hot-reloaded shard changes the next session instead of requiring a restart. Deferred to keep the module importable by tests and by doctor before any config exists."
+    },
+    "sms_tool/transport/http_backend.py -> wreq": {
+      "reason": "deferred",
+      "why": "Protocol transport seam (2026-11-19): wreq is the OPTIONAL backend. It must be importable only when the operator selects it -- a module-level import would make the whole package depend on a Rust wheel for the default curl_cffi path."
+    },
+    "sms_tool/transport/tls_fingerprint.py -> curl_cffi.const": {
+      "reason": "startup",
+      "why": "only ``apply_to_session`` needs ``CurlOpt``; keeping it function-local lets the module be imported (and unit-tested) where the curl_cffi wheel is absent or still loading"
+    },
+    "sms_tool/transport/tls_fingerprint.py -> sms_tool.config": {
+      "reason": "deferred",
+      "why": "``_section`` falls back to the live ``CFG`` only when a caller passes no config; importing ``sms_tool.config`` at module scope would resolve the config shards while ``sms_tool.transport.tls_fingerprint`` is imported by the registration package itself"
+    }
+  }
+}

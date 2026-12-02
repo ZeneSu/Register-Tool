@@ -1,0 +1,697 @@
+{
+  "_comment": "Broad-except gate state (see scripts/broad_except_ratchet.py). 'files' is frozen debt with a hard ceiling in 'policy'; 'whitelist' is the reviewed set where a broad handler is the design. A file absent from both has an allowance of 0.",
+  "files": {
+    "sms_tool/accounts/account_2fa.py": {
+      "broad": 4,
+      "silent": 0
+    },
+    "sms_tool/accounts/account_email_change.py": {
+      "broad": 4,
+      "silent": 0
+    },
+    "sms_tool/accounts/account_events.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/accounts/account_health_queue.py": {
+      "broad": 3,
+      "silent": 1
+    },
+    "sms_tool/accounts/account_identity.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/accounts/account_lifecycle.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/accounts/account_liveness.py": {
+      "broad": 7,
+      "silent": 0
+    },
+    "sms_tool/accounts/account_promotion.py": {
+      "broad": 6,
+      "silent": 0
+    },
+    "sms_tool/accounts/account_recovery.py": {
+      "broad": 5,
+      "silent": 0
+    },
+    "sms_tool/accounts/account_scan.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/accounts/promotion_batch.py": {
+      "broad": 3,
+      "silent": 2
+    },
+    "sms_tool/accounts/recovery_batch.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/accounts/wham_usage.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/auth_flow/login.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/auth_flow/otp.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/auth_flow/signup.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/auth_flow/steps.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/auth_flow/totp.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/browser/captcha_solver.py": {
+      "broad": 15,
+      "silent": 0
+    },
+    "sms_tool/browser/fingerprint_pool.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/browser/nodriver_captcha.py": {
+      "broad": 10,
+      "silent": 1
+    },
+    "sms_tool/browser/nodriver_paypal.py": {
+      "broad": 7,
+      "silent": 0
+    },
+    "sms_tool/browser/pool.py": {
+      "broad": 10,
+      "silent": 0
+    },
+    "sms_tool/cli.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/codex/export.py": {
+      "broad": 6,
+      "silent": 0
+    },
+    "sms_tool/codex/oauth.py": {
+      "broad": 4,
+      "silent": 0
+    },
+    "sms_tool/codex/oauth_helpers.py": {
+      "broad": 9,
+      "silent": 0
+    },
+    "sms_tool/codex/sentinel.py": {
+      "broad": 2,
+      "silent": 1
+    },
+    "sms_tool/commands/accounts.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/commands/email_change.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/commands/mailbox_ops.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/commands/one_click.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/commands/registration.py": {
+      "broad": 7,
+      "silent": 1
+    },
+    "sms_tool/config/loader.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/config/schema.py": {
+      "broad": 1,
+      "silent": 1
+    },
+    "sms_tool/desktop/read.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/desktop/serve.py": {
+      "broad": 2,
+      "silent": 1
+    },
+    "sms_tool/doctor.py": {
+      "broad": 8,
+      "silent": 0
+    },
+    "sms_tool/geo/clock.py": {
+      "broad": 6,
+      "silent": 0
+    },
+    "sms_tool/geo/resolver.py": {
+      "broad": 5,
+      "silent": 0
+    },
+    "sms_tool/importers/agent_identity.py": {
+      "broad": 16,
+      "silent": 1
+    },
+    "sms_tool/importers/cpa.py": {
+      "broad": 9,
+      "silent": 1
+    },
+    "sms_tool/importers/sub2api.py": {
+      "broad": 8,
+      "silent": 1
+    },
+    "sms_tool/kernel/error_classification.py": {
+      "broad": 1,
+      "silent": 1
+    },
+    "sms_tool/mailbox/mail_otp.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/mailbox/poll.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/mailbox/quarantine.py": {
+      "broad": 1,
+      "silent": 1
+    },
+    "sms_tool/mailbox/reclaim.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/mailbox/router.py": {
+      "broad": 9,
+      "silent": 0
+    },
+    "sms_tool/mailbox/service.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/mailbox/strategies.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/observability/diagnostics.py": {
+      "broad": 2,
+      "silent": 2
+    },
+    "sms_tool/observability/logging_setup.py": {
+      "broad": 5,
+      "silent": 2
+    },
+    "sms_tool/observability/stdout_mirror.py": {
+      "broad": 2,
+      "silent": 2
+    },
+    "sms_tool/operation_journal.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/pay_link/core.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/payment/batch.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/payment/capability.py": {
+      "broad": 13,
+      "silent": 0
+    },
+    "sms_tool/payment/capability_browser.py": {
+      "broad": 5,
+      "silent": 0
+    },
+    "sms_tool/payment/executor.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/payment/pp_link_helpers.py": {
+      "broad": 4,
+      "silent": 0
+    },
+    "sms_tool/payment/qualification.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/payment/qualification_batch.py": {
+      "broad": 6,
+      "silent": 2
+    },
+    "sms_tool/payment/wire.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/paypal/authorization_queue.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/paypal/config_picker.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/paypal/dom_fields.py": {
+      "broad": 14,
+      "silent": 0
+    },
+    "sms_tool/paypal/extract.py": {
+      "broad": 11,
+      "silent": 0
+    },
+    "sms_tool/paypal/flow_steps.py": {
+      "broad": 5,
+      "silent": 0
+    },
+    "sms_tool/paypal/form_steps.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/paypal/orchestrator.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/paypal/protocol.py": {
+      "broad": 4,
+      "silent": 0
+    },
+    "sms_tool/paypal/proxy.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/paypal/reverse.py": {
+      "broad": 8,
+      "silent": 0
+    },
+    "sms_tool/paypal/session.py": {
+      "broad": 4,
+      "silent": 0
+    },
+    "sms_tool/phone/config.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/phone/nexsms.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/phone/phone_proxy.py": {
+      "broad": 8,
+      "silent": 3
+    },
+    "sms_tool/phone/pool.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/phone/provider_lifecycle.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/phone/registration.py": {
+      "broad": 7,
+      "silent": 2
+    },
+    "sms_tool/phone/reuse.py": {
+      "broad": 6,
+      "silent": 1
+    },
+    "sms_tool/phone/sms_utils.py": {
+      "broad": 2,
+      "silent": 1
+    },
+    "sms_tool/phone/smsbower.py": {
+      "broad": 5,
+      "silent": 0
+    },
+    "sms_tool/providers/cfworker_client.py": {
+      "broad": 12,
+      "silent": 0
+    },
+    "sms_tool/providers/mailbox_cfworker.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/providers/mailbox_gmail.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/providers/mailbox_graph.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/providers/mailbox_icloud_url.py": {
+      "broad": 7,
+      "silent": 0
+    },
+    "sms_tool/providers/mailbox_remail.py": {
+      "broad": 12,
+      "silent": 1
+    },
+    "sms_tool/providers/mailbox_smailr.py": {
+      "broad": 2,
+      "silent": 1
+    },
+    "sms_tool/providers/outlook_imap_client.py": {
+      "broad": 10,
+      "silent": 2
+    },
+    "sms_tool/providers/smailr_client.py": {
+      "broad": 5,
+      "silent": 1
+    },
+    "sms_tool/providers/sms_vendor_api.py": {
+      "broad": 5,
+      "silent": 3
+    },
+    "sms_tool/proxy/admin.py": {
+      "broad": 6,
+      "silent": 0
+    },
+    "sms_tool/proxy/asn_registry.py": {
+      "broad": 5,
+      "silent": 1
+    },
+    "sms_tool/proxy/bridge.py": {
+      "broad": 7,
+      "silent": 1
+    },
+    "sms_tool/proxy/edge_probe.py": {
+      "broad": 6,
+      "silent": 1
+    },
+    "sms_tool/proxy/entry.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/proxy/pool.py": {
+      "broad": 9,
+      "silent": 4
+    },
+    "sms_tool/proxy/registry.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/proxy/routing.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/proxy/screening.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/registration/account_stages.py": {
+      "broad": 5,
+      "silent": 0
+    },
+    "sms_tool/registration/batch_helpers.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/registration/batch_runner.py": {
+      "broad": 9,
+      "silent": 0
+    },
+    "sms_tool/registration/bootstrap_stages.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/registration/chatgpt_bootstrap.py": {
+      "broad": 6,
+      "silent": 0
+    },
+    "sms_tool/registration/checkpoint.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/registration/concurrency.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/registration/edge_challenge.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/registration/finalize.py": {
+      "broad": 3,
+      "silent": 1
+    },
+    "sms_tool/registration/handlers.py": {
+      "broad": 3,
+      "silent": 1
+    },
+    "sms_tool/registration/identity_stages.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/registration/otp_stages.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/registration/otp_strategy.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/registration/preflight.py": {
+      "broad": 5,
+      "silent": 4
+    },
+    "sms_tool/registration/probe.py": {
+      "broad": 4,
+      "silent": 1
+    },
+    "sms_tool/registration/progress.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/registration/reference_lane.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/registration/result.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/registration/resume.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/registration/sentinel_stages.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/registration/sentinel_tokens.py": {
+      "broad": 12,
+      "silent": 1
+    },
+    "sms_tool/registration/state.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/registration/warmup.py": {
+      "broad": 2,
+      "silent": 0
+    },
+    "sms_tool/registration_drivers/browser_flow/dom_fields.py": {
+      "broad": 15,
+      "silent": 1
+    },
+    "sms_tool/registration_drivers/browser_flow/flow_steps.py": {
+      "broad": 5,
+      "silent": 2
+    },
+    "sms_tool/registration_drivers/browser_flow/form_steps.py": {
+      "broad": 12,
+      "silent": 3
+    },
+    "sms_tool/registration_drivers/browser_flow/orchestrator.py": {
+      "broad": 9,
+      "silent": 2
+    },
+    "sms_tool/registration_drivers/browser_flow/page_state.py": {
+      "broad": 14,
+      "silent": 0
+    },
+    "sms_tool/registration_drivers/browser_flow/session.py": {
+      "broad": 9,
+      "silent": 0
+    },
+    "sms_tool/registration_drivers/browser_session.py": {
+      "broad": 14,
+      "silent": 0
+    },
+    "sms_tool/registration_drivers/external_sessions/managed.py": {
+      "broad": 17,
+      "silent": 0
+    },
+    "sms_tool/registration_drivers/external_sessions/probe.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/registration_drivers/stealth.py": {
+      "broad": 4,
+      "silent": 1
+    },
+    "sms_tool/sentinel/bundle.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/sentinel/client.py": {
+      "broad": 6,
+      "silent": 2
+    },
+    "sms_tool/session/converter.py": {
+      "broad": 6,
+      "silent": 1
+    },
+    "sms_tool/session/refresh.py": {
+      "broad": 6,
+      "silent": 2
+    },
+    "sms_tool/store/accounts.py": {
+      "broad": 6,
+      "silent": 2
+    },
+    "sms_tool/store/markers.py": {
+      "broad": 10,
+      "silent": 5
+    },
+    "sms_tool/store/normalize.py": {
+      "broad": 5,
+      "silent": 1
+    },
+    "sms_tool/transport/auth_headers.py": {
+      "broad": 6,
+      "silent": 2
+    },
+    "sms_tool/transport/auth_state.py": {
+      "broad": 1,
+      "silent": 0
+    },
+    "sms_tool/transport/fingerprint_pool.py": {
+      "broad": 5,
+      "silent": 0
+    },
+    "sms_tool/transport/http_client.py": {
+      "broad": 11,
+      "silent": 2
+    },
+    "sms_tool/transport/http_utils.py": {
+      "broad": 3,
+      "silent": 0
+    },
+    "sms_tool/transport/page_truth.py": {
+      "broad": 1,
+      "silent": 0
+    }
+  },
+  "policy": {
+    "budget_history": [
+      {
+        "axis": "max_silent",
+        "date": "2026-11-02",
+        "from": 155,
+        "reason": "The SMS vendor adapter arrived as a new provider module (SmsProviderCatalogClient.cs deleted, providers/sms_vendor_api.py added) and its three cleanup/capability-probe handlers are silent by design. The raise is scoped to that module: it is whitelisted with a per-entry reason, and the protocol lane's own max_silent stays 0. Broad went 962 -> 960 over the same change, so the trade was net negative on the dangerous axis only because a file arrived, not because a handler was loosened.",
+        "record": "docs/audits/landings/landing-2026-11-02-broad-except-budget-and-transport-narrowing.md",
+        "to": 158
+      }
+    ],
+    "lanes": {
+      "protocol_registration": {
+        "max_broad": 37,
+        "max_silent": 0,
+        "paths": [
+          "sms_tool/auth_flow/",
+          "sms_tool/registration/"
+        ],
+        "reason": "The protocol lane is where a swallowed exception is indistinguishable from a protocol failure: it lands in the funnel as 'unknown' while the batch keeps spending mailboxes. Silent handlers are 0 here and the broad count may only shrink."
+      }
+    },
+    "max_broad": 684,
+    "max_silent": 77
+  },
+  "totals": {
+    "broad": 684,
+    "silent": 77
+  },
+  "whitelist": {
+    "sms_tool/browser/pool.py": {
+      "broad": 10,
+      "reason": "Browser/process teardown shared by four drivers: killing a wedged child, closing a context, or recycling a slot is best effort by definition.",
+      "silent": 0
+    },
+    "sms_tool/desktop/serve.py": {
+      "broad": 2,
+      "reason": "Request isolation in the resident desktop-read server: one malformed request must answer with an error code, not kill the process the shell depends on.",
+      "silent": 1
+    },
+    "sms_tool/observability/logging_setup.py": {
+      "broad": 5,
+      "reason": "Logging configuration is best effort: a missing log directory, a locked file or an unavailable sink must not stop the run that was being logged.",
+      "silent": 2
+    },
+    "sms_tool/providers/sms_vendor_api.py": {
+      "broad": 5,
+      "reason": "Vendor boundary: the caller is an interactive dialog, so every failure (transport, envelope shape, missing field) must degrade to a reported error instead of an exception in the UI. The narrowings would only move the report. The 3 silent handlers are not swallowed failures: two are `session.close()` in a `finally` (a cleanup error must not replace the real result, which the `except` above already reported) and one is the `session.trust_env = False` capability probe that older curl_cffi builds do not implement.",
+      "silent": 3
+    },
+    "sms_tool/proxy/pool.py": {
+      "broad": 9,
+      "reason": "SOCKS5 bridge teardown: a broken client socket, a half-open upstream or a stats-write failure must never take the listener down for every other session.",
+      "silent": 4
+    },
+    "sms_tool/registration/batch_runner.py": {
+      "broad": 9,
+      "reason": "Batch worker isolation, environment-ledger observation channel, IPC progress sink, and browser-pool teardown: a secondary sink or worker callback failure must not abort the remaining batch.",
+      "silent": 0
+    },
+    "sms_tool/registration/chatgpt_bootstrap.py": {
+      "broad": 6,
+      "reason": "Browser warm-up probe boundary: optional anonymous/authenticated bootstrap steps degrade to diagnostic status dictionaries rather than raising out of the probe.",
+      "silent": 0
+    },
+    "sms_tool/registration/finalize.py": {
+      "broad": 3,
+      "reason": "Checkpoint retention and pre-existing-state cleanup at the end of a run: a failed clear must not turn a finished registration into a failure.",
+      "silent": 1
+    },
+    "sms_tool/registration/handlers.py": {
+      "broad": 3,
+      "reason": "Session teardown in the workflow's finally path: closing a session that the backend already dropped is best effort by definition.",
+      "silent": 1
+    },
+    "sms_tool/registration/otp_strategy.py": {
+      "broad": 1,
+      "reason": "Best-effort OTP resend warning boundary between first and second polling windows: a failed resend attempt logs a warning and continues polling.",
+      "silent": 0
+    },
+    "sms_tool/registration/preflight.py": {
+      "broad": 5,
+      "reason": "Preflight probe teardown (curl_cffi session close, trust_env toggle). A probe that cannot clean up has already produced its verdict; raising here would replace a classified preflight failure with an unclassified one.",
+      "silent": 4
+    },
+    "sms_tool/registration/probe.py": {
+      "broad": 4,
+      "reason": "AT-probe session ownership teardown: the probe's answer is already recorded, and a close failure must not rewrite it.",
+      "silent": 1
+    },
+    "sms_tool/registration/sentinel_tokens.py": {
+      "broad": 12,
+      "reason": "Sentinel token issuance and PoW fallback boundary: browser/SDK/request failures degrade to the next issuance strategy or a structured None token rather than crashing the caller.",
+      "silent": 1
+    }
+  }
+}

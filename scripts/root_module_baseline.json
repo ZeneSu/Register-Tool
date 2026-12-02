@@ -1,0 +1,11 @@
+{
+  "modules": [
+    "__init__.py",
+    "__main__.py",
+    "cli.py",
+    "doctor.py",
+    "operation_journal.py",
+    "storage.py",
+    "utils.py"
+  ]
+}

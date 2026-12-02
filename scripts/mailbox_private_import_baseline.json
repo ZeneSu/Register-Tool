@@ -1,0 +1,34 @@
+{
+  "modules": {
+    "http_utils": {
+      "pairs": [],
+      "per_file": {},
+      "total": 0
+    },
+    "mail_otp": {
+      "pairs": [],
+      "per_file": {},
+      "total": 0
+    },
+    "mailbox": {
+      "pairs": [],
+      "per_file": {},
+      "total": 0
+    },
+    "sentinel_tokens": {
+      "pairs": [],
+      "per_file": {},
+      "total": 0
+    },
+    "session_refresh": {
+      "pairs": [],
+      "per_file": {},
+      "total": 0
+    },
+    "utils": {
+      "pairs": [],
+      "per_file": {},
+      "total": 0
+    }
+  }
+}

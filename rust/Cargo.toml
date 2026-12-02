@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = [
+    "sms-accounts-rs",
+    "sms-kernel-rs",
+    "sms-messaging-rs",
+    "sms-payment-rs",
+    "sms-registration-rs",
+]
+
+[profile.release]
+lto = true
+strip = "symbols"

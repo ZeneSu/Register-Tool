@@ -1,0 +1,202 @@
+{
+  "_why": "Machine-readable claims for docs/directory-map.md's module-group table. Each group name must match a row in that table (scripts/module_coverage_check.py fails when the two sets differ). Pathspecs are `git ls-files` arguments exactly as the gate runs them; the doc keeps the human summary and the boundary prose.",
+  "tracked_tree": "sms_tool",
+  "groups": {
+    "Kernel": [
+      "sms_tool/kernel/*.py"
+    ],
+    "Entrypoints/config": [
+      "sms_tool/__main__.py",
+      "sms_tool/cli.py",
+      "sms_tool/config/*.py",
+      "sms_tool/commands/helpers.py"
+    ],
+    "Package entrypoints": [
+      "sms_tool/__init__.py",
+      "sms_tool/commands/__init__.py",
+      "sms_tool/providers/__init__.py"
+    ],
+    "Configuration and environment inspection": [
+      "sms_tool/config/usage.py"
+    ],
+    "CLI argument groups": [
+      "sms_tool/cli_parsers/*.py"
+    ],
+    "CLI command adapters": [
+      "sms_tool/commands/cli_dispatch.py",
+      "sms_tool/commands/payment.py",
+      "sms_tool/commands/payment_links.py",
+      "sms_tool/commands/registration.py",
+      "sms_tool/commands/accounts.py",
+      "sms_tool/commands/email_change.py",
+      "sms_tool/commands/mailbox_ops.py",
+      "sms_tool/commands/one_click.py",
+      "sms_tool/commands/proxy_admin.py"
+    ],
+    "Mailbox and phone inventory": [
+      "sms_tool/providers/mailbox_*.py",
+      "sms_tool/providers/cfworker_client.py",
+      "sms_tool/providers/smailr_client.py",
+      "sms_tool/providers/outlook_imap_client.py",
+      "sms_tool/providers/ports.py",
+      "sms_tool/providers/sms_vendor_api.py",
+      "sms_tool/mailbox/*.py",
+      "sms_tool/phone/*.py"
+    ],
+    "Mailbox facades and polling primitives": [
+      "sms_tool/mailbox/*.py"
+    ],
+    "Browser registration drivers": [
+      "sms_tool/registration_drivers/*.py",
+      "sms_tool/registration_drivers/**/*.py",
+      "sms_tool/browser/*.py",
+      "sms_tool/transport/*.py"
+    ],
+    "Registration state and policy": [
+      "sms_tool/registration/*.py",
+      "sms_tool/observability/*.py"
+    ],
+    "Registration failure and batch safety": [
+      "sms_tool/kernel/circuit_breaker.py"
+    ],
+    "Registration checkpoints, helpers and completion": [
+      "sms_tool/registration/*.py"
+    ],
+    "Registration browser support": [
+      "sms_tool/browser/*.py",
+      "sms_tool/transport/*.py",
+      "sms_tool/registration/*.py"
+    ],
+    "Sentinel issuance": [
+      "sms_tool/sentinel/*.py"
+    ],
+    "OAuth and auth HTTP helpers": [
+      "sms_tool/codex/*.py",
+      "sms_tool/transport/*.py"
+    ],
+    "Registration/auth": [
+            "sms_tool/accounts/account_2fa.py",
+      "sms_tool/auth_flow/__init__.py",
+      "sms_tool/auth_flow/deps.py",
+      "sms_tool/auth_flow/steps.py",
+      "sms_tool/auth_flow/password_step.py",
+      "sms_tool/auth_flow/sentinel_flow.py",
+      "sms_tool/auth_flow/signup.py",
+      "sms_tool/auth_flow/login.py",
+      "sms_tool/auth_flow/otp.py",
+      "sms_tool/auth_flow/totp.py",
+      "sms_tool/registration/*.py",
+      "sms_tool/codex/*.py",
+      "sms_tool/session/*.py",
+      "sms_tool/phone/*.py",
+      "sms_tool/transport/*.py"
+    ],
+    "Agent Identity / explicit import": [
+      "sms_tool/importers/sub2api.py",
+      "sms_tool/importers/*.py"
+    ],
+    "Account liveness and recovery": [
+      "sms_tool/accounts/account_liveness.py",
+      "sms_tool/accounts/wham_usage.py",
+      "sms_tool/accounts/account_recovery.py",
+      "sms_tool/accounts/recovery_state.py",
+      "sms_tool/accounts/recovery_batch.py",
+      "sms_tool/accounts/account_inspection.py",
+      "sms_tool/accounts/account_scan.py",
+      "sms_tool/accounts/account_promotion.py",
+      "sms_tool/accounts/promotion_batch.py",
+      "sms_tool/accounts/account_terminal.py",
+      "sms_tool/payment/*.py"
+    ],
+    "Account cleanup": [
+      "sms_tool/accounts/account_cleanup.py",
+      "scripts/cleanup_invalid_accounts.py",
+      "scripts/mailbox_pool_orphans.py"
+    ],
+    "Account 2FA batch": [
+      "scripts/batch_enable_2fa.py",
+      "scripts/export_mailbox_2fa.py"
+    ],
+    "Payment links and capability": [
+      "sms_tool/paypal/*.py",
+      "sms_tool/payment/*.py"
+    ],
+    "Payment-link state machine": [
+      "sms_tool/pay_link/*.py",
+      "sms_tool/payment/*.py"
+    ],
+    "Payment batch execution": [
+      "sms_tool/payment/*.py"
+    ],
+    "Payment execution and reconciliation": [
+      "sms_tool/paypal/*.py",
+      "sms_tool/browser/*.py"
+    ],
+    "Payment SMS helpers": [
+      "sms_tool/phone/*.py"
+    ],
+    "Account data/import/export": [
+      "sms_tool/store/account_seed.py",
+      "sms_tool/storage.py",
+      "sms_tool/importers/sub2api.py",
+      "sms_tool/importers/*.py",
+      "sms_tool/codex/*.py",
+      "sms_tool/session/*.py"
+    ],
+    "Email change workflow": [
+      "sms_tool/accounts/account_email_change.py",
+      "sms_tool/commands/email_change.py",
+      "sms_tool/storage.py"
+    ],
+    "Desktop read transport": [
+      "SmsWorkbench/Interop/DesktopReadClient.cs",
+      "sms_tool/desktop/*.py"
+    ],
+    "Desktop event transport": [
+      "sms_tool/desktop/*.py"
+    ],
+    "Mailbox credential writeback": [
+      "sms_tool/mailbox/*.py"
+    ],
+    "Persistence": [
+      "sms_tool/storage.py",
+      "sms_tool/store/*.py"
+    ],
+    "Account domain core": [
+      "sms_tool/accounts/__init__.py",
+      "sms_tool/accounts/account_models.py",
+      "sms_tool/accounts/account_identity.py",
+      "sms_tool/accounts/account_events.py",
+      "sms_tool/accounts/account_health.py",
+      "sms_tool/accounts/account_health_queue.py",
+      "sms_tool/accounts/account_lifecycle.py",
+      "sms_tool/accounts/account_import.py"
+    ],
+    "Payment contracts, catalog and stage gates": [
+      "sms_tool/operation_journal.py",
+      "sms_tool/paypal/*.py",
+      "sms_tool/payment/*.py"
+    ],
+    "Proxy authority, lanes, health and bridge": [
+      "sms_tool/proxy/*.py"
+    ],
+    "Proxy exit-geo resolution": [
+      "sms_tool/geo/*.py"
+    ],
+    "Shared utilities": [
+      "sms_tool/doctor.py",
+      "sms_tool/utils.py",
+      "sms_tool/proxy/*.py",
+      "sms_tool/browser/*.py",
+      "sms_tool/transport/*.py",
+      "sms_tool/observability/*.py",
+      "sms_tool/payment/*.py"
+    ],
+    "Transport retry primitives": [
+      "sms_tool/transport/*.py"
+    ],
+    "Sensitive output and telemetry": [
+      "sms_tool/observability/*.py"
+    ]
+  }
+}

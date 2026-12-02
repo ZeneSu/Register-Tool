@@ -1,0 +1,361 @@
+<UserControl x:Class="SmsWorkbench.Views.AccountFilterBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:SmsWorkbench.Localization"
+             xmlns:local="clr-namespace:SmsWorkbench.Views">
+  <!-- Compact clickable KPI metric strip + unified search / scope / paging toolbar.
+       DataContext is inherited from MainWindow so all `Pool.*` bindings remain direct. -->
+  <UserControl.Resources>
+    <Style x:Key="KpiTileButtonStyle" TargetType="Button">
+      <Setter Property="Height" Value="{DynamicResource Size.Kpi.Height}"/>
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingStyle}"/>
+      <Setter Property="Background" Value="{DynamicResource Surface.Card}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Divider}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid x:Name="TileRoot" RenderTransformOrigin="0.5,0.5">
+              <Grid.RenderTransform>
+                <ScaleTransform ScaleX="1" ScaleY="1"/>
+              </Grid.RenderTransform>
+              <Border x:Name="TileChrome"
+                      Background="{TemplateBinding Background}"
+                      BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="{TemplateBinding BorderThickness}"
+                      CornerRadius="{DynamicResource Corner.Lg}"
+                      ClipToBounds="True">
+                <Grid>
+                  <Border x:Name="HoverFill"
+                          Background="{DynamicResource PanelHover}"
+                          CornerRadius="{DynamicResource Corner.Lg}"
+                          Opacity="0"
+                          IsHitTestVisible="False"/>
+                  <Border x:Name="PressedFill"
+                          Background="{DynamicResource Surface.Inset}"
+                          CornerRadius="{DynamicResource Corner.Lg}"
+                          Opacity="0"
+                          IsHitTestVisible="False"/>
+                  <Border x:Name="SpotlightLayer"
+                          CornerRadius="{DynamicResource Corner.Lg}"
+                          Opacity="0"
+                          IsHitTestVisible="False"
+                          local:MotionBehaviors.EnableSpotlight="True"/>
+                  <ContentPresenter Margin="{TemplateBinding Padding}"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                </Grid>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="HoverFill"
+                                       Storyboard.TargetProperty="Opacity"
+                                       To="1"
+                                       Duration="{StaticResource Motion.Fast}">
+                        <DoubleAnimation.EasingFunction>
+                          <CubicEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                      </DoubleAnimation>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="HoverFill"
+                                       Storyboard.TargetProperty="Opacity"
+                                       To="0"
+                                       Duration="{StaticResource Motion.Normal}">
+                        <DoubleAnimation.EasingFunction>
+                          <CubicEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                      </DoubleAnimation>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="PressedFill"
+                                       Storyboard.TargetProperty="Opacity"
+                                       To="1"
+                                       Duration="{StaticResource Motion.Press}"/>
+                      <DoubleAnimation Storyboard.TargetName="TileRoot"
+                                       Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                       To="0.988"
+                                       Duration="{StaticResource Motion.Press}"/>
+                      <DoubleAnimation Storyboard.TargetName="TileRoot"
+                                       Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                       To="0.988"
+                                       Duration="{StaticResource Motion.Press}"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="PressedFill"
+                                       Storyboard.TargetProperty="Opacity"
+                                       To="0"
+                                       Duration="{StaticResource Motion.Normal}"/>
+                      <DoubleAnimation Storyboard.TargetName="TileRoot"
+                                       Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                       To="1"
+                                       Duration="{StaticResource Motion.Fast}"/>
+                      <DoubleAnimation Storyboard.TargetName="TileRoot"
+                                       Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                       To="1"
+                                       Duration="{StaticResource Motion.Fast}"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Row 0: Compact 48px horizontal KPI metric strip (clicking All / Trial / Attention filters the grid) -->
+    <Grid Grid.Row="0" Margin="0,0,0,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <!-- Total records -> filter: all -->
+      <Button Grid.Column="0"
+              Margin="0,0,8,0"
+              Tag="all"
+              Click="KpiScopeTile_Click"
+              ToolTip="{loc:Tr Key='点击筛选全部'}">
+        <Button.Style>
+          <Style TargetType="Button" BasedOn="{StaticResource KpiTileButtonStyle}">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Pool.ScopeFilter}" Value="all">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentIndicator}"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Button.Style>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Width="26" Height="26" CornerRadius="{DynamicResource Corner.Sm}" Background="{DynamicResource PrimarySoft}" VerticalAlignment="Center">
+            <Path Style="{StaticResource IconPath}" Stroke="{DynamicResource AccentIndicator}" Data="{StaticResource Glyph.Database}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key='总记录'}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="9,0,6,0" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Column="2" local:MotionBehaviors.CountUpText="{Binding Pool.TotalCountText}" Style="{StaticResource Text.Kpi}" VerticalAlignment="Center"/>
+        </Grid>
+      </Button>
+
+      <!-- Trial eligible -> filter: trial -->
+      <Button Grid.Column="1"
+              Margin="0,0,8,0"
+              Tag="trial"
+              Click="KpiScopeTile_Click"
+              ToolTip="{loc:Tr Key='点击筛选有试用'}">
+        <Button.Style>
+          <Style TargetType="Button" BasedOn="{StaticResource KpiTileButtonStyle}">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Pool.ScopeFilter}" Value="trial">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentIndicator}"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Button.Style>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Width="26" Height="26" CornerRadius="{DynamicResource Corner.Sm}" Background="{DynamicResource BadgeInfoBg}" VerticalAlignment="Center">
+            <Path Style="{StaticResource IconPath}" Stroke="{DynamicResource BadgeInfoFg}" Data="{StaticResource Glyph.Sparkles}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key='有试用'}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="9,0,6,0" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Column="2" local:MotionBehaviors.CountUpText="{Binding Pool.TrialCountText}" Style="{StaticResource Text.Kpi}" VerticalAlignment="Center"/>
+        </Grid>
+      </Button>
+
+      <!-- Registered accounts -> filter: registered -->
+      <Button Grid.Column="2"
+              Margin="0,0,8,0"
+              Tag="registered"
+              Click="KpiScopeTile_Click"
+              ToolTip="{loc:Tr Key='点击筛选已注册'}">
+        <Button.Style>
+          <Style TargetType="Button" BasedOn="{StaticResource KpiTileButtonStyle}">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Pool.ScopeFilter}" Value="registered">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentIndicator}"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Button.Style>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Width="26" Height="26" CornerRadius="{DynamicResource Corner.Sm}" Background="{DynamicResource BadgeSuccessBg}" VerticalAlignment="Center">
+            <Path Style="{StaticResource IconPath}" Stroke="{DynamicResource BadgeSuccessFg}" Data="{StaticResource Glyph.UserCheck}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key='已注册'}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="9,0,6,0" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Column="2" local:MotionBehaviors.CountUpText="{Binding Pool.RegisteredCountText}" Style="{StaticResource Text.Kpi}" VerticalAlignment="Center"/>
+        </Grid>
+      </Button>
+
+      <!-- Attention / issues -> filter: attention -->
+      <Button Grid.Column="3"
+              Tag="attention"
+              Click="KpiScopeTile_Click"
+              ToolTip="{loc:Tr Key='点击筛选待处理'}">
+        <Button.Style>
+          <Style TargetType="Button" BasedOn="{StaticResource KpiTileButtonStyle}">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Pool.ScopeFilter}" Value="attention">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentIndicator}"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Button.Style>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Width="26" Height="26" CornerRadius="{DynamicResource Corner.Sm}" Background="{DynamicResource BadgeWarnBg}" VerticalAlignment="Center">
+            <Path Style="{StaticResource IconPath}" Stroke="{DynamicResource BadgeWarnFg}" Data="{StaticResource Glyph.AlertTriangle}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key='异常/待处理'}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="9,0,6,0" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Column="2" local:MotionBehaviors.CountUpText="{Binding Pool.AttentionCountText}" Style="{StaticResource Text.Kpi}" VerticalAlignment="Center"/>
+        </Grid>
+      </Button>
+    </Grid>
+
+    <!-- Row 1: Unified search, scope, page size, pagination & selection toolbar -->
+    <Border Grid.Row="1" Margin="0,0,0,8" Padding="8,6" CornerRadius="{DynamicResource Corner.Lg}" Background="{DynamicResource Surface.Card}">
+      <Grid VerticalAlignment="Center">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.Column="0" MinWidth="450">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="132"/>
+            <ColumnDefinition Width="84"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+
+          <Grid Grid.Column="0">
+            <TextBox Style="{StaticResource SearchTextBox}"
+                     Text="{Binding Pool.SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}"
+                     local:MotionBehaviors.Placeholder="{loc:Tr Key='搜索邮箱、session、token、备注'}"
+                     ToolTip="{loc:Tr Key='搜索邮箱、session、token、备注'}"/>
+            <Path Style="{StaticResource IconPath}"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Center"
+                  Margin="9,0,0,0"
+                  Data="{StaticResource Glyph.Search}"
+                  IsHitTestVisible="False"/>
+            <Button Width="22" Height="22" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,3,0"
+                    Padding="0" Background="Transparent" BorderThickness="0" ToolTip="{loc:Tr Key='清除搜索'}"
+                    Command="{Binding Pool.ClearSearchCommand}"
+                    Visibility="{Binding Pool.HasSearchText, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+              <Button.Template>
+                <ControlTemplate TargetType="Button">
+                  <Border x:Name="ClearBg" Background="Transparent" CornerRadius="{DynamicResource Corner.Sm}">
+                    <Path Style="{StaticResource CompactIconPath}"
+                          Data="{StaticResource Glyph.Close}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                      <Setter TargetName="ClearBg" Property="Background" Value="{DynamicResource PanelHover}"/>
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Button.Template>
+            </Button>
+          </Grid>
+
+          <ComboBox Grid.Column="1" Margin="8,0,0,0"
+                    ItemsSource="{Binding Pool.ScopeOptions}"
+                    DisplayMemberPath="Label"
+                    SelectedValuePath="Key"
+                    SelectedValue="{Binding Pool.ScopeFilter, Mode=TwoWay}"
+                    ToolTip="{loc:Tr Key='筛选范围'}"/>
+
+          <TextBox Grid.Column="2" Margin="8,0,0,0"
+                   Typography.NumeralAlignment="Tabular"
+                   Text="{Binding Pool.PageSizeText, UpdateSourceTrigger=PropertyChanged, Delay=150}"
+                   ToolTip="{loc:Tr Key='每页条数'}"/>
+
+          <TextBlock Grid.Column="3" Margin="12,0,0,0"
+                     Style="{StaticResource Text.Caption}"
+                     Text="{Binding Pool.PageStatusText}"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis"/>
+        </Grid>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button Style="{StaticResource GhostToolbarButton}" Width="28" Padding="0" Command="{Binding Pool.FirstPageCommand}" ToolTip="{loc:Tr Key='首页'}">
+            <Path Style="{StaticResource ToolbarIconPath}" Data="{StaticResource Glyph.FirstPage}"/>
+          </Button>
+          <Button Style="{StaticResource GhostToolbarButton}" Width="28" Padding="0" Command="{Binding Pool.PreviousPageCommand}" ToolTip="{loc:Tr Key='上一页'}">
+            <Path Style="{StaticResource ToolbarIconPath}" Data="{StaticResource Glyph.PrevPage}"/>
+          </Button>
+          <Button Style="{StaticResource GhostToolbarButton}" Width="28" Padding="0" Command="{Binding Pool.NextPageCommand}" ToolTip="{loc:Tr Key='下一页'}">
+            <Path Style="{StaticResource ToolbarIconPath}" Data="{StaticResource Glyph.NextPage}"/>
+          </Button>
+          <Button Style="{StaticResource GhostToolbarButton}" Width="28" Padding="0" Command="{Binding Pool.LastPageCommand}" ToolTip="{loc:Tr Key='末页'}">
+            <Path Style="{StaticResource ToolbarIconPath}" Data="{StaticResource Glyph.LastPage}"/>
+          </Button>
+
+          <Border Width="1" Height="16" Background="{DynamicResource Divider}" Margin="6,0" VerticalAlignment="Center"/>
+
+          <Button Style="{StaticResource GhostToolbarButton}" Command="{Binding Pool.ClearSelectionCommand}" ToolTip="{loc:Tr Key='清空选择'}">
+            <StackPanel Orientation="Horizontal">
+              <Path Style="{StaticResource ToolbarIconPath}" Data="{StaticResource Glyph.ClearSelection}"/>
+              <TextBlock Text="{loc:Tr Key='清空'}" Margin="5,0,0,0" VerticalAlignment="Center" FontSize="{StaticResource Type.Caption.Size}"/>
+            </StackPanel>
+          </Button>
+          <Button Style="{StaticResource GhostToolbarButton}" Command="{Binding Pool.SelectAllFilteredCommand}" ToolTip="{loc:Tr Key='选中当前筛选结果'}">
+            <StackPanel Orientation="Horizontal">
+              <Path Style="{StaticResource ToolbarIconPath}" Data="{StaticResource Glyph.SelectAllFiltered}"/>
+              <TextBlock Text="{loc:Tr Key='全选'}" Margin="5,0,0,0" VerticalAlignment="Center" FontSize="{StaticResource Type.Caption.Size}"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>
