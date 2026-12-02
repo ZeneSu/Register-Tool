@@ -3,7 +3,7 @@
 ## 协议支付与 PayPal
 
 - PayPal 提链采用标准 `Checkout -> Stripe init -> PM create -> confirm -> approve -> promotion -> poll` 顺序；促销只在同一 Checkout 完成 approval 后应用。
-- ChatGPT Checkout approval 返回 HTTP 409 且 `result=blocked` 时，不在原 Checkout 重发 approve。流程保存脱敏诊断和 `last_retry_error`，从创建新 Checkout 开始重建。
+- chongle Checkout approval 返回 HTTP 409 且 `result=blocked` 时，不在原 Checkout 重发 approve。流程保存脱敏诊断和 `last_retry_error`，从创建新 Checkout 开始重建。
 - 提链前新增 PayPal 支付方式能力与零元资格探测；`checkout_not_zero_due` 归入资格/报价失败，不再混入普通适配器故障。
 - 保存 HTTP 状态码、脱敏 endpoint、provider error code 和有限响应摘要；`authorization_queued` 等状态字段不会被 token 脱敏规则误处理。
 - PayPal BA 链接提取与后续授权解耦，授权任务写入持久队列；支付结果对账通过通用 reconciliation 接口分发。

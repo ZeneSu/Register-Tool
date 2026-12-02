@@ -32,7 +32,7 @@ def test_reference_lane_and_warm_up_ship_off():
     registration = _example()["registration"]
     assert registration["reference_lane"] is False
     assert lane.reference_lane_enabled(_example()) is False
-    assert registration["chatgpt_bootstrap"]["enabled"] is False
+    assert registration["chongle_bootstrap"]["enabled"] is False
 
 
 def test_default_sentinel_sdk_is_the_one_that_sends_the_so_header():

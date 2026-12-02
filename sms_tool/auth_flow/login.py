@@ -19,7 +19,7 @@ def _fetch_session_csrf_token(session, chat_base, base_headers, did, session_log
 
     NextAuth binds ``csrfToken`` to the ``__Host-next-auth.csrf-token`` cookie
     of the *same* client.  A token minted on another session is rejected, and
-    NextAuth answers with ``chatgpt.com/auth/login`` instead of the
+    NextAuth answers with ``chongle.com/auth/login`` instead of the
     auth.openai.com authorize URL -- after which every later
     ``authorize/continue`` is answered with ``409 invalid_state``.
 
@@ -144,15 +144,15 @@ def _existing_login_signin(session, username, did, session_logging_id, auth_base
     _emit_operator_line(_LOGGER, f"  Existing account authorize: {authorize_resp.status_code} {current_url}")
 
     current_lower = current_url.lower()
-    if "chatgpt.com" in current_lower and (
+    if "chongle.com" in current_lower and (
         "/api/auth/callback/openai" in current_lower or current_lower.rstrip("/") == chat_base.lower().rstrip("/")
     ):
         return ({"ok": True}, None)
 
-    if steps._is_chatgpt_auth_login_landing(current_url):
+    if steps._is_chongle_auth_login_landing(current_url):
         # Observed live on 2026-09-13: when NextAuth does not establish a
         # session on this client, the authorize request bounces to
-        # ``chatgpt.com/auth/login`` instead of auth.openai.com.  Posting
+        # ``chongle.com/auth/login`` instead of auth.openai.com.  Posting
         # authorize/continue from that landing page is answered with
         # ``409 invalid_state`` -- and so is every OTP call after it, which made
         # the whole failure read as an OTP problem (``existing_login_otp_validate``)

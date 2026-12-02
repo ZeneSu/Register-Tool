@@ -2,7 +2,7 @@
 
 为什么要有这个文件
 ------------------
-2026-09-22 量测「新增供应商改动成本」（对标 `cxqc168-wq/gpt-register-pro` 的
+2026-09-22 量测「新增供应商改动成本」（对标 `cxqc168-wq/chongle-register-pro` 的
 「1 provider file + 1 registry entry + 1 UI card」）时发现：
 
 * **Python 侧已经全部派生** —— CLI 的 ``--registration-driver`` choices 走

@@ -139,7 +139,7 @@ momo/kakao 作对照组的意义：**重复是 ideal/twint/blik 这个簇特有�
   payment_browser_locale          payment_elements_locale
   payment_browser_timezone        normalize_proxy_url
   load_proxy_seeds                checkout_snapshot
-  stripe_confirm_return_url       chatgpt_approve
+  stripe_confirm_return_url       chongle_approve
   poll_payment_page               run_provider_flow
   run_once                        run_attempt
   run_single_link_attempt         run_single_link_parallel_mode
@@ -333,7 +333,7 @@ services/protocol-payment/
     找不到未编码的 `country=`/`region=` 选择器 ⇒ 原样返回），即 checkout/promotion/
     provider 当前共享**同一条出口 IP**。因此 geo 检查探测的是"这条出口的国家是否符合
     预期"，**有意义且不构成恒定误报**——这推翻了"blik 池预筛模型不适用"的担忧。
-  - **接入方式**：在 `run_once` 的 `*_proxy_chain()` 之后、`build_chatgpt_session`
+  - **接入方式**：在 `run_once` 的 `*_proxy_chain()` 之后、`build_chongle_session`
     之前插入 `maybe_check_proxy_geo(checkout_proxy, provider_proxy)`。它是**默认关闭**
     的可选门：`IDEAL_PROXY_GEO_CHECK` / `TWINT_PROXY_GEO_CHECK` 默认 `False`（默认
     路径零网络、零异常、零行为变化）；`IDEAL_PROXY_TARGET_CHECK` /
@@ -537,7 +537,7 @@ AST 相同（`stripe_init` 甚至逐字节相同），`blik` 有 3 个是纯参�
   （委托 `paylink.stripe_init_payment_page` 并返回三元组）。按 Rule 19 保留本地，
   并在 `docs/architecture.md` Rule 19 与本文件记录；基线同 commit 上调。
 - **有意没做**：blik 的 `new_session`（额外读 `IDEAL_USE_LOCAL_PROXY_ONLY`，
-  迁移需要改变行为）不在本批；`create_checkout` / `build_chatgpt_session` /
+  迁移需要改变行为）不在本批；`create_checkout` / `build_chongle_session` /
   `run_*` 仍属阶段 2。
 - 测试：`tests/payment` 1974 例（含 532 subtests）全过；两个 ratchet 的
   pinned-facts 测试与 `test_extractor_divergence_contract.py` 已同步更新。
@@ -578,7 +578,7 @@ AST 相同（`stripe_init` 甚至逐字节相同），`blik` 有 3 个是纯参�
   `session.proxies`（绕过 `normalize_proxy_url`）。按 Rule 19 保留本地，登记在
   `tests/payment/test_extractor_divergence_contract.py`（`provider_io`）并写明
   收敛会改变发出的代理串；基线同 commit 上调。
-- **有意没做**：`build_chatgpt_session`（header 表正是三个 provider 的差异处：
+- **有意没做**：`build_chongle_session`（header 表正是三个 provider 的差异处：
   ideal/twint 的 Safari/macOS + `oai-client-*` 对 blik 的 Chrome/Windows，抽出去
   只是搬数据并改变线上 header 顺序）、`log`（每个模块自己的日志文件、锁与
   durable logger）、`approve_*` / `stripe_*` / `build_ctx` / `update_checkout_promotion`

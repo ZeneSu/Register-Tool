@@ -119,7 +119,7 @@ was actually reached (an OTP send/wait/validate error, or a mailbox-side
 blocker); a lane that stopped earlier -- notably
 `existing_login_password_verify_failed`, where no code was requested and the
 mailbox was never touched -- is `relogin_failed`. Naming the
-`chatgpt_email_otp` strategy is not evidence, and reading it as such sent the
+`chongle_email_otp` strategy is not evidence, and reading it as such sent the
 operator to the mailbox for a mailbox-independent failure (measured 2026-10-25).
 A passwordless-registered account is probed with an empty password for the same
 reason: it holds no server-side password, so submitting the locally generated
@@ -129,7 +129,7 @@ one could only answer 401 and never reach the code it was meant to save.
 remail/Outlook accounts whose AT had been revoked (`401 unauthorized_unknown`)
 failed every 测活 run at `existing_login_password_verify_failed:401` and were
 reported as `relogin_otp_failed`. On the first run after both changes, relogin
-returned `mode=chatgpt_email_otp` with `ok=true` for both: probe
+returned `mode=chongle_email_otp` with `ok=true` for both: probe
 `200 / active`, the `runtime/account_relogin_guard.json` entries were cleared,
 and the follow-up promotion check answered `trial_eligible` for both. Evidence:
 `runtime/account_liveness_batches/fe68c05010c34577a0e7ecb0108b0976.json`

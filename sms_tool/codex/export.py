@@ -221,23 +221,23 @@ def build_codex_json(data):
     account_id = _first_non_empty(
         _nested(data, "account", "id"),
         data.get("account_id"),
-        data.get("chatgptAccountId"),
-        _nested(data, "providerSpecificData", "chatgptAccountId"),
-        _nested(data, "providerSpecificData", "chatgpt_account_id"),
-        _nested(data, "credentials", "chatgpt_account_id"),
-        auth_claims.get("chatgpt_account_id"),
-        id_auth_claims.get("chatgpt_account_id"),
+        data.get("chongleAccountId"),
+        _nested(data, "providerSpecificData", "chongleAccountId"),
+        _nested(data, "providerSpecificData", "chongle_account_id"),
+        _nested(data, "credentials", "chongle_account_id"),
+        auth_claims.get("chongle_account_id"),
+        id_auth_claims.get("chongle_account_id"),
         data.get("id") if data.get("provider") == "codex" else "",
     )
     user_id = _first_non_empty(
         _nested(data, "user", "id"),
         data.get("user_id"),
-        data.get("chatgptUserId"),
-        _nested(data, "providerSpecificData", "chatgptUserId"),
-        _nested(data, "providerSpecificData", "chatgpt_user_id"),
-        auth_claims.get("chatgpt_user_id"),
+        data.get("chongleUserId"),
+        _nested(data, "providerSpecificData", "chongleUserId"),
+        _nested(data, "providerSpecificData", "chongle_user_id"),
+        auth_claims.get("chongle_user_id"),
         auth_claims.get("user_id"),
-        id_auth_claims.get("chatgpt_user_id"),
+        id_auth_claims.get("chongle_user_id"),
         id_auth_claims.get("user_id"),
     )
     plan_type = _first_non_empty(
@@ -245,11 +245,11 @@ def build_codex_json(data):
         _nested(data, "account", "plan_type"),
         data.get("planType"),
         data.get("plan_type"),
-        _nested(data, "providerSpecificData", "chatgptPlanType"),
-        _nested(data, "providerSpecificData", "chatgpt_plan_type"),
+        _nested(data, "providerSpecificData", "chonglePlanType"),
+        _nested(data, "providerSpecificData", "chongle_plan_type"),
         _nested(data, "credentials", "plan_type"),
-        auth_claims.get("chatgpt_plan_type"),
-        id_auth_claims.get("chatgpt_plan_type"),
+        auth_claims.get("chongle_plan_type"),
+        id_auth_claims.get("chongle_plan_type"),
     )
     expires_at = _first_non_empty(
         _timestamp_from_unix(access_claims.get("exp")),
@@ -280,11 +280,11 @@ def build_codex_json(data):
     output = {
         "type": "codex",
         "account_id": account_id,
-        "chatgpt_account_id": account_id,
+        "chongle_account_id": account_id,
         "email": email,
-        "name": _first_non_empty(data.get("name"), email, "ChatGPT Account"),
+        "name": _first_non_empty(data.get("name"), email, "chongle Account"),
         "plan_type": plan_type,
-        "chatgpt_plan_type": plan_type,
+        "chongle_plan_type": plan_type,
         "id_token": id_token,
         "access_token": access_token,
         "refresh_token": refresh_token,
@@ -295,7 +295,7 @@ def build_codex_json(data):
     }
     if synthetic_id_token:
         output["id_token_synthetic"] = True
-    optional_empty_fields = {"name", "plan_type", "chatgpt_plan_type", "id_token", "session_token", "expired"}
+    optional_empty_fields = {"name", "plan_type", "chongle_plan_type", "id_token", "session_token", "expired"}
     filtered = {}
     for key, value in output.items():
         if value is None:
@@ -344,9 +344,9 @@ def _refresh_seed(
 
 
 def _refresh_with_openai_oauth(data, refresh_token, proxy=None):
-    auth_base = CFG["chatgpt"].get("auth_base_url", endpoints.AUTH_BASE).rstrip("/")
+    auth_base = CFG["chongle"].get("auth_base_url", endpoints.AUTH_BASE).rstrip("/")
     client_id = (
-        str((CFG.get("chatgpt") or {}).get("codex_oauth_client_id") or "").strip()
+        str((CFG.get("chongle") or {}).get("codex_oauth_client_id") or "").strip()
         or _jwt_claims(str(data.get("access_token") or "")).get("client_id")
         or "app_EMoamEEZ73f0CkXaXp7hrann"
     )
@@ -446,11 +446,11 @@ def _build_synthetic_codex_id_token(email, account_id, plan_type, user_id, expir
         return ""
     now = int(time.time())
     exp = _epoch_seconds_from_value(expires_at) or now + 90 * 24 * 60 * 60
-    auth_info = {"chatgpt_account_id": account_id}
+    auth_info = {"chongle_account_id": account_id}
     if plan_type:
-        auth_info["chatgpt_plan_type"] = plan_type
+        auth_info["chongle_plan_type"] = plan_type
     if user_id:
-        auth_info["chatgpt_user_id"] = user_id
+        auth_info["chongle_user_id"] = user_id
         auth_info["user_id"] = user_id
     payload = {
         "iat": now,

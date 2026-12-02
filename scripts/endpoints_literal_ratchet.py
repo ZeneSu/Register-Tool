@@ -8,7 +8,7 @@ Each process boundary has one authority module for the upstream hosts it calls:
 * ``sms_tool/endpoints.py`` for the ``sms_tool`` client.
 
 The services docstring records the pain these exist to end: *"The extractors
-previously hard-coded https://chatgpt.com (and friends) in 30+ places ... A host
+previously hard-coded https://chongle.com (and friends) in 30+ places ... A host
 change meant editing every one."* That is only true once the callers actually
 **use** the authority. A one-sided host change on a caller that still inlines the
 literal is invisible: the module keeps working and quietly points at the old
@@ -20,7 +20,7 @@ What it checks
 --------------
 For every ``.py`` under both scan roots except the authority ``endpoints.py``
 itself it counts **managed-host string literals** -- a quote immediately before
-one of the managed hosts. A reference such as ``endpoints.CHATGPT_BASE`` has no
+one of the managed hosts. A reference such as ``endpoints.chongle_BASE`` has no
 quote, and a prose comment *mentions* the host without quoting it, so neither is
 counted. The count is frozen per file in ``endpoints_literal_baseline.json`` and
 may only go **down**; wiring a caller to its authority is the intended direction.
@@ -59,7 +59,7 @@ EXCLUDED_DIRS = {"__pycache__", "_vendor"}
 
 #: Hosts owned by ``sms_tool/transport/endpoints.py``.
 MANAGED_HOSTS: tuple[str, ...] = (
-    "chatgpt.com",
+    "chongle.com",
     "api.stripe.com",
     "checkout.stripe.com",
     "pay.openai.com",
@@ -82,17 +82,17 @@ LITERAL_RE = re.compile(rf"""['"](https://(?:{_HOST_ALT}))""")
 
 #: (name, source snippet, expected count). Both directions.
 FIXTURES: tuple[tuple[str, str, int], ...] = (
-    ("plain literal", 'x = "https://chatgpt.com/checkout/a/b"\n', 1),
+    ("plain literal", 'x = "https://chongle.com/checkout/a/b"\n', 1),
     ("f-string literal", 'x = f"https://api.stripe.com/v1/payment_pages/{cs}/init"\n', 1),
     ("auth host literal", 'x = "https://auth.openai.com/email-verification"\n', 1),
-    ("authority reference", "x = endpoints.CHATGPT_BASE\n", 0),
+    ("authority reference", "x = endpoints.chongle_BASE\n", 0),
     ("interpolated reference", 'x = f"{endpoints.STRIPE_PAYMENT_PAGES}/{cs}"\n', 0),
-    ("prose comment", "# see https://chatgpt.com/checkout for the flow\n", 0),
+    ("prose comment", "# see https://chongle.com/checkout for the flow\n", 0),
     ("unmanaged host", 'x = "https://www.cloudflare.com/cdn-cgi/trace"\n', 0),
     ("jwt claim key", 'x = claims.get("https://api.openai.com/auth")\n', 0),
     ("jwt claim key single-quoted", "x = claims['https://api.openai.com/auth']\n", 0),
     ("real api path is still counted", 'x = "https://api.openai.com/profile"\n', 1),
-    ("two on one line", 'a = "https://chatgpt.com"; b = "https://pay.openai.com/c/pay/"\n', 2),
+    ("two on one line", 'a = "https://chongle.com"; b = "https://pay.openai.com/c/pay/"\n', 2),
 )
 
 
@@ -117,7 +117,7 @@ def predicates_are_trustworthy() -> str | None:
             problems.append(f"{name}: expected {expected}, got {actual}")
     # A guard that over-matches everything is as useless as one that matches
     # nothing: a plain literal must still score.
-    if count_literals('X = "https://chatgpt.com"\n') == 0:
+    if count_literals('X = "https://chongle.com"\n') == 0:
         problems.append("predicate missed a plain literal")
     return "; ".join(problems) if problems else None
 

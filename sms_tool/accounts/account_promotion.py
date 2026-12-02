@@ -1,8 +1,8 @@
-"""ChatGPT account plan / promotion (优惠) detection.
+"""chongle account plan / promotion (优惠) detection.
 
 Probes ``/backend-api/accounts/check/v4-2023-04-27`` with a saved access token and
 extracts the account's current plan plus any Plus-trial / discount eligibility.
-Referenced from the turb-gpt-free-register plan-check flow, adapted to this
+Referenced from the turb-chongle-free-register plan-check flow, adapted to this
 project's curl_cffi + auth-header stack. The condensed ``promotion_status`` label
 is what the desktop 优惠状态 column shows; the full parse is persisted for detail.
 
@@ -21,12 +21,12 @@ from curl_cffi import requests as curl_requests
 
 from .account_identity import (
     access_token_of,
-    account_chatgpt_id,
+    account_chongle_id,
     bind_account_identity,
-    chatgpt_account_id_from_token,
+    chongle_account_id_from_token,
     load_native_module,
 )
-from ..transport.auth_headers import auth_impersonate, chatgpt_headers
+from ..transport.auth_headers import auth_impersonate, chongle_headers
 from ..transport import endpoints
 from ..config import CFG
 from ..phone.phone_proxy import normalize_proxy_url, redact_proxy_url as _redact_proxy_url
@@ -42,26 +42,26 @@ from ..payment.promotion_states import (
 from ..proxy.routing import select_operation_proxy_candidate
 
 ACCOUNTS_CHECK_PATH = "/backend-api/accounts/check/v4-2023-04-27"
-ACCOUNTS_CHECK_URL = f"{endpoints.CHATGPT_BASE}{ACCOUNTS_CHECK_PATH}"
+ACCOUNTS_CHECK_URL = f"{endpoints.chongle_BASE}{ACCOUNTS_CHECK_PATH}"
 
 #: Read-only Plus-trial coupon probe.  It answers "is the trial still redeemable
 #: for this account?" directly, where ``accounts/check`` only exposes an
 #: indirect ``eligible_promo_campaigns`` hint.  Never redeems anything.
 DEFAULT_COUPON_CAMPAIGN_ID = "plus-1-month-free"
-#: Read-only ChatGPT Team 5-seat trial coupon probe (single source in promotion_states).
+#: Read-only chongle Team 5-seat trial coupon probe (single source in promotion_states).
 TEAM_TRIAL_COUPON_CAMPAIGN_ID = TEAM_TRIAL_CAMPAIGN_ID
 COUPON_PATH = "/backend-api/promo_campaign/check_coupon"
 COUPON_QUERY = f"coupon={DEFAULT_COUPON_CAMPAIGN_ID}&is_coupon_from_query_param=true"
-COUPON_URL = f"{endpoints.CHATGPT_BASE}{COUPON_PATH}?{COUPON_QUERY}"
+COUPON_URL = f"{endpoints.chongle_BASE}{COUPON_PATH}?{COUPON_QUERY}"
 TEAM_COUPON_QUERY = f"coupon={TEAM_TRIAL_COUPON_CAMPAIGN_ID}&is_coupon_from_query_param=true"
-TEAM_COUPON_URL = f"{endpoints.CHATGPT_BASE}{COUPON_PATH}?{TEAM_COUPON_QUERY}"
+TEAM_COUPON_URL = f"{endpoints.chongle_BASE}{COUPON_PATH}?{TEAM_COUPON_QUERY}"
 TEAM_COUPON_INELIGIBILITY_REASONS: dict[str, str] = {
     "prior_introductory_offer_redeemed": "此前已兑换过入门优惠",
     "promo_ineligible": "不符合活动资格，未提供更细原因",
 }
 _UUID_RE = re.compile(r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$", re.I)
 
-_DEFAULT_CHATGPT_BASE = endpoints.CHATGPT_BASE
+_DEFAULT_chongle_BASE = endpoints.chongle_BASE
 _NATIVE_ACCOUNT_PROMOTION_URL = load_native_module(
     "sms-accounts-rs",
     "sms_accounts_rs.account_promotion_url",
@@ -69,7 +69,7 @@ _NATIVE_ACCOUNT_PROMOTION_URL = load_native_module(
 )
 _NATIVE_COUPON_URL_FOR_CAMPAIGN = getattr(_NATIVE_ACCOUNT_PROMOTION_URL, "coupon_url_for_campaign", None)
 if _NATIVE_COUPON_URL_FOR_CAMPAIGN is not None and not _NATIVE_COUPON_URL_FOR_CAMPAIGN("").startswith(
-    f"{_DEFAULT_CHATGPT_BASE}{COUPON_PATH}?"
+    f"{_DEFAULT_chongle_BASE}{COUPON_PATH}?"
 ):
     _NATIVE_COUPON_URL_FOR_CAMPAIGN = None
 
@@ -87,7 +87,7 @@ def _accounts_mapping(body: Any) -> dict[str, Any] | None:
 
 
 def _extract_personal_account_id(accounts: dict[str, Any], *, fallback_account_id: str = "") -> str:
-    """Resolve the personal account id for ``ChatGPT-Account-ID`` coupon probes.
+    """Resolve the personal account id for ``chongle-Account-ID`` coupon probes.
 
     Mirrors the web console check: collect deduplicated non-``default`` account
     entries (preferring ``account.account_id`` / ``account.id`` / UUID map key),
@@ -131,12 +131,12 @@ def coupon_url_for_campaign(campaign_id: str = "") -> str:
     """
     if (
         _NATIVE_COUPON_URL_FOR_CAMPAIGN is not None
-        and endpoints.CHATGPT_BASE == _DEFAULT_CHATGPT_BASE
+        and endpoints.chongle_BASE == _DEFAULT_chongle_BASE
         and (campaign_id is None or isinstance(campaign_id, str))
     ):
         return _NATIVE_COUPON_URL_FOR_CAMPAIGN(campaign_id)
     resolved = str(campaign_id or "").strip() or DEFAULT_COUPON_CAMPAIGN_ID
-    return f"{endpoints.CHATGPT_BASE}{COUPON_PATH}?coupon={quote(resolved, safe='')}&is_coupon_from_query_param=true"
+    return f"{endpoints.chongle_BASE}{COUPON_PATH}?coupon={quote(resolved, safe='')}&is_coupon_from_query_param=true"
 
 
 def parse_accounts_check(body: Any, *, account_id: str = "") -> dict[str, Any]:
@@ -166,7 +166,7 @@ def parse_accounts_check(body: Any, *, account_id: str = "") -> dict[str, Any]:
     plan_type = str(account.get("plan_type") or "").strip()
     subscription_plan = str(entitlement.get("subscription_plan") or "").strip()
     has_active = bool(entitlement.get("has_active_subscription"))
-    is_free = plan_type.lower() == "free" or subscription_plan.lower() == "chatgptfreeplan"
+    is_free = plan_type.lower() == "free" or subscription_plan.lower() == "chonglefreeplan"
     plus_trial_eligible = bool(is_free and plus_campaign)
     promo_campaigns = (
         {str(key): value for key, value in promo.items() if isinstance(value, dict)}
@@ -342,7 +342,7 @@ def _probe_plus_coupon(*, headers, timeout, browser_fetch, proxies, campaign_id:
 
 
 def _probe_team_coupon(*, headers, timeout, browser_fetch, proxies, account_id: str = "") -> dict[str, Any]:
-    """Read-only ChatGPT Team 5-seat trial (``team-1-month-free``) coupon probe."""
+    """Read-only chongle Team 5-seat trial (``team-1-month-free``) coupon probe."""
     personal_id = str(account_id or "").strip()
     if not personal_id:
         return {
@@ -351,7 +351,7 @@ def _probe_team_coupon(*, headers, timeout, browser_fetch, proxies, account_id: 
             "error": "personal_account_not_found",
         }
     req_headers = dict(headers)
-    req_headers["Chatgpt-Account-Id"] = personal_id
+    req_headers["chongle-Account-Id"] = personal_id
     result = _probe_coupon_endpoint(
         headers=req_headers,
         timeout=timeout,
@@ -503,13 +503,13 @@ def check_account_promotion(
     resolved_proxy = selected_proxy.proxy if selected_proxy else None
     proxy_source = selected_proxy.source if selected_proxy else "direct"
 
-    account_id = account_chatgpt_id(account) if isinstance(account, dict) else chatgpt_account_id_from_token(token)
+    account_id = account_chongle_id(account) if isinstance(account, dict) else chongle_account_id_from_token(token)
     did = str(identity.get("device_id") or (account.get("device_id") if isinstance(account, dict) else "") or "")
-    headers = chatgpt_headers(did, accept="*/*", referer=endpoints.CHATGPT_ORIGIN)
+    headers = chongle_headers(did, accept="*/*", referer=endpoints.chongle_ORIGIN)
     headers["Authorization"] = f"Bearer {token}"
     headers["oai-language"] = "en-US"
     if account_id:
-        headers["Chatgpt-Account-Id"] = account_id
+        headers["chongle-Account-Id"] = account_id
 
     url = f"{ACCOUNTS_CHECK_URL}?timezone_offset_min={timezone_offset_min}"
 

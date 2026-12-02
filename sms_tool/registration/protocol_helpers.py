@@ -175,7 +175,7 @@ def _new_registration_session(proxy: str = "") -> Any:
 
     effective_proxy = proxy
     bridge_closer = None
-    if proxy and (os.environ.get("GPT_PROXY_CHAIN_HOP") or os.environ.get("PROXY_CHAIN_HOP")):
+    if proxy and (os.environ.get("chongle_PROXY_CHAIN_HOP") or os.environ.get("PROXY_CHAIN_HOP")):
         from ..proxy.bridge import open_browser_proxy_bridge
 
         effective_proxy, bridge_closer, _bridge = open_browser_proxy_bridge(proxy)

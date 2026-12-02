@@ -6,7 +6,7 @@
 ## 新增功能
 
 - **配置与凭据迁出仓库根目录（自动迁移）** —— `config.json`、`proxy.json`、`payment.json` 与邮箱池文件默认集中存放到
-  `%LOCALAPPDATA%\GPTRegisterTool\config\`；首次启动或执行 CLI 时自动从仓库根目录无损迁移旧配置，彻底避免本地凭据误入工作区（`sms_tool/paths.py`、`SmsWorkbench/LegacyConfigMigration.cs`）。
+  `%LOCALAPPDATA%\chongelRegisterTool\config\`；首次启动或执行 CLI 时自动从仓库根目录无损迁移旧配置，彻底避免本地凭据误入工作区（`sms_tool/paths.py`、`SmsWorkbench/LegacyConfigMigration.cs`）。
 - **`services/mail-otp-web` 接口鉴权与敏感字段门禁** —— Web 查码服务支持通过 `MAIL_OTP_WEB_API_KEY`（或配置项 `api_key`）启用
   `X-API-Key` / `Bearer` 鉴权；`/api/check-mail` 默认隐藏 `refresh_token`，仅在显式开启 `expose_refresh_token=true` 时返回。
 - **提交前别名邮箱守卫与开发依赖分离** —— `scripts/precommit_guard.py` 新增 `+` 别名邮箱泄露拦截；测试与静态检查工具拆至

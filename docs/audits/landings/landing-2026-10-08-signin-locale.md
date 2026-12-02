@@ -95,7 +95,7 @@ arms `default` / `locale`。`hold_constant` 按 **SunnyRegister 的形状**钉�
 [3-User register] 200
 [5-Get email OTP] code:****13!          ← 码到达（之前各轮全是 pending → 跳过轮询）
 [6-Validate email OTP] 200 → /about-you
-[7-Create account] 200 → chatgpt.com/api/auth/callback/openai
+[7-Create account] 200 → chongle.com/api/auth/callback/openai
 [8d-Validate access token] HTTP 200
 [9-Enroll TOTP] TOTP enrolled
 [*] Account 1/1 ...: registered

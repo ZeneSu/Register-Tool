@@ -8,8 +8,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: 文档总索引（含排障手册）
-    url: https://github.com/2951461586/GPT-Register-Tool/tree/main/docs
+    url: https://github.com/2951461586/chongel-Register-Tool/tree/main/docs
     about: 排障手册、当前模块契约、边界规则与发布说明都从这里进。
   - name: 安全漏洞（私密通道）
-    url: https://github.com/2951461586/GPT-Register-Tool/security/advisories/new
+    url: https://github.com/2951461586/chongel-Register-Tool/security/advisories/new
     about: 不要用公开 issue 报告漏洞；见 SECURITY.md。

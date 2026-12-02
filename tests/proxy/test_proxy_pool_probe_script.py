@@ -62,7 +62,7 @@ def test_probe_pool_preserves_input_order_and_injects_chat_base():
         seen.append(proxy)
         return _verdict(proxy, CLEAN)
 
-    verdicts = probe_mod.probe_pool(pool, chat_base="https://chatgpt.com", timeout=1.0, workers=4, probe=fake_probe)
+    verdicts = probe_mod.probe_pool(pool, chat_base="https://chongle.com", timeout=1.0, workers=4, probe=fake_probe)
     assert [v.proxy for v in verdicts] == pool
     assert sorted(seen) == sorted(pool)
 

@@ -1,6 +1,6 @@
 # PayPal 0 元直链（0元 + PayPal BA 授权链）
 
-本文说明如何用分段代理 + 促销更新（`/checkout/update`）在**同一个 ChatGPT checkout 会话**里同时拿到 **0 元金额** 和 **PayPal 支付方式**，最终提取 PayPal BA 授权直链（`https://www.paypal.com/agreements/approve?ba_token=...`）。
+本文说明如何用分段代理 + 促销更新（`/checkout/update`）在**同一个 chongle checkout 会话**里同时拿到 **0 元金额** 和 **PayPal 支付方式**，最终提取 PayPal BA 授权直链（`https://www.paypal.com/agreements/approve?ba_token=...`）。
 
 ## 背景：为什么需要促销更新阶段
 
@@ -29,7 +29,7 @@
 | `POST /backend-api/payments/checkout` | 创建 checkout |
 | `POST /backend-api/payments/checkout/update` | **对已有 cs 打促销（0 元）** |
 | `POST /backend-api/payments/checkout/taxes` | 同步账单/税区（可选）|
-| `POST /backend-api/payments/checkout/approve` | ChatGPT 侧批准 |
+| `POST /backend-api/payments/checkout/approve` | chongle 侧批准 |
 
 ## 配置（`config.json` → `paypal`）
 

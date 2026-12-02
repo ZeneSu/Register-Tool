@@ -56,7 +56,7 @@ def test_codex_oauth_detect_protocol_stage_rust_matches_python_fallback(monkeypa
         "https://auth.openai.com/consent",
         "https://auth.openai.com/workspace",
         "https://auth.openai.com/oauth/authorize?client_id=1",
-        "https://chatgpt.com/",
+        "https://chongle.com/",
         123,
     ]
     rust_out = [oauth_helpers._detect_protocol_stage(s) for s in samples]
@@ -92,25 +92,25 @@ def test_browser_flow_decisions_needs_chat_base_navigation_matches_python_fallba
 
     samples: list[tuple[object, object]] = [
         (None, None),
-        ("", "https://chatgpt.com/"),
-        ("https://chatgpt.com", "https://auth.openai.com/log-in"),
-        ("https://CHATGPT.COM:443/", "https://chatgpt.com/c/123"),
-        ("  \thttps://chatgpt.com\r\n ", "https://CHATGPT.COM/"),
+        ("", "https://chongle.com/"),
+        ("https://chongle.com", "https://auth.openai.com/log-in"),
+        ("https://chongle.COM:443/", "https://chongle.com/c/123"),
+        ("  \thttps://chongle.com\r\n ", "https://chongle.COM/"),
         ("http://[::1]:8080", "http://[::1]:8080/chat"),
-        ("chatgpt.com", "https://chatgpt.com/"),
-        ("https://chatgpt.com", 12345),
+        ("chongle.com", "https://chongle.com/"),
+        ("https://chongle.com", 12345),
     ]
     rust_out = [decisions.needs_chat_base_navigation(b, u) for b, u in samples]  # type: ignore[arg-type]
     for bad_url in ("http://[bad-ipv6:80", "http://[127.0.0.1]:80", "http://[not-ip]:80"):
         with pytest.raises(ValueError):
-            decisions.needs_chat_base_navigation(bad_url, "https://chatgpt.com")
+            decisions.needs_chat_base_navigation(bad_url, "https://chongle.com")
 
     monkeypatch.setattr(decisions, "_NATIVE_NEEDS_CHAT_BASE_NAVIGATION", None)
     py_out = [decisions.needs_chat_base_navigation(b, u) for b, u in samples]  # type: ignore[arg-type]
     assert rust_out == py_out
     for bad_url in ("http://[bad-ipv6:80", "http://[127.0.0.1]:80", "http://[not-ip]:80"):
         with pytest.raises(ValueError):
-            decisions.needs_chat_base_navigation(bad_url, "https://chatgpt.com")
+            decisions.needs_chat_base_navigation(bad_url, "https://chongle.com")
 
 
 def test_sentinel_runner_impersonate_version_rust_matches_python_fallback(monkeypatch: pytest.MonkeyPatch) -> None:

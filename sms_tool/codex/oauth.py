@@ -172,7 +172,7 @@ def collect_codex_oauth_tokens(
     oauth = _new_oauth_request()
     if session is None:
         session = _new_codex_session(proxy=proxy, device_id=data.get("device_id", ""))
-        import_cookie_header(session, data.get("cookie_header", ""), "chatgpt.com")
+        import_cookie_header(session, data.get("cookie_header", ""), "chongle.com")
         import_cached_auth_cookies(session)
     elif proxy:
         session.proxies = {"http": proxy, "https": proxy}

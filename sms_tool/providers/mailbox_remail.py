@@ -393,7 +393,7 @@ def _order_with_service_token(order):
     ``serviceToken``, while ``GET /v1/open/orders/{orderNo}`` carries it -- and
     ``/v1/pickup?email&token`` then answers with the real OpenAI verification
     mail (checked on a completed iCloud order: ``noreply@tm.openai.com``,
-    subject "Your temporary ChatGPT verification code").  Without this lookup the
+    subject "Your temporary chongle verification code").  Without this lookup the
     old guard rejected the order *after* the credits were spent (36 paid per
     iCloud mailbox in the operator's own history), so every iCloud attempt burned
     money and produced nothing.
@@ -882,7 +882,7 @@ def _poll_remail_otp(
                     # ReMail currently returns localized subjects with broken
                     # encoding for some Outlook orders. A verified structured
                     # code from an exact OpenAI sender remains authoritative.
-                    if keywords and not any(p in subject_lc for p in keywords) and "chatgpt" not in subject_lc:
+                    if keywords and not any(p in subject_lc for p in keywords) and "chongle" not in subject_lc:
                         continue
                 # Validate timestamp
                 recv_ts = _remail_item_received_ts(item)

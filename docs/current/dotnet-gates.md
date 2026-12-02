@@ -11,7 +11,7 @@ same reason and are maintained the same way.
 | Gate | Scope |
 | --- | --- |
 | `Directory.Build.props` → `WarningsAsErrors` | **NuGet codes only** (`NU1605`, `NU1901`–`NU1904`). CS/CA/xUnit-analyzer warnings are not errors and were not gated at all. |
-| `dotnet test GPTRegisterTool.slnx -c Release` (CI) | Test outcomes (568 as of 2026-10-20). A warning changes nothing here. |
+| `dotnet test chongelRegisterTool.slnx -c Release` (CI) | Test outcomes (568 as of 2026-10-20). A warning changes nothing here. |
 | `scripts/dotnet_warning_ratchet.py` (CI) | Every reported `warning`-severity diagnostic, per file, at a **zero** baseline. |
 
 That gap is not theoretical: on 2026-10-20 the test project carried **12**

@@ -512,7 +512,7 @@ def test_summary_facts_are_pinned():
         # 491 -> 533 edges (+42), mutual_pairs 17 -> 16 (-1), minority_edges 30 -> 29 (-1).
         # Consolidated 47 duplicated `_load_native_*` helpers into Layer-1 leaf
         # `sms_tool/kernel/native_loader.py` (+44 strictly inward -> kernel edges) and
-        # routed `paypal/extract.py`'s `CHATGPT_TIMEOUT` directly to `kernel.timeouts`
+        # routed `paypal/extract.py`'s `chongle_TIMEOUT` directly to `kernel.timeouts`
         # (+1 inward edge), while clearing all 92 F401 unused imports removed 3 stale
         # cross-dir edges including one mutual directory pair (`payment <-> paypal`).
         # 2026-11-27 (P2.1–P2.3 layering, root trim 11->7, monolith splits):

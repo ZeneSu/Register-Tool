@@ -177,7 +177,7 @@ def test_password_login_completes_a_saved_totp_challenge_instead_of_failing_on_t
 
     def follow(_session, url, proxy=None):
         followed.append(url)
-        return None, "https://chatgpt.com/callback?code=abc"
+        return None, "https://chongle.com/callback?code=abc"
 
     with (
         patch.object(codex_oauth, "load_cached_sentinel", return_value={}),

@@ -41,7 +41,7 @@ class _Session:
 
 
 def _cfg():
-    return {"chatgpt": {"auth_base_url": "https://auth.test", "chat_base_url": "https://chat.test"}}
+    return {"chongle": {"auth_base_url": "https://auth.test", "chat_base_url": "https://chat.test"}}
 
 
 def test_follow_continue_resolves_choose_an_account_single_session():

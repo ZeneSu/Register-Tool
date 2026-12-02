@@ -353,14 +353,14 @@ def _stub_auth_flow(workflow, dump):
         workflow,
         request_with_retry=request_mock,
         _json_or_raw=Mock(return_value={"csrfToken": "csrf-abc"}),
-        chatgpt_headers=Mock(return_value={}),
+        chongle_headers=Mock(return_value={}),
         nextauth_headers=Mock(return_value={}),
         auth_impersonate=Mock(return_value=None),
         _passwordless_signin_attempts=Mock(return_value=1),
         _prepare_signup_auth_state=Mock(
             return_value={"status": 200, "ok": True, "url": "https://auth.openai.com/email-verification"}
         ),
-        _is_chatgpt_auth_login_landing=Mock(return_value=False),
+        _is_chongle_auth_login_landing=Mock(return_value=False),
         _fetch_client_auth_session_dump=Mock(return_value=dump),
     )
     workflow.runtime.registration_mode = "passwordless"

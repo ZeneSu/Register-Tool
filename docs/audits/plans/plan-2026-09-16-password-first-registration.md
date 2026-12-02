@@ -50,7 +50,7 @@
 
 ### 1.3 参考实现选了相反的路，且理由直白
 
-aBaiFreeGPT（`runtime/tmp/refsrc/abai_protocol_register.py`）：
+aBaiFreechongle（`runtime/tmp/refsrc/abai_protocol_register.py`）：
 
 ```python
 # _create_account_from_authorization()

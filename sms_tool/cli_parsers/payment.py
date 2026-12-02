@@ -38,9 +38,9 @@ def register(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--payment-relogin-mode",
-        choices=["auto", "web_session", "chatgpt_email_otp", "codex_oauth", "browser_session"],
+        choices=["auto", "web_session", "chongle_email_otp", "codex_oauth", "browser_session"],
         default=None,
-        help="AT recovery strategy on HTTP 401: auto (default), web_session (session-cookie replay, fastest, no OTP/mail), chatgpt_email_otp, codex_oauth, browser_session",
+        help="AT recovery strategy on HTTP 401: auto (default), web_session (session-cookie replay, fastest, no OTP/mail), chongle_email_otp, codex_oauth, browser_session",
     )
     parser.add_argument(
         "--payment-probe-only",
@@ -77,7 +77,7 @@ def register(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument("--payment-method-proxy", default=None, help="Explicit payment-method creation proxy")
     parser.add_argument("--confirm-proxy", default=None, help="Explicit Stripe confirm proxy")
-    parser.add_argument("--approve-proxy", default=None, help="Stage 3 proxy for ChatGPT approve (target country exit)")
+    parser.add_argument("--approve-proxy", default=None, help="Stage 3 proxy for chongle approve (target country exit)")
     parser.add_argument("--approve-proxy-pool", default="", help="Approve proxy pool; comma or newline separated")
     parser.add_argument("--redirect-proxy", default=None, help="Explicit final provider redirect proxy")
     parser.add_argument(
@@ -118,7 +118,7 @@ def register(parser: argparse.ArgumentParser) -> None:
         "--session-token",
         default=None,
         help=(
-            "ChatGPT __Secure-next-auth.session-token for the UPI lane. The Checkout is a same-site action: "
+            "chongle __Secure-next-auth.session-token for the UPI lane. The Checkout is a same-site action: "
             "without the session cookies the access token was issued with it answers 400 unusual activity"
         ),
     )
@@ -163,12 +163,12 @@ def _register_protocol_card_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--protocol-card-pay",
         action="store_true",
-        help="Execute non-CAPTCHA Stripe Hosted (cs_) or Custom (oaics_) protocol card payment (card from --card-file or GPT_CARD_JSON)",
+        help="Execute non-CAPTCHA Stripe Hosted (cs_) or Custom (oaics_) protocol card payment (card from --card-file or chongle_CARD_JSON)",
     )
     parser.add_argument(
         "--checkout-url",
         default=None,
-        help="Stripe Hosted (cs_...) or ChatGPT Custom (oaics_...) checkout URL or session ID",
+        help="Stripe Hosted (cs_...) or chongle Custom (oaics_...) checkout URL or session ID",
     )
     parser.add_argument(
         "--stripe-publishable-key",
@@ -183,7 +183,7 @@ def _register_protocol_card_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--card-file",
         default=None,
-        help="Path to local JSON file with card fields (number, exp_month, exp_year, cvc); falls back to GPT_CARD_JSON",
+        help="Path to local JSON file with card fields (number, exp_month, exp_year, cvc); falls back to chongle_CARD_JSON",
     )
     parser.add_argument(
         "--protocol-read-only",

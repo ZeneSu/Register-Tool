@@ -4,10 +4,10 @@ namespace SmsWorkbench.Services
 {
     /// <summary>
     /// Window-independent runner for the non-CAPTCHA Stripe Hosted (<c>cs_*</c>)
-    /// and ChatGPT Custom (<c>oaics_*</c>) protocol card quote/payment commands.
+    /// and chongle Custom (<c>oaics_*</c>) protocol card quote/payment commands.
     /// <para>
     /// Raw card fields are serialized strictly into the child-process
-    /// <c>GPT_CARD_JSON</c> environment variable via
+    /// <c>chongle_CARD_JSON</c> environment variable via
     /// <see cref="BackendCommandPlanner.CreateProtocolCardPayment"/> and never
     /// enter CLI arguments, disk files, or logs.
     /// </para>

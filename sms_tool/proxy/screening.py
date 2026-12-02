@@ -2,7 +2,7 @@
 
 Why this module exists
 ----------------------
-The pool already answers "does this exit reach ChatGPT?" — ``proxy/edge_probe``
+The pool already answers "does this exit reach chongle?" — ``proxy/edge_probe``
 classifies a Cloudflare 403/429/challenge and ``scripts/proxy_pool_probe.py``
 applies it to a whole pool.  It does **not** answer "is this exit actually a
 residential line in the country we think it is?", which is the question that

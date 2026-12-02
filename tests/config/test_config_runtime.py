@@ -11,7 +11,7 @@ from sms_tool import storage
 
 def _base_config():
     return {
-        "chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"},
+        "chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"},
         "proxy": {"pool": []},
         "registration": {"at_probe_timeout_seconds": 30},
         "protocol_payments": {"enabled_methods": ["paypal"], "matrix": {"cells": []}},
@@ -48,7 +48,7 @@ def test_explicit_config_is_immutable_and_independent_of_cwd(tmp_path, monkeypat
     assert config.source == path.resolve()
     with pytest.raises(TypeError):
         # Deliberately out of contract: this pins that the mapping is read-only.
-        config.data["chatgpt"] = {}  # pyright: ignore[reportIndexIssue]
+        config.data["chongle"] = {}  # pyright: ignore[reportIndexIssue]
 
 
 def test_payment_schema_rejects_unknown_method_and_country(tmp_path):

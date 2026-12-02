@@ -23,7 +23,7 @@ so "we ran 50 accounts over 10 exits" is a query, not a guess.
 
 Mechanism borrowed, code not
 ----------------------------
-The reference implementation is ``gpt-auto-register-simulated-qc-source``
+The reference implementation is ``chongle-auto-register-simulated-qc-source``
 (``webui/db.py:115-133`` unique indexes, ``webui/environment.py:261-266`` retry on
 collision).  That project is AGPL-3.0 and this repository carries no licence, so
 only the mechanism -- a database UNIQUE constraint acting as the concurrency

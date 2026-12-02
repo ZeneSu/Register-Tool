@@ -28,7 +28,7 @@
 commands/registration.py:270  check_registered_promotions()
   └─ accounts/account_promotion.py:287  refresh_promotion_statuses()
        └─ account_promotion.py:180  check_account_promotion()
-            └─ GET https://chatgpt.com/backend-api/accounts/check/v4-2023-04-27
+            └─ GET https://chongle.com/backend-api/accounts/check/v4-2023-04-27
        └─ account_promotion.py:127  promotion_status_label()   → 中文标签
        └─ account_promotion.py:157  promotion_status_code()    → 机器状态枚举
        └─ store/markers.py:167      mark_promotion_status()    → raw_json.promotion_status / promotion_state
@@ -258,7 +258,7 @@ catalog 有严格的 `validate_catalog_consistency()`（`payment_catalog.py:200`
 **链路 A 已接线**，单账号实跑验证（IN 账号 + rola `country-in` 出口，地区匹配）：
 
 ```
-.venv/Scripts/python.exe chatgpt_phone_reg.py --check-promotion \
+.venv/Scripts/python.exe chongle_phone_reg.py --check-promotion \
   --email "sample-198104+oai01@icloud.com" \
   --proxy "http://SYNTHACCT7sos_1-country-in:***@proxysg.rola.vip:2000" --refresh-timeout 45
 ```
@@ -381,7 +381,7 @@ $ git log --all -S"payment_methods_error" --format="%h %ci %s"
 |---|---|---|
 | promo campaign 不匹配 | 显式 `promo_campaign_id=""`（确认 payload 已无 `promo_campaign` 块） | 仍 400 |
 | TLS 指纹 / impersonate | `chrome124` / `chrome136` | 都 400 |
-| 缺 ChatGPT 客户端身份头 | 补全 `oai-device-id` / `oai-language` / `oai-session-id` / `oai-client-version` / `oai-client-build-number` / `sec-fetch-*` / `sec-ch-ua` 三件套 / `Accept-Language` / `oai-did` cookie | 仍 400 |
+| 缺 chongle 客户端身份头 | 补全 `oai-device-id` / `oai-language` / `oai-session-id` / `oai-client-version` / `oai-client-build-number` / `sec-fetch-*` / `sec-ch-ua` 三件套 / `Accept-Language` / `oai-did` cookie | 仍 400 |
 | `x-openai-target-*` 头有害 | 去掉 | 仍 400 |
 | `checkout_ui_mode` 应为 `hosted` | `hosted` + `price_interval`/`seat_quantity`/`cancel_url` | 仍 400 |
 | 缺 Sentinel token | 先签发（成功，2694 字符）再带上 | 仍 400 |
@@ -455,7 +455,7 @@ $ git log --all -S"payment_methods_error" --format="%h %ci %s"
 优先用 `promotion_state` 机器态，仅在缺态时回退子串匹配，而标记不含「可试用」/`plus`，
 不会产生误判。
 
-### 10.1 参考项目比对：`myfanhua/turb-gpt-free-register`
+### 10.1 参考项目比对：`myfanhua/turb-chongle-free-register`
 
 用户提出的参考项目**不做支付资格检测**，不能作为实现参照。取证（浅克隆全文检索）：
 
@@ -465,7 +465,7 @@ $ git log --all -S"payment_methods_error" --format="%h %ci %s"
 | `payments/checkout` / `stripe.com` / `payment_method_types` / `setup_intent` 调用 | **0 命中**（唯一 `js.stripe.com` 是 `sentinel-runner.js` 的资源拦截清单条目） |
 | 它的套餐探测端点 | `/backend-api/accounts/check/v4-2023-04-27` —— **与本项目同一个** |
 | 它解析出的字段 | 只有 plan / entitlement / plus_trial / discount / `eligible_offer_ids`，**无任何支付方式字段** |
-| `/aip/first-party/eligibility` | 只被 `logger.info` 诊断打印（`chatgpt_bootstrap.py:235`），**从不解析入库** |
+| `/aip/first-party/eligibility` | 只被 `logger.info` 诊断打印（`chongle_bootstrap.py:235`），**从不解析入库** |
 
 **它唯一引出的新线索已实测排除**：`GET backend-anon/checkout_pricing_config/configs/{CC}`
 确实**无需 AT** 就返回 200（US/IN 实测），但正文只有价格/币种/税率/promos

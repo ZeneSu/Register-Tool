@@ -7,7 +7,7 @@ python -m pip install -r requirements-dev.txt -c constraints.txt
 python -m pytest -q -n 4 --dist loadfile
 python -m pytest -q tests/registration tests/workbench
 python -m compileall -q sms_tool
-dotnet test GPTRegisterTool.slnx -c Release --nologo
+dotnet test chongelRegisterTool.slnx -c Release --nologo
 python scripts/config_schema_check.py
 python scripts/ipc_schema_check.py
 python scripts/result_schema_check.py

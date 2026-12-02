@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-# Firefox (first) is the primary impersonation. At ChatGPT's edge, Cloudflare
+# Firefox (first) is the primary impersonation. At chongle's edge, Cloudflare
 # challenges Chrome TLS/HTTP2 with HTTP 403 while Firefox passes, so the protocol
 # path defaults to firefox144. Chrome is retained as a fallback pool entry for
 # A/B comparison and recovery. Firefox does not emit Sec-CH-UA client hints, so

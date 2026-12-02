@@ -1,7 +1,7 @@
-"""ChatGPT first-screen warm-up ("bootstrap") for browser registrations.
+"""chongle first-screen warm-up ("bootstrap") for browser registrations.
 
-Mirrors ``turb-gpt-free-register``'s ``core/chatgpt_bootstrap.py``: replay the
-request sequence a real browser issues when it first lands on ChatGPT, so a
+Mirrors ``turb-chongle-free-register``'s ``core/chongle_bootstrap.py``: replay the
+request sequence a real browser issues when it first lands on chongle, so a
 freshly registered account looks like a real user session instead of a
 "register and vanish" API call.  The three accounts lost on 2026-08-29 had
 exactly that signature — registered fine, then batch-deactivated hours later
@@ -39,12 +39,12 @@ from ..transport import endpoints
 
 logger = logging.getLogger(__name__)
 
-ANON_BASE = endpoints.CHATGPT_BACKEND_ANON
-API_BASE = endpoints.CHATGPT_BACKEND_API
-REFERER = endpoints.CHATGPT_ORIGIN
+ANON_BASE = endpoints.chongle_BACKEND_ANON
+API_BASE = endpoints.chongle_BACKEND_API
+REFERER = endpoints.chongle_ORIGIN
 
 # The feature is OFF until explicitly enabled in
-# ``registration.chatgpt_bootstrap.enabled``.
+# ``registration.chongle_bootstrap.enabled``.
 DEFAULT_BOOTSTRAP_CONFIG: dict[str, Any] = {
     "enabled": False,
     "anonymous": True,
@@ -90,7 +90,7 @@ _AUTH_PATHS = (
 
 
 def bootstrap_config(config: Mapping[str, Any] | None) -> dict[str, Any]:
-    """Read ``registration.chatgpt_bootstrap``; unknown keys keep the default.
+    """Read ``registration.chongle_bootstrap``; unknown keys keep the default.
 
     Always returns a fully populated dict so callers never have to guard for
     missing keys.  Defaults keep the feature disabled.
@@ -98,7 +98,7 @@ def bootstrap_config(config: Mapping[str, Any] | None) -> dict[str, Any]:
     merged = dict(DEFAULT_BOOTSTRAP_CONFIG)
     section = (config or {}).get("registration")
     if isinstance(section, Mapping):
-        raw = section.get("chatgpt_bootstrap")
+        raw = section.get("chongle_bootstrap")
         if isinstance(raw, Mapping):
             for key in DEFAULT_BOOTSTRAP_CONFIG:
                 if key in raw:
@@ -187,14 +187,14 @@ def anonymous_bootstrap(
     strict: bool = False,
     config: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Warm up the anonymous ChatGPT session (called before registration)."""
+    """Warm up the anonymous chongle session (called before registration)."""
     stats = {"attempted": 0, "ok": 0, "failed": 0}
     del config
     if page is None:
         return {"ok": False, "skipped": True, "reason": "no_page", "stats": stats}
 
     tz = _timezone_offset_minutes(page)
-    logger.info("[bootstrap] anonymous ChatGPT warm-up start")
+    logger.info("[bootstrap] anonymous chongle warm-up start")
     try:
         _run_paths(
             page,
@@ -214,7 +214,7 @@ def anonymous_bootstrap(
         logger.debug("[bootstrap] anonymous warm-up aborted: %s", exc)
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}", "stats": stats}
     logger.info(
-        "[bootstrap] anonymous ChatGPT warm-up done ok=%s failed=%s",
+        "[bootstrap] anonymous chongle warm-up done ok=%s failed=%s",
         stats["ok"],
         stats["failed"],
     )
@@ -229,14 +229,14 @@ def authenticated_bootstrap(
     strict: bool = False,
     config: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Warm up the logged-in ChatGPT session (called after registration)."""
+    """Warm up the logged-in chongle session (called after registration)."""
     stats = {"attempted": 0, "ok": 0, "failed": 0}
     del config
     if page is None:
         return {"ok": False, "skipped": True, "reason": "no_page", "stats": stats}
 
     tz = _timezone_offset_minutes(page)
-    logger.info("[bootstrap] authenticated ChatGPT warm-up start")
+    logger.info("[bootstrap] authenticated chongle warm-up start")
     try:
         _run_paths(
             page,
@@ -256,7 +256,7 @@ def authenticated_bootstrap(
         logger.debug("[bootstrap] authenticated warm-up aborted: %s", exc)
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}", "stats": stats}
     logger.info(
-        "[bootstrap] authenticated ChatGPT warm-up done ok=%s failed=%s",
+        "[bootstrap] authenticated chongle warm-up done ok=%s failed=%s",
         stats["ok"],
         stats["failed"],
     )

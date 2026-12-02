@@ -110,7 +110,7 @@ def obtain_oauth_refresh_token(workflow: RegistrationWorkflow) -> None:
         tokens = _raw_tokens if isinstance(_raw_tokens, dict) else {}
         # Only the refresh token is taken.  The Codex OAuth access token is
         # scoped to the Codex client, so it is *not* a substitute for this
-        # run's ChatGPT web AT -- the one just probed, and the one the
+        # run's chongle web AT -- the one just probed, and the one the
         # persisted ``access_token`` has to stay.
         s.oauth_refresh_token = str(tokens.get("refresh_token") or s.oauth_refresh_token or "").strip()
     _emit(

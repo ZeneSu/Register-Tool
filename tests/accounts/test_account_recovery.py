@@ -8,12 +8,12 @@ from sms_tool.mailbox.router import MailboxAccount
 from sms_tool.accounts.account_identity import create_registration_identity
 
 
-def test_chatgpt_email_relogin_validates_account_input():
-    invalid = account_recovery.relogin_chatgpt_email_account(None)
-    missing_email = account_recovery.relogin_chatgpt_email_account({})
+def test_chongle_email_relogin_validates_account_input():
+    invalid = account_recovery.relogin_chongle_email_account(None)
+    missing_email = account_recovery.relogin_chongle_email_account({})
 
-    assert invalid == {"ok": False, "mode": "chatgpt_email_otp", "error": "invalid_account"}
-    assert missing_email == {"ok": False, "mode": "chatgpt_email_otp", "error": "missing_email"}
+    assert invalid == {"ok": False, "mode": "chongle_email_otp", "error": "invalid_account"}
+    assert missing_email == {"ok": False, "mode": "chongle_email_otp", "error": "missing_email"}
 
 
 def test_refresh_local_quota_uses_light_probe_before_browser(monkeypatch):
@@ -58,11 +58,11 @@ def test_liveness_explicit_proxy_wins_over_configured_pool():
     assert probe.call_args.kwargs["proxy"] == "http://explicit:3"
 
 
-def test_chatgpt_email_relogin_requires_saved_mailbox():
+def test_chongle_email_relogin_requires_saved_mailbox():
     with patch("sms_tool.codex.oauth._mailbox_from_data", return_value=None):
-        result = account_recovery.relogin_chatgpt_email_account({"email": "ok@example.com"})
+        result = account_recovery.relogin_chongle_email_account({"email": "ok@example.com"})
 
-    assert result == {"ok": False, "mode": "chatgpt_email_otp", "error": "missing_mailbox"}
+    assert result == {"ok": False, "mode": "chongle_email_otp", "error": "missing_mailbox"}
 
 
 def test_icloud_mailbox_url_is_resolved_from_configured_pool_without_persisting_it():
@@ -295,7 +295,7 @@ def test_account_deadline_does_not_mask_confirmed_401_after_relogin():
 
     def slow_failed_relogin(_account, **_kwargs):
         clock["t"] += 70.0  # burn past the 60s relogin budget
-        return {"ok": False, "mode": "chatgpt_email_otp", "error": "existing_login_otp_poll_timeout"}
+        return {"ok": False, "mode": "chongle_email_otp", "error": "existing_login_otp_poll_timeout"}
 
     with (
         patch.object(account_recovery.time, "monotonic", side_effect=lambda: clock["t"]),
@@ -480,7 +480,7 @@ _PASSWORD_VERIFY_RELOGIN = {
     "attempts": [
         {"ok": False, "mode": "oauth_refresh_token", "error": "missing_refresh_token", "skipped": True},
         {"ok": False, "mode": "web_session", "error": "web_session_access_token_probe_failed:401"},
-        {"ok": False, "mode": "chatgpt_email_otp", "error": "existing_login_password_verify_failed:401"},
+        {"ok": False, "mode": "chongle_email_otp", "error": "existing_login_password_verify_failed:401"},
         {
             "ok": False,
             "mode": "codex_oauth_pkce",
@@ -496,7 +496,7 @@ def test_a_password_verify_failure_is_not_reported_as_an_otp_failure(tmp_path, m
 
     ``relogin_otp_failed`` used to be produced by substring-matching the whole
     payload for ``otp``/``mailbox``/``email``. The attempt *mode* is literally
-    ``chatgpt_email_otp``, so a lane that stopped at ``password/verify`` (no code
+    ``chongle_email_otp``, so a lane that stopped at ``password/verify`` (no code
     requested, mailbox never touched) was reported as an OTP failure -- which sent
     the operator to the mailbox for a problem it did not have.
     """
@@ -651,7 +651,7 @@ def test_relogin_skips_second_otp_poll_after_first_times_out():
             return_value=fail("web_session_access_token_probe_failed:401"),
         ),
         patch.object(
-            account_recovery, "relogin_chatgpt_email_account", return_value=fail("existing_login_otp_poll_timeout")
+            account_recovery, "relogin_chongle_email_account", return_value=fail("existing_login_otp_poll_timeout")
         ),
         patch.object(account_recovery, "relogin_local_codex_account") as codex,
         patch.object(
@@ -683,7 +683,7 @@ def test_relogin_runs_second_otp_poll_when_first_fails_for_other_reasons():
             return_value=fail("web_session_access_token_probe_failed:401"),
         ),
         patch.object(
-            account_recovery, "relogin_chatgpt_email_account", return_value=fail("mailbox_transport_unavailable")
+            account_recovery, "relogin_chongle_email_account", return_value=fail("mailbox_transport_unavailable")
         ),
         patch.object(
             account_recovery, "relogin_local_codex_account", return_value=fail("passwordless_email_otp_poll_timeout")
@@ -825,7 +825,7 @@ def test_relogin_terminal_deactivation_is_not_double_marked(monkeypatch):
         "relogin_codex_account",
         lambda *a, **k: {
             "ok": False,
-            "mode": "chatgpt_email_otp",
+            "mode": "chongle_email_otp",
             "error": "account_deactivated",
             "terminal": True,
         },
@@ -856,7 +856,7 @@ def test_relogin_otp_failure_enters_cooldown(tmp_path, monkeypatch):
     assert account_recovery._relogin_cooldown_active(account)
     account = {"email": "new@example.com"}
     account_recovery._record_relogin_failure(
-        account["email"], {"ok": False, "mode": "chatgpt_email_otp", "error": "otp_timeout"}
+        account["email"], {"ok": False, "mode": "chongle_email_otp", "error": "otp_timeout"}
     )
     assert account_recovery._relogin_cooldown_active(account)
 
@@ -910,7 +910,7 @@ def test_an_ordinary_otp_failure_is_not_marked_permanent(tmp_path, monkeypatch):
     """Negative control: the escalation must not swallow every relogin failure."""
     monkeypatch.setattr(account_recovery, "CFG", {"runtime": {"directory": str(tmp_path)}, "account_health": {}})
     account_recovery._record_relogin_failure(
-        "flaky@example.com", {"ok": False, "mode": "chatgpt_email_otp", "error": "otp_timeout"}
+        "flaky@example.com", {"ok": False, "mode": "chongle_email_otp", "error": "otp_timeout"}
     )
 
     entry = _guard_entry(tmp_path, "flaky@example.com")
@@ -1030,9 +1030,9 @@ def test_the_dead_end_switch_is_read_through_the_real_config_path():
     """
     from sms_tool.config import runtime_config_scope
 
-    with runtime_config_scope({"chatgpt": {}, "account_health": {"relogin_dead_end_permanent": False}}):
+    with runtime_config_scope({"chongle": {}, "account_health": {"relogin_dead_end_permanent": False}}):
         assert account_recovery._relogin_dead_end_permanent() is False
-    with runtime_config_scope({"chatgpt": {}, "account_health": {}}):
+    with runtime_config_scope({"chongle": {}, "account_health": {}}):
         assert account_recovery._relogin_dead_end_permanent() is True
 
 
@@ -1050,8 +1050,8 @@ def test_relogin_auto_uses_refresh_cookie_email_then_oauth():
         ) as web,
         patch.object(
             account_recovery,
-            "relogin_chatgpt_email_account",
-            return_value={"ok": False, "mode": "chatgpt_email_otp", "error": "email_login_failed"},
+            "relogin_chongle_email_account",
+            return_value={"ok": False, "mode": "chongle_email_otp", "error": "email_login_failed"},
         ) as email_otp,
         patch.object(
             account_recovery,
@@ -1066,7 +1066,7 @@ def test_relogin_auto_uses_refresh_cookie_email_then_oauth():
     assert [item["mode"] for item in result["attempts"]] == [
         "oauth_refresh_token",
         "web_session",
-        "chatgpt_email_otp",
+        "chongle_email_otp",
     ]
     refresh.assert_called_once()
     web.assert_called_once()
@@ -1121,7 +1121,7 @@ def test_relogin_auto_stops_after_refresh_token_success():
             return_value={"ok": True, "mode": "oauth_refresh_token", "persisted": True},
         ) as refresh,
         patch.object(account_recovery, "relogin_web_session_account") as web,
-        patch.object(account_recovery, "relogin_chatgpt_email_account") as email_otp,
+        patch.object(account_recovery, "relogin_chongle_email_account") as email_otp,
         patch.object(account_recovery, "relogin_local_codex_account") as oauth,
     ):
         result = account_recovery.relogin_codex_account({"email": "ok@example.com"}, mode="auto")
@@ -1208,7 +1208,7 @@ def test_auto_relogin_does_not_spend_another_otp_after_oauth_save_failure():
     with (
         patch.object(account_recovery, "relogin_refresh_token_account", return_value={"ok": False}),
         patch.object(account_recovery, "relogin_web_session_account", return_value={"ok": False}),
-        patch.object(account_recovery, "relogin_chatgpt_email_account", return_value={"ok": False}),
+        patch.object(account_recovery, "relogin_chongle_email_account", return_value={"ok": False}),
         patch.object(account_recovery, "relogin_local_codex_account", return_value=failed_save),
         patch.object(account_recovery, "relogin_browser_session_account") as browser,
     ):
@@ -1556,7 +1556,7 @@ def test_browser_recovery_uses_driver_from_browser_identity():
         patch(
             "sms_tool.accounts.account_recovery.CFG",
             {
-                "chatgpt": {"chat_base_url": "https://chatgpt.com", "auth_base_url": "https://auth.openai.com"},
+                "chongle": {"chat_base_url": "https://chongle.com", "auth_base_url": "https://auth.openai.com"},
                 "registration": {},
             },
         ),
@@ -1793,7 +1793,7 @@ def test_relogin_retries_web_session_on_the_next_exit_before_burning_an_otp():
             return_value={"ok": False, "error": "missing_refresh_token"},
         ),
         patch.object(account_recovery, "relogin_web_session_account", side_effect=web_session),
-        patch.object(account_recovery, "relogin_chatgpt_email_account") as otp,
+        patch.object(account_recovery, "relogin_chongle_email_account") as otp,
     ):
         result = account_recovery.relogin_codex_account({"email": "retry@example.com"}, mode="auto")
 
@@ -1829,7 +1829,7 @@ def test_relogin_does_not_retry_web_session_when_the_session_is_dead():
         ),
         patch.object(account_recovery, "relogin_web_session_account", side_effect=web_session),
         patch.object(
-            account_recovery, "relogin_chatgpt_email_account", return_value={"ok": False, "error": "otp_failed"}
+            account_recovery, "relogin_chongle_email_account", return_value={"ok": False, "error": "otp_failed"}
         ),
         patch.object(
             account_recovery, "relogin_local_codex_account", return_value={"ok": False, "error": "codex_failed"}
@@ -1878,7 +1878,7 @@ def test_relogin_never_retries_otp_strategies_across_exits():
             "relogin_web_session_account",
             return_value={"ok": False, "error": "web_session_probe_failed:401"},
         ),
-        patch.object(account_recovery, "relogin_chatgpt_email_account", side_effect=otp),
+        patch.object(account_recovery, "relogin_chongle_email_account", side_effect=otp),
         patch.object(
             account_recovery, "relogin_local_codex_account", return_value={"ok": False, "error": "codex_failed"}
         ),
@@ -1914,7 +1914,7 @@ def test_auto_chain_gives_web_session_a_workable_but_bounded_budget():
                 return_value={"ok": False, "error": "missing_refresh_token"},
             ),
             patch.object(account_recovery, "relogin_web_session_account", side_effect=web_session),
-            patch.object(account_recovery, "relogin_chatgpt_email_account", return_value={"ok": False, "error": "otp"}),
+            patch.object(account_recovery, "relogin_chongle_email_account", return_value={"ok": False, "error": "otp"}),
             patch.object(account_recovery, "relogin_local_codex_account", return_value={"ok": False, "error": "codex"}),
             patch.object(
                 account_recovery, "relogin_browser_session_account", return_value={"ok": False, "error": "browser"}
@@ -1956,7 +1956,7 @@ def test_relogin_hands_the_stored_password_to_the_login_probe():
         ),
         patch("sms_tool.registration.orchestrator._login_existing_account_with_email_otp", side_effect=fake_login),
     ):
-        account_recovery.relogin_chatgpt_email_account({"email": "ok@example.com"})
+        account_recovery.relogin_chongle_email_account({"email": "ok@example.com"})
 
     assert captured["password"] == "StoredPass123"
 
@@ -1984,7 +1984,7 @@ def _capturing_relogin(account: dict, stored_password: str):
         ),
         patch("sms_tool.registration.orchestrator._login_existing_account_with_email_otp", side_effect=fake_login),
     ):
-        account_recovery.relogin_chatgpt_email_account(account)
+        account_recovery.relogin_chongle_email_account(account)
     return captured
 
 
@@ -2061,7 +2061,7 @@ def _relogin_all_methods_failed(otp_error=_OTP_409):
                 "error": "web_session_access_token_probe_failed:401",
                 "proxy_index": 1,
             },
-            {"ok": False, "mode": "chatgpt_email_otp", "error": otp_error},
+            {"ok": False, "mode": "chongle_email_otp", "error": otp_error},
             {"ok": False, "mode": "codex_oauth_pkce", "error": "passwordless_email_otp_poll_timeout"},
             {"ok": False, "mode": "browser_session", "error": "page_state"},
         ],
@@ -2203,9 +2203,9 @@ def test_the_repeat_window_switch_is_read_through_the_real_config_path():
     """
     from sms_tool.config import runtime_config_scope
 
-    with runtime_config_scope({"chatgpt": {}, "account_health": {"relogin_repeat_cooldown_seconds": 60}}):
+    with runtime_config_scope({"chongle": {}, "account_health": {"relogin_repeat_cooldown_seconds": 60}}):
         assert account_recovery._relogin_repeat_cooldown_seconds() == 60
-    with runtime_config_scope({"chatgpt": {}, "account_health": {}}):
+    with runtime_config_scope({"chongle": {}, "account_health": {}}):
         assert account_recovery._relogin_repeat_cooldown_seconds() == 21600
 
 
@@ -2217,8 +2217,8 @@ def test_relogin_falls_back_to_passwordless_otp_when_stored_password_bounces():
     def fake_email_relogin(account, proxy=None, timeout=None):
         seen.append((bool(account.get("password_unknown")), proxy))
         if not account.get("password_unknown"):
-            return {"ok": False, "mode": "chatgpt_email_otp", "error": "existing_login_password_verify_failed:401"}
-        return {"ok": True, "mode": "chatgpt_email_otp", "persisted": True}
+            return {"ok": False, "mode": "chongle_email_otp", "error": "existing_login_password_verify_failed:401"}
+        return {"ok": True, "mode": "chongle_email_otp", "persisted": True}
 
     with (
         patch.object(account_recovery, "CFG", {"proxy": {}}),
@@ -2235,7 +2235,7 @@ def test_relogin_falls_back_to_passwordless_otp_when_stored_password_bounces():
             "relogin_web_session_account",
             return_value={"ok": False, "error": "auth_session_missing_access_token", "last_status": "200"},
         ),
-        patch.object(account_recovery, "relogin_chatgpt_email_account", side_effect=fake_email_relogin),
+        patch.object(account_recovery, "relogin_chongle_email_account", side_effect=fake_email_relogin),
         patch.object(account_recovery, "relogin_local_codex_account") as codex,
     ):
         result = account_recovery.relogin_codex_account({"email": "legacy@outlook.com"}, mode="auto")
@@ -2252,19 +2252,19 @@ def test_relogin_rotates_exit_only_for_pre_otp_errors():
     def fake_email_relogin(account, proxy=None, timeout=None):
         seen.append(proxy)
         if len(seen) == 1:
-            return {"ok": False, "mode": "chatgpt_email_otp", "error": "session_circuit_open:http_429:retry_after=300s"}
-        return {"ok": True, "mode": "chatgpt_email_otp", "persisted": True}
+            return {"ok": False, "mode": "chongle_email_otp", "error": "session_circuit_open:http_429:retry_after=300s"}
+        return {"ok": True, "mode": "chongle_email_otp", "persisted": True}
 
     with (
         patch.object(account_recovery, "CFG", {"proxy": {}}),
         patch.object(account_recovery, "_recovery_allow_direct", return_value=False),
         patch.object(account_recovery, "resolve_account_proxy", return_value="http://affinity:1"),
         patch.object(account_recovery, "_select_recovery_proxy", return_value=("http://selected:2", [])),
-        patch.object(account_recovery, "relogin_chatgpt_email_account", side_effect=fake_email_relogin),
+        patch.object(account_recovery, "relogin_chongle_email_account", side_effect=fake_email_relogin),
     ):
         result = account_recovery.relogin_codex_account(
             {"email": "pwless@outlook.com", "registration_mode": "passwordless"},
-            mode="chatgpt_email_otp",
+            mode="chongle_email_otp",
         )
 
     assert result["ok"] is True
@@ -2293,7 +2293,7 @@ def test_verify_candidate_retries_liveness_probe_on_transport_zero_status():
         result = account_recovery._verify_and_persist_candidate(
             {"email": "ok@outlook.com"},
             {"email": "ok@outlook.com", "access_token": "fresh_at"},
-            mode="chatgpt_email_otp",
+            mode="chongle_email_otp",
             proxy="http://exit-1:8080",
             timeout=30,
         )
@@ -2346,7 +2346,7 @@ def test_mark_promotion_status_persists_machine_trial_flags(tmp_path):
     from sms_tool.store.accounts import get_account_record, upsert_account
     from sms_tool.store.markers import mark_promotion_status
 
-    cfg = {"chatgpt": {}, "storage": {"sqlite_file": str(tmp_path / "accounts.sqlite3")}}
+    cfg = {"chongle": {}, "storage": {"sqlite_file": str(tmp_path / "accounts.sqlite3")}}
     upsert_account({"email": "team@outlook.com", "access_token": "at_1"}, runtime_config=cfg)
     assert mark_promotion_status(
         "team@outlook.com",

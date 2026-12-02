@@ -218,7 +218,7 @@ class RegistrationEmailWorkflow:
                     RegistrationState.ACCESS_TOKEN_PROBE, "8d-Validate access token", self.probe_access_token
                 )
                 self._set_outcome()
-                # Opt-in (``registration.chatgpt_bootstrap.enabled``) and, like the
+                # Opt-in (``registration.chongle_bootstrap.enabled``) and, like the
                 # refresh token below, strictly after the verdict: decoration, never
                 # a gate.
                 self.post_signup_warmup()

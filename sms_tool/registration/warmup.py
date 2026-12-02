@@ -1,12 +1,12 @@
-"""Protocol-lane post-signup warm-up (``registration.chatgpt_bootstrap.enabled``).
+"""Protocol-lane post-signup warm-up (``registration.chongle_bootstrap.enabled``).
 
 A protocol registration used to end the moment ``/api/auth/session`` handed out
 an access token: one ``wham/usage`` probe, then silence.  A real browser lands on
-ChatGPT and fires a few dozen reads (consent, settings, plan check, model list,
+chongle and fires a few dozen reads (consent, settings, plan check, model list,
 conversations ...) before the user does anything.  The 2026-10-11 iCloud cohort
 (8 accounts, no 2FA, no warm-up) was revoked within minutes and the one account
 re-checked through email OTP answered ``deleted or deactivated``; the reference
-project (``turb-gpt-free-register`` ``core/chatgpt_bootstrap.py``) does this
+project (``turb-chongle-free-register`` ``core/chongle_bootstrap.py``) does this
 warm-up and then lingers.  Whether the silence is the cause is **not** known --
 this is the single-variable switch that makes it measurable.
 
@@ -26,7 +26,7 @@ import time
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any
 
-from ..transport.auth_headers import auth_impersonate, chatgpt_headers
+from ..transport.auth_headers import auth_impersonate, chongle_headers
 from ..observability.operator_output import emit as _emit
 from .flags import registration_flag
 
@@ -49,7 +49,7 @@ WARMUP_PATHS = (
     "/system_hints?mode=plugins&suggestions=true",
     "/system_hints?mode=custom_agents",
     "/models?iim=false&is_gizmo=false&supports_model_picker_upgrade_presets=true",
-    "/calpico/chatgpt/rooms/summary?limit=10&include_pinned=true&include_magic_link=false",
+    "/calpico/chongle/rooms/summary?limit=10&include_pinned=true&include_magic_link=false",
     "/pins",
     "/conversations?offset=0&limit=28&order=updated&is_archived=false&is_starred=false",
     "/aip/first-party/eligibility",
@@ -71,9 +71,9 @@ _MAX_DWELL_SECONDS = 300.0
 
 
 def warmup_enabled(config: Any) -> bool:
-    """``registration.chatgpt_bootstrap.enabled`` and ``.authenticated`` (default **off**)."""
+    """``registration.chongle_bootstrap.enabled`` and ``.authenticated`` (default **off**)."""
     registration = config.get("registration") if isinstance(config, Mapping) else None
-    section = registration.get("chatgpt_bootstrap") if isinstance(registration, Mapping) else None
+    section = registration.get("chongle_bootstrap") if isinstance(registration, Mapping) else None
     if not isinstance(section, Mapping):
         return False
     return _leaf_flag(section, "enabled", False) and _leaf_flag(section, "authenticated", True)
@@ -115,7 +115,7 @@ def run_post_signup_warmup(
     country = str(getattr(workflow, "fingerprint_country", "") or "").upper()
     tz = _TZ_OFFSET_MIN.get(country, 0)
     base = f"{str(s.chat_base).rstrip('/')}/backend-api"
-    headers = chatgpt_headers(s.device_id, accept="application/json")
+    headers = chongle_headers(s.device_id, accept="application/json")
     headers["Authorization"] = f"Bearer {s.access_token}"
     headers["Referer"] = f"{str(s.chat_base).rstrip('/')}/"
 

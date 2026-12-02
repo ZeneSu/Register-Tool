@@ -324,7 +324,7 @@ def build_parser():
     runtime/config initialization that ``main`` performs.
     """
 
-    parser = argparse.ArgumentParser(description="ChatGPT Email Registration + PayPal link generation")
+    parser = argparse.ArgumentParser(description="chongle Email Registration + PayPal link generation")
 
     from .cli_parsers import (
         codex,

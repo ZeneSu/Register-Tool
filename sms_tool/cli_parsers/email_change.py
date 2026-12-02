@@ -4,7 +4,7 @@ import argparse
 
 
 def register(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--change-email", action="store_true", help="Batch change ChatGPT protocol email addresses")
+    parser.add_argument("--change-email", action="store_true", help="Batch change chongle protocol email addresses")
     parser.add_argument(
         "--change-email-provider",
         choices=["remail", "cfworker", "smailr", "icloud", "outlook", "hotmail"],

@@ -60,9 +60,9 @@ def test_toggle_on_declares_ja_jp_on_every_attempt_and_nothing_else(monkeypatch)
 
 
 def test_the_signin_url_carries_locale_only_when_passed():
-    base = auth_flow.steps._openai_signin_url("https://chatgpt.com", "did", "log", "a@b.com")
+    base = auth_flow.steps._openai_signin_url("https://chongle.com", "did", "log", "a@b.com")
     assert "locale" not in parse_qs(urlparse(base).query)
-    with_locale = auth_flow.steps._openai_signin_url("https://chatgpt.com", "did", "log", "a@b.com", locale="ja-JP")
+    with_locale = auth_flow.steps._openai_signin_url("https://chongle.com", "did", "log", "a@b.com", locale="ja-JP")
     assert parse_qs(urlparse(with_locale).query)["locale"] == ["ja-JP"]
 
 
@@ -118,7 +118,7 @@ def test_the_switch_is_off_when_the_section_is_absent(monkeypatch):
 
 def _prepare(*, locale_ja_jp, passwordless_web=False):
     """Run ``_prepare_signup_auth_state`` with the signin/authorize transport mocked."""
-    signin_response = Mock(status_code=200, url="https://chatgpt.com/api/auth/signin/openai")
+    signin_response = Mock(status_code=200, url="https://chongle.com/api/auth/signin/openai")
     signin_response.json.return_value = {"url": "https://auth.openai.com/api/accounts/authorize?state=state-1"}
     signin_response.headers = {}
     authorize_response = Mock(status_code=302, url=_EMAIL_VERIFICATION)
@@ -138,7 +138,7 @@ def _prepare(*, locale_ja_jp, passwordless_web=False):
             "did-1",
             "logging-1",
             "https://auth.openai.com",
-            "https://chatgpt.com",
+            "https://chongle.com",
             {},
             "csrf",
             passwordless_web=passwordless_web,

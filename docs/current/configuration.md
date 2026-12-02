@@ -10,28 +10,28 @@ Do not delete a local legacy file automatically.
 
 Config shards and the default mailbox pool (`mailbox_tokens.txt`) live in a
 per-user directory **outside the repository**:
-`%LOCALAPPDATA%\GPTRegisterTool\config` (`$XDG_CONFIG_HOME/GPTRegisterTool/config`
-off Windows). `GPT_REGISTER_CONFIG_DIR` overrides it; the WPF shell exports the
+`%LOCALAPPDATA%\chongelRegisterTool\config` (`$XDG_CONFIG_HOME/chongelRegisterTool/config`
+off Windows). `chongle_REGISTER_CONFIG_DIR` overrides it; the WPF shell exports the
 same value to every Python process it starts, so both sides always agree.
 
 * Resolution: `sms_tool/kernel/paths.py:config_dir()` and C# `ApplicationPaths.ConfigDirectory`.
 * Migration: when the directory is the implicit default, files left in the repo
   root (`config.json`, `proxy.json`, `runtime.json`, `payment.json`,
   `mailbox_tokens.txt` and their `.bak`) are **moved** once, never overwriting an
-  existing target. An explicit `GPT_REGISTER_CONFIG_DIR` never pulls files out of
+  existing target. An explicit `chongle_REGISTER_CONFIG_DIR` never pulls files out of
   the checkout. Both languages implement the same rule, so whichever starts
   first leaves nothing for the other.
 * A relative `email_registration.token_file` is relative to this directory
   (`resolve_config_file`); a legacy repo-root file is still honoured until moved.
-* The test suite sets `GPT_REGISTER_CONFIG_DIR` to a temporary directory seeded
+* The test suite sets `chongle_REGISTER_CONFIG_DIR` to a temporary directory seeded
   from `config.example.json`, so it never sees operator credentials. Under
   `pytest -n 4` **every xdist worker gets its own** temporary directory: the
   controller imports `tests/conftest.py` too and its environment is inherited by
   the worker subprocesses, so a single shared directory would make all four
   workers run the first-load migration at once — and a worker that reads while
-  only `proxy.json` is published sees a config with no `chatgpt` section
-  (`ConfigError: chatgpt must be an object`, TROUBLESHOOTING §18). An explicit
-  `GPT_REGISTER_CONFIG_DIR` set by the operator is never replaced.
+  only `proxy.json` is published sees a config with no `chongle` section
+  (`ConfigError: chongle must be an object`, TROUBLESHOOTING §18). An explicit
+  `chongle_REGISTER_CONFIG_DIR` set by the operator is never replaced.
 * `sessions/` and `runtime/` stay in the project root (they are gitignored
   runtime output, not configuration).
 
@@ -44,7 +44,7 @@ older paths both had a sharp edge:
 * copying the example to `config.json` only worked by triggering the legacy
   first-load migration, which then moved the file; and
 * doing nothing left the directory empty, and `load_runtime_config` raises on an
-  empty config (`chatgpt must be an object`) **before** the CLI parses arguments
+  empty config (`chongle must be an object`) **before** the CLI parses arguments
   — so `--doctor`, the command that is supposed to explain the problem, could
   not run either.
 
@@ -214,7 +214,7 @@ OTP poller, and `PaymentRoutePlanner._named_pools` for payment region pools.
 ```
 
 `payment_qualification` should be **Stripe-reachable** (`GET https://api.stripe.com/`),
-not merely ChatGPT-reachable. Since 2026-10-27 a failed Stripe preflight no
+not merely chongle-reachable. Since 2026-10-27 a failed Stripe preflight no
 longer aborts the batch by default: it emits a `batch_warning` with the first
 denial (host + status + reason) and the run continues, because the server's
 `oaics_` custom-checkout path never calls Stripe and can still answer. Set
@@ -238,7 +238,7 @@ the narrow version of the same check: it covers `mailbox` and
 the desktop ProxyPool window can run it as part of a plain listing.
 
 A shared exit is a real hazard, not a style issue: a qualification exit that is
-the ChatGPT signup pool cannot be trusted to reach `api.stripe.com`, and a
+the chongle signup pool cannot be trusted to reach `api.stripe.com`, and a
 reused mailbox exit ties the OTP lane's fate to the registration lane's.
 Because the reuse is sometimes a deliberate capacity decision, `proxy` accepts
 a declaration:
@@ -374,7 +374,7 @@ in its own `出口被拒 N` field, so the per-state counters add up to the accou
 count. When the preflight already proved every candidate denies Stripe, an
 `egress_denied` result stops the rotation for that account (another exit in a
 proven-dead pool cannot flip a host-level ACL); a risk refusal still rotates,
-because it happens on `chatgpt.com` and is exit-dependent.
+because it happens on `chongle.com` and is exit-dependent.
 
 Owned by the `runtime` shard. The persisted badge lives in
 `raw_json.payment_qualification` (`store/markers.py`) and is surfaced by

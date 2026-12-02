@@ -2,7 +2,7 @@
 
 The migration moves the legacy repository-root files exactly once, never
 overwrites an existing file in the new location, and never runs for an explicit
-``GPT_REGISTER_CONFIG_DIR`` (tests and portable installs choose their own place).
+``chongle_REGISTER_CONFIG_DIR`` (tests and portable installs choose their own place).
 """
 
 from __future__ import annotations

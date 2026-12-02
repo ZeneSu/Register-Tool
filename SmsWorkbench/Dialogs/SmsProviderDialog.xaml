@@ -73,7 +73,7 @@
                      Foreground="{DynamicResource TextMuted}"
                      VerticalAlignment="Center"/>
           <TextBlock Grid.Column="1"
-                     Text="OpenAI (ChatGPT)"
+                     Text="OpenAI (chongle)"
                      FontSize="{StaticResource Type.Subtitle.Size}"
                      FontWeight="SemiBold"
                      Foreground="{DynamicResource TextMain}"

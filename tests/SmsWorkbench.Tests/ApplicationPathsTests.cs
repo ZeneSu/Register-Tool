@@ -10,13 +10,13 @@ public sealed class ApplicationPathsTests
         string root = Path.Combine(Path.GetTempPath(), "smsworkbench-paths-" + Guid.NewGuid().ToString("N"));
         string published = Path.Combine(root, "dist", "net10");
         Directory.CreateDirectory(published);
-        File.WriteAllText(Path.Combine(root, "chatgpt_phone_reg.py"), "");
+        File.WriteAllText(Path.Combine(root, "chongle_phone_reg.py"), "");
         try
         {
             var paths = new ApplicationPaths(published);
 
             Assert.Equal(root, paths.RootDirectory);
-            Assert.Equal(Path.Combine(root, "chatgpt_phone_reg.py"), paths.BackendScriptPath);
+            Assert.Equal(Path.Combine(root, "chongle_phone_reg.py"), paths.BackendScriptPath);
         }
         finally
         {
@@ -30,7 +30,7 @@ public sealed class ApplicationPathsTests
         string root = Path.Combine(Path.GetTempPath(), "smsworkbench-paths-" + Guid.NewGuid().ToString("N"));
         string chosen = Path.Combine(root, "chosen");
         Directory.CreateDirectory(root);
-        File.WriteAllText(Path.Combine(root, "chatgpt_phone_reg.py"), "");
+        File.WriteAllText(Path.Combine(root, "chongle_phone_reg.py"), "");
         File.WriteAllText(Path.Combine(root, "runtime.json"), "{}");
         try
         {

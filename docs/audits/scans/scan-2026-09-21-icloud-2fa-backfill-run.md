@@ -281,7 +281,7 @@ run 2 跑到 **919/1684** 时，成功率**断崖式下跌**：
 | `https://1.1.1.1/cdn-cgi/trace` | **200** | CF（anycast 独立段） |
 | `https://www.google.com/` | 502 | 非 CF |
 | `https://www.cloudflare.com/` | 502 | CF |
-| `https://chatgpt.com/` · `https://auth.openai.com/` | 502 | CF |
+| `https://chongle.com/` · `https://auth.openai.com/` | 502 | CF |
 
 ⇒ 不是「Cloudflare 全封」，也不是「节点宕机」，而是网关对**一批目标**的
 上游隧道建立失败。**10 分钟后同一批 sid 复测 9/10 健康、`loc=IN`** —— 纯瞬时。
@@ -546,7 +546,7 @@ operation_proxy_candidates(
 | 指标 | rola IN 池 | 本机 mihomo US |
 | --- | --- | --- |
 | 单次延迟（中位） | 13–14 s | **0.34 s** |
-| `chatgpt.com/` 预热 | — | **0.30–0.73 s** |
+| `chongle.com/` 预热 | — | **0.30–0.73 s** |
 | 落地 | IN | **US / LAX / 128.241.x.x**（主机段已掩码） |
 | 凭据寿命 | ≈1 h / ≈250 账号 | 无此限制 |
 

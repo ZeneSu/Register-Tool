@@ -3,7 +3,7 @@
 Observed live 2026-09-13 (``runtime/_rerun_409_stdout2.txt``): three mailboxes
 out of three, on a healthy egress, all ended the same way::
 
-    Existing account authorize: 200 https://chatgpt.com/auth/login?callbackUrl=...
+    Existing account authorize: 200 https://chongle.com/auth/login?callbackUrl=...
     Existing account continue:  409   code=invalid_state
       cookie_presence: {client_auth_session: false, cookie_count: 7,
                         login_session: false, nextauth_state: false,
@@ -18,7 +18,7 @@ Root cause: ``registration_handlers.fetch_auth_session`` builds a brand new
 ``s.login_session`` and still passes the *main* session's ``s.csrf_token``.
 NextAuth binds ``csrfToken`` to the ``__Host-next-auth.csrf-token`` cookie of
 the same client, so the signin POST was rejected, the authorize request bounced
-to ``chatgpt.com/auth/login`` instead of auth.openai.com, and every later call
+to ``chongle.com/auth/login`` instead of auth.openai.com, and every later call
 answered ``409 invalid_state`` -- which read as an OTP problem.
 
 The same function has a second call site (``reauth_existing_account``) that
@@ -30,7 +30,7 @@ Four things this file pins down:
 
 1. The token is minted on the session that will be used to post.
 2. A mint failure falls back to the caller's token -- never a hard error.
-3. Landing on ``chatgpt.com/auth/login`` stops before the doomed
+3. Landing on ``chongle.com/auth/login`` stops before the doomed
    ``authorize/continue``, with a precise error that stays retryable.
 4. The authorize URL carries the context the signup lane fills in.
 """
@@ -46,7 +46,7 @@ from sms_tool.kernel.error_classification import classify_error
 from sms_tool.registration.policy import registration_retry_decision
 
 
-CHAT_BASE = "https://chatgpt.com"
+CHAT_BASE = "https://chongle.com"
 AUTH_BASE = "https://auth.openai.com"
 USERNAME = "someone@icloud.com"
 
@@ -54,8 +54,8 @@ CALLER_TOKEN = "token-minted-on-the-main-session"
 SESSION_TOKEN = "token-minted-on-the-login-session"
 
 # The exact shape production landed on, captured 2026-09-13.
-LOGIN_LANDING = f"{CHAT_BASE}/auth/login?callbackUrl=https%3A%2F%2Fchatgpt.com%2F"
-# The *other* chatgpt.com URL this function accepts, used as the control: the
+LOGIN_LANDING = f"{CHAT_BASE}/auth/login?callbackUrl=https%3A%2F%2Fchongle.com%2F"
+# The *other* chongle.com URL this function accepts, used as the control: the
 # guard must not swallow it.
 CALLBACK_LANDING = f"{CHAT_BASE}/api/auth/callback/openai?code=abc"
 
@@ -209,18 +209,18 @@ class LandingPredicateTests(unittest.TestCase):
     This has to assert the predicate directly. The end-to-end callback case
     below cannot serve as the control -- that URL is accepted by the
     "already signed in" branch *before* the guard is reached, so it would pass
-    even if the guard matched every chatgpt.com URL.
+    even if the guard matched every chongle.com URL.
     """
 
     def test_only_the_login_page_counts_as_a_login_landing(self):
-        self.assertTrue(auth_flow._is_chatgpt_auth_login_landing(LOGIN_LANDING))
-        self.assertFalse(auth_flow._is_chatgpt_auth_login_landing(CALLBACK_LANDING))
-        self.assertFalse(auth_flow._is_chatgpt_auth_login_landing(f"{AUTH_BASE}/log-in"))
-        self.assertFalse(auth_flow._is_chatgpt_auth_login_landing(""))
+        self.assertTrue(auth_flow._is_chongle_auth_login_landing(LOGIN_LANDING))
+        self.assertFalse(auth_flow._is_chongle_auth_login_landing(CALLBACK_LANDING))
+        self.assertFalse(auth_flow._is_chongle_auth_login_landing(f"{AUTH_BASE}/log-in"))
+        self.assertFalse(auth_flow._is_chongle_auth_login_landing(""))
 
 
 class LoginLandingGuardTests(unittest.TestCase):
-    """Landing on the chatgpt login page must stop before ``continue``."""
+    """Landing on the chongle login page must stop before ``continue``."""
 
     def test_login_landing_stops_before_the_doomed_continue(self):
         result, _, _, recorder = _drive(mint_token=SESSION_TOKEN, authorize_landing=LOGIN_LANDING)

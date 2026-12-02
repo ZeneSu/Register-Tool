@@ -128,7 +128,7 @@ class HumanLogFormatterTests(unittest.TestCase):
         # plus an indented copy of the offending source line. The human log keeps
         # only the category and the warning text.
         message = (
-            "F:\\epsoft\\GPT-Register-Tool\\sms_tool\\managed.py:339: LeakWarning: "
+            "F:\\epsoft\\chongel-Register-Tool\\sms_tool\\managed.py:339: LeakWarning: "
             "When using a proxy, it is heavily recommended that you pass `geoip=True`.\n"
             "  self.context = self._camoufox_ctx.__enter__()"
         )

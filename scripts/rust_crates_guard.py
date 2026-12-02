@@ -193,7 +193,7 @@ def validate_crates(rust_dir: Path = RUST_DIR, repo_root: Path = ROOT) -> tuple[
 
 def run_cargo_checks(crates: list[Path], *, target_dir: Path | None = None) -> list[str]:
     env = os.environ.copy()
-    shared_target = target_dir or Path(env.get("CARGO_TARGET_DIR") or (Path(tempfile.gettempdir()) / "gpt_rs_check"))
+    shared_target = target_dir or Path(env.get("CARGO_TARGET_DIR") or (Path(tempfile.gettempdir()) / "chongle_rs_check"))
     shared_target.mkdir(parents=True, exist_ok=True)
     env["CARGO_TARGET_DIR"] = str(shared_target)
 

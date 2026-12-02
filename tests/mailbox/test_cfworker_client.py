@@ -38,7 +38,7 @@ class FakeResponse:
                         "message_id": "m1",
                         "from_address": "noreply@tm.openai.com",
                         "to_address": "target@edu.liziai.cloud",
-                        "subject": "Your temporary ChatGPT verification code",
+                        "subject": "Your temporary chongle verification code",
                         "extracted_json": '[{"value":"123456"}]',
                         "received_at": 1779588674891,
                     },
@@ -46,7 +46,7 @@ class FakeResponse:
                         "message_id": "m2",
                         "from_address": "noreply@tm.openai.com",
                         "to_address": "other@edu.liziai.cloud",
-                        "subject": "Your temporary ChatGPT verification code",
+                        "subject": "Your temporary chongle verification code",
                         "extracted_json": '[{"value":"654321"}]',
                         "received_at": 1779588674891,
                     },
@@ -74,7 +74,7 @@ class TargetEndpointResponse:
                     "message_id": "m3",
                     "from_address": "noreply@tm.openai.com",
                     "to_address": "target@edu.liziai.cloud",
-                    "subject": "Your temporary ChatGPT verification code",
+                    "subject": "Your temporary chongle verification code",
                     "extracted_json": '[{"value":"333333"}]',
                     "received_at": 1779588674891,
                 }
@@ -92,7 +92,7 @@ class MissingRecipientEndpointResponse:
                 {
                     "message_id": "global-latest",
                     "from_address": "noreply@tm.openai.com",
-                    "subject": "Your temporary ChatGPT verification code",
+                    "subject": "Your temporary chongle verification code",
                     "extracted_json": '[{"value":"202123"}]',
                     "received_at": 1779588674891,
                 }
@@ -168,7 +168,7 @@ class AdminDetailResponse:
                 "to_address": "target@liziai.cloud",
                 "subject": "=?UTF-8?B?5L2g55qEIENoYXRHUFQg5Li05pe26aqM6K+B56CB?=",
                 "body": (
-                    "From: ChatGPT <noreply@tm.openai.com>\r\n"
+                    "From: chongle <noreply@tm.openai.com>\r\n"
                     "Subject: =?UTF-8?B?5L2g55qEIENoYXRHUFQg5Li05pe26aqM6K+B56CB?=\r\n"
                     "MIME-Version: 1.0\r\n"
                     "Content-Transfer-Encoding: quoted-printable\r\n"
@@ -216,7 +216,7 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
             messages = client._fetch_admin_messages("target@liziai.cloud", limit=5)
 
         normalized = cfworker_client._normalize_message(messages[0], email="target@liziai.cloud")
-        self.assertEqual(normalized["subject"], "你的 ChatGPT 临时验证码")
+        self.assertEqual(normalized["subject"], "你的 chongle 临时验证码")
         self.assertIn("你的验证码是 302959", normalized["body"]["content"])
         self.assertNotIn("font-size", normalized["body"]["content"])
         self.assertIn("/admin/all?limit=100", get.call_args_list[0].args[0])
@@ -303,7 +303,7 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
         msg = cfworker_client._normalize_message(
             {
                 "message_id": "global-latest",
-                "subject": "Your temporary ChatGPT verification code",
+                "subject": "Your temporary chongle verification code",
                 "extracted_json": '[{"value":"202123"}]',
             },
             email="target@edu.liziai.cloud",
@@ -316,7 +316,7 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
             {
                 "message_id": "m-real-code",
                 "to_address": "target@edu.liziai.cloud",
-                "subject": "Your temporary ChatGPT verification code",
+                "subject": "Your temporary chongle verification code",
                 "extracted_json": '[{"value":"971234"}]',
                 "raw_html": "<html><body>tracking 202123, code 971234</body></html>",
             },
@@ -338,11 +338,11 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
                 "message_id": "m-rfc822-code",
                 "to_address": "target@liziai.cloud",
                 "from_address": "bounces@em7877.tm.openai.com",
-                "subject": "Your temporary ChatGPT verification code",
+                "subject": "Your temporary chongle verification code",
                 "extracted_json": '[{"value":"308662"}]',
                 "body": (
                     "From: OpenAI <noreply@tm.openai.com>\r\n"
-                    "Subject: Your temporary ChatGPT verification code\r\n"
+                    "Subject: Your temporary chongle verification code\r\n"
                     "MIME-Version: 1.0\r\n"
                     "Content-Type: text/html; charset=utf-8\r\n\r\n"
                     '<html><body><div style="color:#353740">'
@@ -368,7 +368,7 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
                 "message_id": "m-html-code",
                 "to_address": "target@liziai.cloud",
                 "from_address": "bounce+bda784@tm1.openai.com",
-                "subject": "Your temporary ChatGPT verification code",
+                "subject": "Your temporary chongle verification code",
                 "extracted_json": '[{"value":"682375"}]',
                 "body": (
                     "<html><head><style>.top{color:#202123}</style></head><body>"
@@ -394,7 +394,7 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
                 "message_id": "m-css-prefix",
                 "to_address": "target@liziai.cloud",
                 "from_address": "bounce+6261d9@tm1.openai.com",
-                "subject": "Your temporary ChatGPT verification code",
+                "subject": "Your temporary chongle verification code",
                 "extracted_json": '[{"value":"682375"}]',
                 "body": (
                     "#bodyCell { padding: 20px; } #bodyTable { width: 560px; } "
@@ -403,8 +403,8 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
                     "a, blockquote, body, li, p, table, td { -webkit-text-size-adjust: none !important; } "
                     "body { min-width: 100% !important; } } "
                     "Enter this temporary verification code to continue: 388302 "
-                    "Please ignore this email if this wasn’t you trying to create a ChatGPT account. "
-                    "Best, The ChatGPT team ChatGPT Help center"
+                    "Please ignore this email if this wasn’t you trying to create a chongle account. "
+                    "Best, The chongle team chongle Help center"
                 ),
             },
             email="target@liziai.cloud",
@@ -425,9 +425,9 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
         msg = {
             "id": "json-remark-code",
             "receivedDateTime": "2026-07-04T06:00:20Z",
-            "subject": "Your temporary ChatGPT verification code",
-            "bodyPreview": '[{"rule_id":14,"value":"453831","remark":"ChatGPT OTP"}]',
-            "body": {"content": '[{"rule_id":14,"value":"453831","remark":"ChatGPT OTP"}]'},
+            "subject": "Your temporary chongle verification code",
+            "bodyPreview": '[{"rule_id":14,"value":"453831","remark":"chongle OTP"}]',
+            "body": {"content": '[{"rule_id":14,"value":"453831","remark":"chongle OTP"}]'},
             "toRecipients": [{"emailAddress": {"address": "target@edu.liziai.cloud"}}],
         }
 
@@ -445,7 +445,7 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
         old = {
             "id": "old",
             "receivedDateTime": "2026-05-24T02:47:01Z",
-            "subject": "Your temporary ChatGPT verification code",
+            "subject": "Your temporary chongle verification code",
             "bodyPreview": '[{"value":"111111"}]',
             "body": {"content": ""},
             "toRecipients": [{"emailAddress": {"address": "target@edu.liziai.cloud"}}],
@@ -453,7 +453,7 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
         new = {
             "id": "new",
             "receivedDateTime": "2026-05-24T02:47:03Z",
-            "subject": "Your temporary ChatGPT verification code",
+            "subject": "Your temporary chongle verification code",
             "bodyPreview": '[{"value":"222222"}]',
             "body": {"content": ""},
             "toRecipients": [{"emailAddress": {"address": "target@edu.liziai.cloud"}}],
@@ -475,7 +475,7 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
             {
                 "id": "newer-rejected",
                 "receivedDateTime": "2026-07-16T07:22:44Z",
-                "subject": "Your temporary ChatGPT verification code",
+                "subject": "Your temporary chongle verification code",
                 "bodyPreview": '[{"value":"682375"}]',
                 "body": {"content": ""},
                 "toRecipients": [{"emailAddress": {"address": "target@liziai.cloud"}}],
@@ -483,7 +483,7 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
             {
                 "id": "older-active",
                 "receivedDateTime": "2026-07-16T07:21:57Z",
-                "subject": "Your temporary ChatGPT verification code",
+                "subject": "Your temporary chongle verification code",
                 "bodyPreview": '[{"value":"659948"}]',
                 "body": {"content": ""},
                 "toRecipients": [{"emailAddress": {"address": "target@liziai.cloud"}}],
@@ -513,7 +513,7 @@ class CFWorkerMailboxClientTests(unittest.TestCase):
         message = {
             "id": "pre-sent",
             "receivedDateTime": "2026-07-14T01:28:23Z",
-            "subject": "Your temporary ChatGPT verification code",
+            "subject": "Your temporary chongle verification code",
             "bodyPreview": "Your verification code is 866835",
             "body": {"content": ""},
             "toRecipients": [{"emailAddress": {"address": "target@edu.liziai.cloud"}}],

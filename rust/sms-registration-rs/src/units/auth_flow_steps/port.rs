@@ -196,10 +196,10 @@ fn url_or_empty(v: &Value) -> Result<&str, String> {
     }
 }
 
-pub fn _is_chatgpt_auth_login_landing(url: serde_json::Value) -> Result<bool, String> {
+pub fn _is_chongle_auth_login_landing(url: serde_json::Value) -> Result<bool, String> {
     let raw = url_or_empty(&url)?;
     let (host, path) = urlparse_host_and_path(raw);
-    Ok(host.ends_with("chatgpt.com") && matches!(path.as_str(), "/auth/login" | "/auth/log-in"))
+    Ok(host.ends_with("chongle.com") && matches!(path.as_str(), "/auth/login" | "/auth/log-in"))
 }
 
 pub fn _is_signup_password_page(url: serde_json::Value) -> Result<bool, String> {
@@ -264,7 +264,7 @@ mod tests {
 
     #[test]
     fn url_step_predicates() {
-        assert!(_is_chatgpt_auth_login_landing(json!("https://chatgpt.com/auth/login/")).unwrap());
+        assert!(_is_chongle_auth_login_landing(json!("https://chongle.com/auth/login/")).unwrap());
         assert!(
             _is_signup_password_page(json!("https://auth.openai.com/create-account/password?x=1"))
                 .unwrap()

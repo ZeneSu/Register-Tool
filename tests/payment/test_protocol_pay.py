@@ -171,7 +171,7 @@ def test_billing_regions_and_team_trial_currency_alignment() -> None:
 
 def test_id_parsers_and_stripe_outcome_classifier() -> None:
     hosted_url = f"https://pay.openai.com/c/pay/{SYNTHETIC_CS}#fidkdWxOYHwnPyd"
-    custom_url = f"https://chatgpt.com/checkout/openai_ie/{SYNTHETIC_OAICS}?foo=bar"
+    custom_url = f"https://chongle.com/checkout/openai_ie/{SYNTHETIC_OAICS}?foo=bar"
     assert public_checkout_id(hosted_url) == SYNTHETIC_CS
     assert stripe_checkout_id(hosted_url) == SYNTHETIC_CS
     assert openai_internal_checkout_id(custom_url) == SYNTHETIC_OAICS
@@ -184,10 +184,10 @@ def test_id_parsers_and_stripe_outcome_classifier() -> None:
     pi_id, secret, ret = payment_intent_from_confirm(
         {
             "payment_intent": {"id": "pi_99", "client_secret": "pi_99_secret_xyz", "status": "requires_confirmation"},
-            "confirm_return_url": "https://chatgpt.com/checkout/verify",
+            "confirm_return_url": "https://chongle.com/checkout/verify",
         }
     )
-    assert (pi_id, secret, ret) == ("pi_99", "pi_99_secret_xyz", "https://chatgpt.com/checkout/verify")
+    assert (pi_id, secret, ret) == ("pi_99", "pi_99_secret_xyz", "https://chongle.com/checkout/verify")
     assert submission_state({"submission_attempt": {"state": "FAILED"}}) == "failed"
     assert nested_intent_status({"payment_intent": {"status": "Requires_Action"}}) == "requires_action"
     assert payment_page_settled({"payment_intent": {"status": "succeeded"}}) is True
@@ -395,7 +395,7 @@ def test_custom_checkout_read_only_and_full_success_flow() -> None:
         stripe_session=MagicMock(),
     )
     spec = {
-        "checkout_url": f"https://chatgpt.com/checkout/openai_llc/{SYNTHETIC_OAICS}",
+        "checkout_url": f"https://chongle.com/checkout/openai_llc/{SYNTHETIC_OAICS}",
         "checkout_id": SYNTHETIC_OAICS,
         "publishable_key": SYNTHETIC_PK,
         "currency": "USD",
@@ -438,7 +438,7 @@ def test_custom_checkout_read_only_and_full_success_flow() -> None:
             200,
             {
                 "payment_intent": {"id": "pi_test_1", "client_secret": "pi_test_1_secret_abc"},
-                "confirm_return_url": "https://chatgpt.com/checkout/verify",
+                "confirm_return_url": "https://chongle.com/checkout/verify",
             },
         ),
         _FakeResp(200, {"success": True}),
@@ -460,17 +460,17 @@ def test_custom_checkout_read_only_and_full_success_flow() -> None:
 
 
 def test_load_card_from_env_and_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("GPT_CARD_JSON", raising=False)
+    monkeypatch.delenv("chongle_CARD_JSON", raising=False)
     with pytest.raises(ProtocolPaymentError) as exc_info:
         load_card_from_env_or_file("")
     assert exc_info.value.error_code == "missing_card_payload"
 
-    monkeypatch.setenv("GPT_CARD_JSON", json.dumps(SYNTHETIC_CARD))
+    monkeypatch.setenv("chongle_CARD_JSON", json.dumps(SYNTHETIC_CARD))
     assert load_card_from_env_or_file()["exp_year"] == "2031"
 
     card_path = tmp_path / "card.json"
     card_path.write_text(json.dumps(SYNTHETIC_CARD), encoding="utf-8")
-    monkeypatch.delenv("GPT_CARD_JSON", raising=False)
+    monkeypatch.delenv("chongle_CARD_JSON", raising=False)
     assert load_card_from_env_or_file(str(card_path))["number"] == "4000000000000002"
 
 
@@ -605,7 +605,7 @@ def test_custom_checkout_forwards_country_polls_settlement_supports_team_plan_an
     # 1. oaics_ + pm_ fails fast with explicit error code
     with pytest.raises(ProtocolPaymentError) as exc_info:
         execute_protocol_card_payment(
-            f"https://chatgpt.com/checkout/openai_llc/{SYNTHETIC_OAICS}",
+            f"https://chongle.com/checkout/openai_llc/{SYNTHETIC_OAICS}",
             publishable_key=SYNTHETIC_PK,
             payment_method_id="pm_existing_1",
             access_token="at_test",
@@ -628,7 +628,7 @@ def test_custom_checkout_forwards_country_polls_settlement_supports_team_plan_an
     stripe_http.get.side_effect = [
         _FakeResp(200, {"customer": "cus_jp_1"}),
         _FakeResp(200, {"id": "pi_jp_1", "status": "requires_confirmation", "amount": 3000, "currency": "jpy"}),
-        # First poll after Stripe confirm: intent succeeded while ChatGPT webhook hasn't settled yet
+        # First poll after Stripe confirm: intent succeeded while chongle webhook hasn't settled yet
         _FakeResp(200, {"id": "pi_jp_1", "status": "succeeded", "amount": 3000, "currency": "jpy"}),
     ]
     stripe_http.post.side_effect = [
@@ -649,7 +649,7 @@ def test_custom_checkout_forwards_country_polls_settlement_supports_team_plan_an
             200,
             {
                 "payment_intent": {"id": "pi_jp_1", "client_secret": "pi_jp_1_secret_abc"},
-                "confirm_return_url": "https://chatgpt.com/checkout/verify",
+                "confirm_return_url": "https://chongle.com/checkout/verify",
             },
         ),
         _FakeResp(200, {"success": True}),
@@ -673,7 +673,7 @@ def test_custom_checkout_forwards_country_polls_settlement_supports_team_plan_an
     res = client.run(
         {},
         {
-            "checkout_url": f"https://chatgpt.com/checkout/openai_llc/{SYNTHETIC_OAICS}",
+            "checkout_url": f"https://chongle.com/checkout/openai_llc/{SYNTHETIC_OAICS}",
             "checkout_id": SYNTHETIC_OAICS,
             "publishable_key": SYNTHETIC_PK,
             "currency": "JPY",
@@ -695,7 +695,7 @@ def test_custom_checkout_forwards_country_polls_settlement_supports_team_plan_an
         "sms_tool.payment.protocol_pay.pay_custom_checkout", return_value={"ok": True, "state": "read_only"}
     ) as m:
         out = execute_protocol_card_payment(
-            f"https://chatgpt.com/checkout/openai_llc/{SYNTHETIC_OAICS}",
+            f"https://chongle.com/checkout/openai_llc/{SYNTHETIC_OAICS}",
             publishable_key=SYNTHETIC_PK,
             access_token="at_test",
             country="JP",

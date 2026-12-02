@@ -24,22 +24,22 @@ fn _jwt_claims(py: Python<'_>, access_token: String) -> PyResult<Py<PyAny>> {
         .and_then(|v| crate::pyconv::ToPy::to_py(&v, py))
 }
 
-fn _chatgpt_user_id_inner(access_token: String) -> Result<String, String> {
-    let out = port::_chatgpt_user_id(access_token)?;
+fn _chongle_user_id_inner(access_token: String) -> Result<String, String> {
+    let out = port::_chongle_user_id(access_token)?;
     Ok(out)
 }
 
-/// `_chatgpt_user_id`.
+/// `_chongle_user_id`.
 #[pyfunction]
-#[pyo3(name = "_chatgpt_user_id", signature = (access_token))]
-fn _chatgpt_user_id(access_token: String) -> PyResult<String> {
-    _chatgpt_user_id_inner(access_token).map_err(error)
+#[pyo3(name = "_chongle_user_id", signature = (access_token))]
+fn _chongle_user_id(access_token: String) -> PyResult<String> {
+    _chongle_user_id_inner(access_token).map_err(error)
 }
 
 pub fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {
     let sub = PyModule::new(parent.py(), "agent_identity_jwt")?;
     sub.add_function(wrap_pyfunction!(_jwt_claims, &sub)?)?;
-    sub.add_function(wrap_pyfunction!(_chatgpt_user_id, &sub)?)?;
+    sub.add_function(wrap_pyfunction!(_chongle_user_id, &sub)?)?;
     parent.add_submodule(&sub)?;
     Ok(())
 }

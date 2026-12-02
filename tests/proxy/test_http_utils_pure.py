@@ -20,7 +20,7 @@ that caused the ``payment_link_manager`` flake):
 
 ⚠️ Pinned, not fixed:
 
-* ``_minimal_chatgpt_cookie_header`` does **not** deduplicate -- a repeated
+* ``_minimal_chongle_cookie_header`` does **not** deduplicate -- a repeated
   cookie name is emitted twice.
 * ``_json_or_raw`` returns ``None`` (not ``{"_raw": ...}``) when the body is
   valid JSON ``null``. Callers that assume a dict will break on it.
@@ -190,34 +190,34 @@ class AbsoluteUrlTests(unittest.TestCase):
 class MinimalCookieHeaderTests(unittest.TestCase):
     def test_keeps_only_the_three_essential_cookies(self):
         raw = f"tracker=1; {CSRF}=abc; {CALLBACK}=def; {SESSION}=ghi; other=z"
-        self.assertEqual(http_utils._minimal_chatgpt_cookie_header(raw), f"{CSRF}=abc; {CALLBACK}=def; {SESSION}=ghi")
+        self.assertEqual(http_utils._minimal_chongle_cookie_header(raw), f"{CSRF}=abc; {CALLBACK}=def; {SESSION}=ghi")
 
     def test_empty_value_cookies_are_dropped(self):
-        self.assertEqual(http_utils._minimal_chatgpt_cookie_header(f"{CSRF}="), "")
+        self.assertEqual(http_utils._minimal_chongle_cookie_header(f"{CSRF}="), "")
 
     def test_fragments_without_equals_are_skipped(self):
-        self.assertEqual(http_utils._minimal_chatgpt_cookie_header(f"garbage; {CSRF}=x"), f"{CSRF}=x")
+        self.assertEqual(http_utils._minimal_chongle_cookie_header(f"garbage; {CSRF}=x"), f"{CSRF}=x")
 
     def test_equals_inside_the_value_is_preserved(self):
         raw = f"{CSRF}=ab==cd"
-        self.assertEqual(http_utils._minimal_chatgpt_cookie_header(raw), f"{CSRF}=ab==cd")
+        self.assertEqual(http_utils._minimal_chongle_cookie_header(raw), f"{CSRF}=ab==cd")
 
     def test_whitespace_around_names_and_values_is_trimmed(self):
         raw = f"  {CSRF} =  abc  "
-        self.assertEqual(http_utils._minimal_chatgpt_cookie_header(raw), f"{CSRF}=abc")
+        self.assertEqual(http_utils._minimal_chongle_cookie_header(raw), f"{CSRF}=abc")
 
     def test_none_and_empty_input_give_an_empty_header(self):
         for raw in (None, ""):
             with self.subTest(raw=raw):
-                self.assertEqual(http_utils._minimal_chatgpt_cookie_header(raw), "")
+                self.assertEqual(http_utils._minimal_chongle_cookie_header(raw), "")
 
     def test_cookie_names_are_case_sensitive(self):
-        self.assertEqual(http_utils._minimal_chatgpt_cookie_header(f"{CSRF.upper()}=x"), "")
+        self.assertEqual(http_utils._minimal_chongle_cookie_header(f"{CSRF.upper()}=x"), "")
 
     def test_duplicate_cookies_are_not_deduplicated(self):
         """⚠️ Pinned: the same name appearing twice is emitted twice, last not first."""
         raw = f"{CSRF}=first; {CSRF}=second"
-        self.assertEqual(http_utils._minimal_chatgpt_cookie_header(raw), f"{CSRF}=first; {CSRF}=second")
+        self.assertEqual(http_utils._minimal_chongle_cookie_header(raw), f"{CSRF}=first; {CSRF}=second")
 
     def test_chunked_session_token_chunks_survive(self):
         """next-auth chunks cookies >4KB as ``.0``/``.1`` — keep every chunk.
@@ -228,13 +228,13 @@ class MinimalCookieHeaderTests(unittest.TestCase):
         """
         raw = "; ".join([f"{SESSION}.0=aaa", f"{SESSION}.1=bbb", f"{CSRF}.0=cc", f"tracker=z"])
         self.assertEqual(
-            http_utils._minimal_chatgpt_cookie_header(raw),
+            http_utils._minimal_chongle_cookie_header(raw),
             f"{SESSION}.0=aaa; {SESSION}.1=bbb; {CSRF}.0=cc",
         )
 
     def test_unrelated_dotted_names_are_still_dropped(self):
         raw = f"{SESSION}.0=aaa; unrelated.0=zzz"
-        self.assertEqual(http_utils._minimal_chatgpt_cookie_header(raw), f"{SESSION}.0=aaa")
+        self.assertEqual(http_utils._minimal_chongle_cookie_header(raw), f"{SESSION}.0=aaa")
 
 
 class CookieHeaderTests(unittest.TestCase):
@@ -271,7 +271,7 @@ class FollowContinueUrlTests(unittest.TestCase):
     def _run(self, url, *, referer="", label="continue"):
         recorder = _RequestRecorder(_FakeResponse(200, {}, url="https://auth.test/landed"))
         with (
-            patch("sms_tool.transport.http_utils.CFG", {"chatgpt": {"auth_base_url": "https://auth.test"}}),
+            patch("sms_tool.transport.http_utils.CFG", {"chongle": {"auth_base_url": "https://auth.test"}}),
             patch("sms_tool.transport.http_utils.auth_impersonate", lambda: "IMPERSONATE"),
             patch("sms_tool.transport.http_utils.request_with_retry", recorder),
         ):
@@ -334,7 +334,7 @@ class FollowContinueUrlTests(unittest.TestCase):
     def test_uses_the_default_auth_base_when_config_has_none(self):
         recorder = _RequestRecorder(_FakeResponse(200, {}))
         with (
-            patch("sms_tool.transport.http_utils.CFG", {"chatgpt": {}}),
+            patch("sms_tool.transport.http_utils.CFG", {"chongle": {}}),
             patch("sms_tool.transport.http_utils.auth_impersonate", lambda: "IMPERSONATE"),
             patch("sms_tool.transport.http_utils.request_with_retry", recorder),
         ):
@@ -356,7 +356,7 @@ class FollowContinueUrlTests(unittest.TestCase):
         """
         recorder = _RequestRecorder(_FakeResponse(200, {}, url="https://auth.test/landed"))
         with (
-            patch("sms_tool.transport.http_utils.CFG", {"chatgpt": {"auth_base_url": "https://auth.test"}}),
+            patch("sms_tool.transport.http_utils.CFG", {"chongle": {"auth_base_url": "https://auth.test"}}),
             patch("sms_tool.transport.http_utils.auth_impersonate", lambda: "IMPERSONATE"),
             patch("sms_tool.transport.http_utils.request_with_retry", recorder),
             self.assertLogs("sms_tool.transport.http_utils", level="INFO") as captured,

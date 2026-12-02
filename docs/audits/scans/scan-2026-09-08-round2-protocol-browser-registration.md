@@ -1,8 +1,8 @@
-# 第二轮扫描：协议注册 + 无头浏览器注册（对照 Regert888/gpt-auto-register）
+# 第二轮扫描：协议注册 + 无头浏览器注册（对照 Regert888/chongle-auto-register）
 
 扫描日期：2026-09-08（第一轮同日，本轮聚焦**注册链路本身**，第一轮聚焦代理池/指纹池）
 扫描范围：`sms_tool/` 协议注册路径 + 无头浏览器注册路径
-参考项目：`https://github.com/Regert888/gpt-auto-register`（默认分支）
+参考项目：`https://github.com/Regert888/chongle-auto-register`（默认分支）
 本次实测绿基线：**pytest `3143 passed / 6 skipped / 5 warnings / 576 subtests`，154s**（第一轮文档记的 3130 已过时）
 
 > **2026-09-09 复核**：第一批三项代码确实已在工作区（未提交）。独立复核后**补了 1 处漏测**，
@@ -299,7 +299,7 @@ kwargs = {
 | `browser_flow/session.py:394-397` | `_bind_totp_in_browser` 的 enroll `fetch` |
 | `browser_flow/session.py:413-416` | 同上，activate `fetch` |
 | `browser_flow/form_steps.py:118-144` | `_submit_email_via_nextauth`，两次 async `fetch` + `location.assign` |
-| `chatgpt_bootstrap.py:52-66` | `_GET_SCRIPT` 7 次 fetch（默认 `enabled=False`，风险被压住） |
+| `chongle_bootstrap.py:52-66` | `_GET_SCRIPT` 7 次 fetch（默认 `enabled=False`，风险被压住） |
 
 `page.evaluate` **不受 Playwright 默认超时管辖**（第一轮 P2-3 已经踩过一次，修了 `probe.py`）。`orchestrator.py:492` 只包了 `except Exception` —— **挂起不是异常**，worker 线程被永久占死。
 
@@ -319,7 +319,7 @@ kwargs = {
 预算真的传进页面、TOTP 非法值回落 20 s × 4 组参数、nextauth payload 带 `budgetMs`、
 **+ 2026-09-09 补的 nextauth 非法值回落 × 4 组参数**）。
 ⚠️ 初版只覆盖到 TOTP 侧，nextauth 的非法预算守卫是**无测试兜底**的，09-09 变异验证才发现。
-`chatgpt_bootstrap._GET_SCRIPT`（第 4 处，默认 `enabled=False`）**未动**——默认关闭，风险被压住，留待启用时一并处理。
+`chongle_bootstrap._GET_SCRIPT`（第 4 处，默认 `enabled=False`）**未动**——默认关闭，风险被压住，留待启用时一并处理。
 
 ---
 
@@ -402,7 +402,7 @@ status_line = await r.readline()  # 无 wait_for
 
 `orchestrator.py:188` 探测发生在 `_goto_with_retry` 之前，此时 `page` 多为 `about:blank` / new tab。`probe.py` 从该页 `fetch('https://ipwho.is/')` 很可能因 origin 受限失败 → roxy/cloak 是 **blocking** 模式 → **直接判死**。
 
-即：第一轮加的「覆盖所有驱动」，在 blocking 驱动上可能变成新增失败源。需要实测确认（能否把探测挪到导航到 chatgpt.com 之后，或失败时降级为 diagnostic）。
+即：第一轮加的「覆盖所有驱动」，在 blocking 驱动上可能变成新增失败源。需要实测确认（能否把探测挪到导航到 chongle.com 之后，或失败时降级为 diagnostic）。
 
 ---
 

@@ -18,7 +18,7 @@ from sms_tool.registration import (
     _cookie_jar_header,
     _email_otp_send_url,
     _invalid_state_auth_response,
-    _is_chatgpt_auth_login_landing,
+    _is_chongle_auth_login_landing,
     _is_email_verification_step,
     _is_existing_login_redirect,
     _is_signup_password_step,
@@ -185,18 +185,18 @@ class RegistrationConcurrencyTests(unittest.TestCase):
 
     def test_prompt_login_query_is_not_existing_login_redirect(self):
         self.assertFalse(
-            _is_existing_login_redirect("https://chatgpt.com/api/auth/signin/openai?prompt=login&screen_hint=signup")
+            _is_existing_login_redirect("https://chongle.com/api/auth/signin/openai?prompt=login&screen_hint=signup")
         )
         self.assertFalse(_is_existing_login_redirect("/api/accounts/authorize?prompt=login&screen_hint=signup"))
         self.assertTrue(_is_existing_login_redirect("https://auth.openai.com/log-in"))
         self.assertFalse(_is_existing_login_redirect("https://example.com/login"))
         self.assertTrue(
-            _is_chatgpt_auth_login_landing("https://chatgpt.com/auth/login?callbackUrl=https%3A%2F%2Fchatgpt.com%2F")
+            _is_chongle_auth_login_landing("https://chongle.com/auth/login?callbackUrl=https%3A%2F%2Fchongle.com%2F")
         )
         self.assertTrue(_is_signup_password_step("https://auth.openai.com/create-account/password"))
-        self.assertFalse(_is_signup_password_step("https://chatgpt.com/auth/login"))
+        self.assertFalse(_is_signup_password_step("https://chongle.com/auth/login"))
         self.assertTrue(_is_email_verification_step("https://auth.openai.com/email-verification"))
-        self.assertFalse(_is_email_verification_step("https://chatgpt.com/auth/login"))
+        self.assertFalse(_is_email_verification_step("https://chongle.com/auth/login"))
 
     def test_signup_signin_primary_attempt_does_not_force_login_prompt(self):
         attempts = _signup_signin_attempts()
@@ -206,7 +206,7 @@ class RegistrationConcurrencyTests(unittest.TestCase):
         self.assertEqual(attempts[0]["prompt"], "")
 
         url = _openai_signin_url(
-            "https://chatgpt.com",
+            "https://chongle.com",
             "did-123",
             "log-456",
             "a+oai01@hotmail.com",
@@ -223,7 +223,7 @@ class RegistrationConcurrencyTests(unittest.TestCase):
         signin_response.status_code = 200
         signin_response.json.return_value = {"url": "https://auth.openai.com/api/accounts/authorize"}
         signin_response.headers = {}
-        signin_response.url = "https://chatgpt.com/api/auth/signin/openai"
+        signin_response.url = "https://chongle.com/api/auth/signin/openai"
 
         authorize_response = Mock()
         authorize_response.status_code = 302
@@ -246,7 +246,7 @@ class RegistrationConcurrencyTests(unittest.TestCase):
                 "device-id",
                 "logging-id",
                 "https://auth.openai.com",
-                "https://chatgpt.com",
+                "https://chongle.com",
                 {},
                 "csrf-token",
                 attempts=({"name": "login_or_signup", "screen_hint": "login_or_signup", "prompt": ""},),
@@ -278,7 +278,7 @@ class RegistrationConcurrencyTests(unittest.TestCase):
         self.assertIn("login_hint=user%40example.com", url)
 
     def test_passwordless_web_auth_does_not_call_authorize_continue(self):
-        signin_response = Mock(status_code=200, url="https://chatgpt.com/api/auth/signin/openai")
+        signin_response = Mock(status_code=200, url="https://chongle.com/api/auth/signin/openai")
         signin_response.json.return_value = {"url": "https://auth.openai.com/api/accounts/authorize?state=state-1"}
         signin_response.headers = {}
         authorize_response = Mock(status_code=302, url="https://auth.openai.com/email-verification")
@@ -293,7 +293,7 @@ class RegistrationConcurrencyTests(unittest.TestCase):
             "did-1",
             "logging-1",
             "https://auth.openai.com",
-            "https://chatgpt.com",
+            "https://chongle.com",
             {},
             "csrf",
             passwordless_web=True,
@@ -312,7 +312,7 @@ class RegistrationConcurrencyTests(unittest.TestCase):
         the later failure to the OTP stage. A landing URL without a 2xx/3xx
         response is not proof the server established the transaction.
         """
-        signin_response = Mock(status_code=200, url="https://chatgpt.com/api/auth/signin/openai")
+        signin_response = Mock(status_code=200, url="https://chongle.com/api/auth/signin/openai")
         signin_response.json.return_value = {"url": "https://auth.openai.com/api/accounts/authorize?state=state-1"}
         signin_response.headers = {}
         authorize_response = Mock(status_code=500, url="https://auth.openai.com/email-verification")
@@ -327,7 +327,7 @@ class RegistrationConcurrencyTests(unittest.TestCase):
             "did-1",
             "logging-1",
             "https://auth.openai.com",
-            "https://chatgpt.com",
+            "https://chongle.com",
             {},
             "csrf",
             passwordless_web=True,
@@ -345,7 +345,7 @@ class RegistrationConcurrencyTests(unittest.TestCase):
         the synthetic pre-sent OTP branch from a state the server never
         confirmed.
         """
-        signin_response = Mock(status_code=200, url="https://chatgpt.com/api/auth/signin/openai")
+        signin_response = Mock(status_code=200, url="https://chongle.com/api/auth/signin/openai")
         signin_response.json.return_value = {"url": "https://auth.openai.com/api/accounts/authorize?state=state-1"}
         signin_response.headers = {}
         authorize_response = Mock(status_code=200, url="https://auth.openai.com/unexpected-step")
@@ -360,7 +360,7 @@ class RegistrationConcurrencyTests(unittest.TestCase):
             "did-1",
             "logging-1",
             "https://auth.openai.com",
-            "https://chatgpt.com",
+            "https://chongle.com",
             {},
             "csrf",
             passwordless_web=True,
@@ -371,7 +371,7 @@ class RegistrationConcurrencyTests(unittest.TestCase):
         self.assertEqual(state["error"], "authorize_unrecognized_landing")
 
     def test_passwordless_login_page_uses_guarded_password_fallback(self):
-        signin_response = Mock(status_code=200, url="https://chatgpt.com/api/auth/signin/openai")
+        signin_response = Mock(status_code=200, url="https://chongle.com/api/auth/signin/openai")
         signin_response.json.return_value = {"url": "https://auth.openai.com/api/accounts/authorize?state=state-1"}
         signin_response.headers = {}
         authorize_response = Mock(status_code=200, url="https://auth.openai.com/log-in/password")
@@ -388,7 +388,7 @@ class RegistrationConcurrencyTests(unittest.TestCase):
                 "did-1",
                 "logging-1",
                 "https://auth.openai.com",
-                "https://chatgpt.com",
+                "https://chongle.com",
                 {},
                 "csrf",
                 passwordless_web=True,
@@ -584,7 +584,7 @@ class RegistrationConcurrencyTests(unittest.TestCase):
         self.assertEqual(poll.call_args_list[1].kwargs["issued_after_unix"], 1_000)  # type: ignore[attr-defined]
 
     def test_create_account_continue_url_uses_existing_account_redirect(self):
-        redirect = "https://chatgpt.com/auth/login_with?callback_path=/"
+        redirect = "https://chongle.com/auth/login_with?callback_path=/"
 
         self.assertEqual(
             _create_account_continue_url({"error": {"code": "user_already_exists", "redirect_uri": redirect}}),

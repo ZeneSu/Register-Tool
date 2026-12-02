@@ -1,4 +1,4 @@
-"""Phone verification integration for ChatGPT registration.
+"""Phone verification integration for chongle registration.
 
 Every number comes from a provider pool built by
 :func:`phone_reuse.create_phone_pool`. The single-phone fallback that read

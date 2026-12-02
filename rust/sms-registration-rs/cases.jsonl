@@ -209,7 +209,7 @@
 {"fn": "_strip_prompt_query", "args": ["aⅠb Ⅻ"], "ok": ""}
 {"fn": "_strip_prompt_query", "args": ["a𐐀b 𝐀bc"], "ok": ""}
 {"fn": "_strip_prompt_query", "args": ["कि ٣٤"], "ok": ""}
-{"fn": "_strip_prompt_query", "args": ["https://auth.openai.com/oauth/authorize?client_id=app_123&prompt=login&state=st_abc&redirect_uri=https%3A%2F%2Fchatgpt.com%2Fapi%2Fauth%2Fcallback"], "ok": "https://auth.openai.com/oauth/authorize?client_id=app_123&state=st_abc&redirect_uri=https%3A%2F%2Fchatgpt.com%2Fapi%2Fauth%2Fcallback"}
+{"fn": "_strip_prompt_query", "args": ["https://auth.openai.com/oauth/authorize?client_id=app_123&prompt=login&state=st_abc&redirect_uri=https%3A%2F%2Fchongle.com%2Fapi%2Fauth%2Fcallback"], "ok": "https://auth.openai.com/oauth/authorize?client_id=app_123&state=st_abc&redirect_uri=https%3A%2F%2Fchongle.com%2Fapi%2Fauth%2Fcallback"}
 {"fn": "_strip_prompt_query", "args": ["https://auth.openai.com/oauth/authorize?prompt=select_account&prompt=login&scope=openid+email#done"], "ok": "https://auth.openai.com/oauth/authorize?scope=openid+email#done"}
 {"fn": "_strip_prompt_query", "args": ["https://auth.openai.com/oauth/authorize?prompt=login"], "ok": "https://auth.openai.com/oauth/authorize"}
 {"fn": "_strip_prompt_query", "args": ["https://auth.openai.com/oauth/authorize;v=1?a=1&prompt=none&a=2&empty=#frag"], "ok": "https://auth.openai.com/oauth/authorize;v=1?a=1&a=2&empty=#frag"}
@@ -218,18 +218,18 @@
 {"fn": "_strip_prompt_query", "args": ["https:///no-host?prompt=login"], "ok": ""}
 {"fn": "_strip_prompt_query", "args": [""], "ok": ""}
 {"fn": "_strip_prompt_query", "args": ["  https://auth.openai.com/login?foo=bar+baz&prompt=consent  "], "ok": "https://auth.openai.com/login?foo=bar+baz"}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [{}], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [[]], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["x"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [{"a": "b"}], "error": "AttributeError: 'dict' object has no attribute 'decode'"}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [true], "error": "AttributeError: 'bool' object has no attribute 'decode'"}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [0], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [["a", 1]], "error": "AttributeError: 'list' object has no attribute 'decode'"}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [{"a": {"b": "c"}}], "error": "AttributeError: 'dict' object has no attribute 'decode'"}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [null], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [{"zebra": 1, "apple": 2, "10": 3, "2": 4, "é": 5, "Apple": 6}], "error": "AttributeError: 'dict' object has no attribute 'decode'"}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [{"n": 9007199254740993, "f": 1e+21, "t": 0.1, "neg": -7}], "error": "AttributeError: 'dict' object has no attribute 'decode'"}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [[3, 1, 2]], "error": "AttributeError: 'list' object has no attribute 'decode'"}
+{"fn": "_is_chongle_auth_login_landing", "args": [{}], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": [[]], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["x"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": [{"a": "b"}], "error": "AttributeError: 'dict' object has no attribute 'decode'"}
+{"fn": "_is_chongle_auth_login_landing", "args": [true], "error": "AttributeError: 'bool' object has no attribute 'decode'"}
+{"fn": "_is_chongle_auth_login_landing", "args": [0], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": [["a", 1]], "error": "AttributeError: 'list' object has no attribute 'decode'"}
+{"fn": "_is_chongle_auth_login_landing", "args": [{"a": {"b": "c"}}], "error": "AttributeError: 'dict' object has no attribute 'decode'"}
+{"fn": "_is_chongle_auth_login_landing", "args": [null], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": [{"zebra": 1, "apple": 2, "10": 3, "2": 4, "é": 5, "Apple": 6}], "error": "AttributeError: 'dict' object has no attribute 'decode'"}
+{"fn": "_is_chongle_auth_login_landing", "args": [{"n": 9007199254740993, "f": 1e+21, "t": 0.1, "neg": -7}], "error": "AttributeError: 'dict' object has no attribute 'decode'"}
+{"fn": "_is_chongle_auth_login_landing", "args": [[3, 1, 2]], "error": "AttributeError: 'list' object has no attribute 'decode'"}
 {"fn": "_is_signup_password_page", "args": ["x"], "ok": false}
 {"fn": "_is_signup_password_page", "args": [{"a": {"b": "c"}}], "error": "AttributeError: 'dict' object has no attribute 'decode'"}
 {"fn": "_is_signup_password_page", "args": [0], "ok": false}
@@ -367,41 +367,41 @@
 {"fn": "same_flow_so_token", "args": [0, {"zebra": 1, "apple": 2, "10": 3, "2": 4, "é": 5, "Apple": 6}], "ok": 0}
 {"fn": "same_flow_so_token", "args": [0, {"n": 9007199254740993, "f": 1e+21, "t": 0.1, "neg": -7}], "ok": 0}
 {"fn": "same_flow_so_token", "args": [0, [3, 1, 2]], "ok": 0}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [null], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": [""], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["   "], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://chatgpt.com/auth/login"], "ok": true}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://chatgpt.com/auth/login/"], "ok": true}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://chatgpt.com/auth/log-in?next=%2F"], "ok": true}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://CHATGPT.COM/AUTH/LOGIN/?utm=1#frag"], "ok": true}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://sub.chatgpt.com/auth/login"], "ok": true}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://chatgpt.com/auth/logout"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://example.com/auth/login"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://auth.openai.com/create-account/password"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://auth.openai.com/create-account/password/?state=xyz"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://auth.openai.com/create-account/password;jsessionid=123"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://auth.openai.com/create-account"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://auth.openai.com/create-account/"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://sub.auth.openai.com/create-account/password"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://auth.openai.com/email-verification"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://auth.openai.com/email-verification/?login_hint=a%40b.com"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://auth.openai.com/api/accounts/email-otp/send"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://auth.openai.com/api/accounts/email-otp/validate/"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://AUTH.OPENAI.COM/EMAIL-VERIFICATION/"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://auth.openai.com/log-in/password"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://auth.openai.com/about-you"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://evil.com/create-account/password"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["/create-account/password"], "ok": false}
-{"fn": "_is_chatgpt_auth_login_landing", "args": ["https://auth.openai.com:443/email-verification"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": [null], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": [""], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["   "], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://chongle.com/auth/login"], "ok": true}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://chongle.com/auth/login/"], "ok": true}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://chongle.com/auth/log-in?next=%2F"], "ok": true}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://chongle.COM/AUTH/LOGIN/?utm=1#frag"], "ok": true}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://sub.chongle.com/auth/login"], "ok": true}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://chongle.com/auth/logout"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://example.com/auth/login"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://auth.openai.com/create-account/password"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://auth.openai.com/create-account/password/?state=xyz"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://auth.openai.com/create-account/password;jsessionid=123"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://auth.openai.com/create-account"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://auth.openai.com/create-account/"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://sub.auth.openai.com/create-account/password"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://auth.openai.com/email-verification"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://auth.openai.com/email-verification/?login_hint=a%40b.com"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://auth.openai.com/api/accounts/email-otp/send"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://auth.openai.com/api/accounts/email-otp/validate/"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://AUTH.OPENAI.COM/EMAIL-VERIFICATION/"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://auth.openai.com/log-in/password"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://auth.openai.com/about-you"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://evil.com/create-account/password"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["/create-account/password"], "ok": false}
+{"fn": "_is_chongle_auth_login_landing", "args": ["https://auth.openai.com:443/email-verification"], "ok": false}
 {"fn": "_is_signup_password_page", "args": [null], "ok": false}
 {"fn": "_is_signup_password_page", "args": [""], "ok": false}
 {"fn": "_is_signup_password_page", "args": ["   "], "ok": false}
-{"fn": "_is_signup_password_page", "args": ["https://chatgpt.com/auth/login"], "ok": false}
-{"fn": "_is_signup_password_page", "args": ["https://chatgpt.com/auth/login/"], "ok": false}
-{"fn": "_is_signup_password_page", "args": ["https://chatgpt.com/auth/log-in?next=%2F"], "ok": false}
-{"fn": "_is_signup_password_page", "args": ["https://CHATGPT.COM/AUTH/LOGIN/?utm=1#frag"], "ok": false}
-{"fn": "_is_signup_password_page", "args": ["https://sub.chatgpt.com/auth/login"], "ok": false}
-{"fn": "_is_signup_password_page", "args": ["https://chatgpt.com/auth/logout"], "ok": false}
+{"fn": "_is_signup_password_page", "args": ["https://chongle.com/auth/login"], "ok": false}
+{"fn": "_is_signup_password_page", "args": ["https://chongle.com/auth/login/"], "ok": false}
+{"fn": "_is_signup_password_page", "args": ["https://chongle.com/auth/log-in?next=%2F"], "ok": false}
+{"fn": "_is_signup_password_page", "args": ["https://chongle.COM/AUTH/LOGIN/?utm=1#frag"], "ok": false}
+{"fn": "_is_signup_password_page", "args": ["https://sub.chongle.com/auth/login"], "ok": false}
+{"fn": "_is_signup_password_page", "args": ["https://chongle.com/auth/logout"], "ok": false}
 {"fn": "_is_signup_password_page", "args": ["https://example.com/auth/login"], "ok": false}
 {"fn": "_is_signup_password_page", "args": ["https://auth.openai.com/create-account/password"], "ok": true}
 {"fn": "_is_signup_password_page", "args": ["https://auth.openai.com/create-account/password/?state=xyz"], "ok": true}
@@ -422,12 +422,12 @@
 {"fn": "_is_signup_password_step", "args": [null], "ok": false}
 {"fn": "_is_signup_password_step", "args": [""], "ok": false}
 {"fn": "_is_signup_password_step", "args": ["   "], "ok": false}
-{"fn": "_is_signup_password_step", "args": ["https://chatgpt.com/auth/login"], "ok": false}
-{"fn": "_is_signup_password_step", "args": ["https://chatgpt.com/auth/login/"], "ok": false}
-{"fn": "_is_signup_password_step", "args": ["https://chatgpt.com/auth/log-in?next=%2F"], "ok": false}
-{"fn": "_is_signup_password_step", "args": ["https://CHATGPT.COM/AUTH/LOGIN/?utm=1#frag"], "ok": false}
-{"fn": "_is_signup_password_step", "args": ["https://sub.chatgpt.com/auth/login"], "ok": false}
-{"fn": "_is_signup_password_step", "args": ["https://chatgpt.com/auth/logout"], "ok": false}
+{"fn": "_is_signup_password_step", "args": ["https://chongle.com/auth/login"], "ok": false}
+{"fn": "_is_signup_password_step", "args": ["https://chongle.com/auth/login/"], "ok": false}
+{"fn": "_is_signup_password_step", "args": ["https://chongle.com/auth/log-in?next=%2F"], "ok": false}
+{"fn": "_is_signup_password_step", "args": ["https://chongle.COM/AUTH/LOGIN/?utm=1#frag"], "ok": false}
+{"fn": "_is_signup_password_step", "args": ["https://sub.chongle.com/auth/login"], "ok": false}
+{"fn": "_is_signup_password_step", "args": ["https://chongle.com/auth/logout"], "ok": false}
 {"fn": "_is_signup_password_step", "args": ["https://example.com/auth/login"], "ok": false}
 {"fn": "_is_signup_password_step", "args": ["https://auth.openai.com/create-account/password"], "ok": true}
 {"fn": "_is_signup_password_step", "args": ["https://auth.openai.com/create-account/password/?state=xyz"], "ok": true}
@@ -448,12 +448,12 @@
 {"fn": "_is_email_verification_step", "args": [null], "ok": false}
 {"fn": "_is_email_verification_step", "args": [""], "ok": false}
 {"fn": "_is_email_verification_step", "args": ["   "], "ok": false}
-{"fn": "_is_email_verification_step", "args": ["https://chatgpt.com/auth/login"], "ok": false}
-{"fn": "_is_email_verification_step", "args": ["https://chatgpt.com/auth/login/"], "ok": false}
-{"fn": "_is_email_verification_step", "args": ["https://chatgpt.com/auth/log-in?next=%2F"], "ok": false}
-{"fn": "_is_email_verification_step", "args": ["https://CHATGPT.COM/AUTH/LOGIN/?utm=1#frag"], "ok": false}
-{"fn": "_is_email_verification_step", "args": ["https://sub.chatgpt.com/auth/login"], "ok": false}
-{"fn": "_is_email_verification_step", "args": ["https://chatgpt.com/auth/logout"], "ok": false}
+{"fn": "_is_email_verification_step", "args": ["https://chongle.com/auth/login"], "ok": false}
+{"fn": "_is_email_verification_step", "args": ["https://chongle.com/auth/login/"], "ok": false}
+{"fn": "_is_email_verification_step", "args": ["https://chongle.com/auth/log-in?next=%2F"], "ok": false}
+{"fn": "_is_email_verification_step", "args": ["https://chongle.COM/AUTH/LOGIN/?utm=1#frag"], "ok": false}
+{"fn": "_is_email_verification_step", "args": ["https://sub.chongle.com/auth/login"], "ok": false}
+{"fn": "_is_email_verification_step", "args": ["https://chongle.com/auth/logout"], "ok": false}
 {"fn": "_is_email_verification_step", "args": ["https://example.com/auth/login"], "ok": false}
 {"fn": "_is_email_verification_step", "args": ["https://auth.openai.com/create-account/password"], "ok": false}
 {"fn": "_is_email_verification_step", "args": ["https://auth.openai.com/create-account/password/?state=xyz"], "ok": false}
@@ -786,8 +786,8 @@
 {"fn": "_is_login_password_step", "args": ["https://auth.openai.com/email-verification", null], "ok": false}
 {"fn": "_is_login_password_step", "args": ["https://auth.openai.com/about-you"], "ok": false}
 {"fn": "_is_login_password_step", "args": ["https://auth.openai.com/about-you", null], "ok": false}
-{"fn": "_is_login_password_step", "args": ["https://chatgpt.com/log-in/password"], "ok": false}
-{"fn": "_is_login_password_step", "args": ["https://chatgpt.com/log-in/password", null], "ok": false}
+{"fn": "_is_login_password_step", "args": ["https://chongle.com/log-in/password"], "ok": false}
+{"fn": "_is_login_password_step", "args": ["https://chongle.com/log-in/password", null], "ok": false}
 {"fn": "_is_login_password_step", "args": ["https://auth.openai.com:443/log-in/password"], "ok": false}
 {"fn": "_is_login_password_step", "args": ["https://auth.openai.com:443/log-in/password", null], "ok": false}
 {"fn": "_is_login_password_step", "args": ["https://user:pass@auth.openai.com/log-in/password"], "ok": true}
@@ -1310,13 +1310,13 @@
 {"fn": "needs_chat_base_navigation", "args": ["me} has {count} it", "aⅠb Ⅻ"], "ok": false}
 {"fn": "needs_chat_base_navigation", "args": ["me} has {count} it", "a𐐀b 𝐀bc"], "ok": false}
 {"fn": "needs_chat_base_navigation", "args": ["me} has {count} it", "कि ٣٤"], "ok": false}
-{"fn": "needs_chat_base_navigation", "args": ["https://chatgpt.com", "https://auth.openai.com/log-in"], "ok": true}
-{"fn": "needs_chat_base_navigation", "args": ["https://CHATGPT.COM:443/", "https://chatgpt.com/c/123"], "ok": false}
-{"fn": "needs_chat_base_navigation", "args": ["", "https://chatgpt.com/"], "ok": false}
+{"fn": "needs_chat_base_navigation", "args": ["https://chongle.com", "https://auth.openai.com/log-in"], "ok": true}
+{"fn": "needs_chat_base_navigation", "args": ["https://chongle.COM:443/", "https://chongle.com/c/123"], "ok": false}
+{"fn": "needs_chat_base_navigation", "args": ["", "https://chongle.com/"], "ok": false}
 {"fn": "needs_chat_base_navigation", "args": ["http://[::1]:8080", "http://[::1]:8080/chat"], "ok": false}
-{"fn": "needs_chat_base_navigation", "args": ["http://[bad-ipv6:80", "https://chatgpt.com"], "error": "ValueError: Invalid IPv6 URL"}
-{"fn": "needs_chat_base_navigation", "args": ["http://[127.0.0.1]:80", "https://chatgpt.com"], "error": "ValueError: An IPv4 address cannot be in brackets"}
-{"fn": "needs_chat_base_navigation", "args": ["http://[not-ip]:80", "https://chatgpt.com"], "error": "ValueError: 'not-ip' does not appear to be an IPv4 or IPv6 address"}
+{"fn": "needs_chat_base_navigation", "args": ["http://[bad-ipv6:80", "https://chongle.com"], "error": "ValueError: Invalid IPv6 URL"}
+{"fn": "needs_chat_base_navigation", "args": ["http://[127.0.0.1]:80", "https://chongle.com"], "error": "ValueError: An IPv4 address cannot be in brackets"}
+{"fn": "needs_chat_base_navigation", "args": ["http://[not-ip]:80", "https://chongle.com"], "error": "ValueError: 'not-ip' does not appear to be an IPv4 or IPv6 address"}
 {"fn": "_is_openai_auth_url", "args": ["日本語のテキスト"], "ok": false}
 {"fn": "_is_openai_auth_url", "args": [":"], "ok": false}
 {"fn": "_is_openai_auth_url", "args": ["tab\tseparated"], "ok": false}
@@ -2179,17 +2179,17 @@
 {"fn": "_is_openai_auth_url", "args": [""], "ok": false}
 {"fn": "_is_openai_auth_url", "args": ["   "], "ok": false}
 {"fn": "_is_openai_auth_url", "args": ["about:blank"], "ok": false}
-{"fn": "_is_openai_auth_url", "args": ["chatgpt.com"], "ok": false}
-{"fn": "_is_openai_auth_url", "args": ["//chatgpt.com/auth/login"], "ok": true}
-{"fn": "_is_openai_auth_url", "args": ["https://chatgpt.com/"], "ok": true}
-{"fn": "_is_openai_auth_url", "args": ["https://CHATGPT.COM:443/backend-api/me"], "ok": true}
-{"fn": "_is_openai_auth_url", "args": ["https://sub.chatgpt.com/auth"], "ok": true}
+{"fn": "_is_openai_auth_url", "args": ["chongle.com"], "ok": false}
+{"fn": "_is_openai_auth_url", "args": ["//chongle.com/auth/login"], "ok": true}
+{"fn": "_is_openai_auth_url", "args": ["https://chongle.com/"], "ok": true}
+{"fn": "_is_openai_auth_url", "args": ["https://chongle.COM:443/backend-api/me"], "ok": true}
+{"fn": "_is_openai_auth_url", "args": ["https://sub.chongle.com/auth"], "ok": true}
 {"fn": "_is_openai_auth_url", "args": ["https://openai.com/"], "ok": true}
 {"fn": "_is_openai_auth_url", "args": ["https://auth.openai.com/log-in"], "ok": true}
 {"fn": "_is_openai_auth_url", "args": ["https://a.b.openai.com/x?y=1#z"], "ok": true}
-{"fn": "_is_openai_auth_url", "args": ["https://notchatgpt.com/"], "ok": false}
+{"fn": "_is_openai_auth_url", "args": ["https://notchongle.com/"], "ok": false}
 {"fn": "_is_openai_auth_url", "args": ["https://evil-openai.com/"], "ok": false}
-{"fn": "_is_openai_auth_url", "args": ["https://chatgpt.com.evil.org/"], "ok": false}
+{"fn": "_is_openai_auth_url", "args": ["https://chongle.com.evil.org/"], "ok": false}
 {"fn": "_is_openai_auth_url", "args": ["https://accounts.google.com/o/oauth2"], "ok": false}
 {"fn": "_is_openai_auth_url", "args": ["http://login.microsoftonline.com/common"], "ok": false}
 {"fn": "_is_openai_auth_url", "args": ["ftp://accounts.google.com/"], "ok": false}
@@ -2200,24 +2200,24 @@
 {"fn": "_is_openai_auth_url", "args": ["http://[127.0.0.1]:80"], "error": "ValueError: An IPv4 address cannot be in brackets"}
 {"fn": "_is_openai_auth_url", "args": ["  \thttps://auth.openai.com\r\n"], "ok": true}
 {"fn": "_is_openai_auth_url", "args": ["https://user:pass@auth.openai.com/login"], "ok": true}
-{"fn": "_is_openai_auth_url", "args": ["https://chatgpt.com:notaport/x"], "ok": true}
+{"fn": "_is_openai_auth_url", "args": ["https://chongle.com:notaport/x"], "ok": true}
 {"fn": "_is_openai_auth_url", "args": ["HTTP://OPENAI.COM./x"], "ok": false}
 {"fn": "_is_openai_auth_url", "args": ["https://appleid.apple.com/auth/authorize"], "ok": false}
 {"fn": "_unexpected_identity_provider", "args": [null], "ok": false}
 {"fn": "_unexpected_identity_provider", "args": [""], "ok": false}
 {"fn": "_unexpected_identity_provider", "args": ["   "], "ok": false}
 {"fn": "_unexpected_identity_provider", "args": ["about:blank"], "ok": false}
-{"fn": "_unexpected_identity_provider", "args": ["chatgpt.com"], "ok": false}
-{"fn": "_unexpected_identity_provider", "args": ["//chatgpt.com/auth/login"], "ok": false}
-{"fn": "_unexpected_identity_provider", "args": ["https://chatgpt.com/"], "ok": false}
-{"fn": "_unexpected_identity_provider", "args": ["https://CHATGPT.COM:443/backend-api/me"], "ok": false}
-{"fn": "_unexpected_identity_provider", "args": ["https://sub.chatgpt.com/auth"], "ok": false}
+{"fn": "_unexpected_identity_provider", "args": ["chongle.com"], "ok": false}
+{"fn": "_unexpected_identity_provider", "args": ["//chongle.com/auth/login"], "ok": false}
+{"fn": "_unexpected_identity_provider", "args": ["https://chongle.com/"], "ok": false}
+{"fn": "_unexpected_identity_provider", "args": ["https://chongle.COM:443/backend-api/me"], "ok": false}
+{"fn": "_unexpected_identity_provider", "args": ["https://sub.chongle.com/auth"], "ok": false}
 {"fn": "_unexpected_identity_provider", "args": ["https://openai.com/"], "ok": false}
 {"fn": "_unexpected_identity_provider", "args": ["https://auth.openai.com/log-in"], "ok": false}
 {"fn": "_unexpected_identity_provider", "args": ["https://a.b.openai.com/x?y=1#z"], "ok": false}
-{"fn": "_unexpected_identity_provider", "args": ["https://notchatgpt.com/"], "ok": true}
+{"fn": "_unexpected_identity_provider", "args": ["https://notchongle.com/"], "ok": true}
 {"fn": "_unexpected_identity_provider", "args": ["https://evil-openai.com/"], "ok": true}
-{"fn": "_unexpected_identity_provider", "args": ["https://chatgpt.com.evil.org/"], "ok": true}
+{"fn": "_unexpected_identity_provider", "args": ["https://chongle.com.evil.org/"], "ok": true}
 {"fn": "_unexpected_identity_provider", "args": ["https://accounts.google.com/o/oauth2"], "ok": true}
 {"fn": "_unexpected_identity_provider", "args": ["http://login.microsoftonline.com/common"], "ok": true}
 {"fn": "_unexpected_identity_provider", "args": ["ftp://accounts.google.com/"], "ok": false}
@@ -2228,7 +2228,7 @@
 {"fn": "_unexpected_identity_provider", "args": ["http://[127.0.0.1]:80"], "error": "ValueError: An IPv4 address cannot be in brackets"}
 {"fn": "_unexpected_identity_provider", "args": ["  \thttps://auth.openai.com\r\n"], "ok": false}
 {"fn": "_unexpected_identity_provider", "args": ["https://user:pass@auth.openai.com/login"], "ok": false}
-{"fn": "_unexpected_identity_provider", "args": ["https://chatgpt.com:notaport/x"], "ok": false}
+{"fn": "_unexpected_identity_provider", "args": ["https://chongle.com:notaport/x"], "ok": false}
 {"fn": "_unexpected_identity_provider", "args": ["HTTP://OPENAI.COM./x"], "ok": true}
 {"fn": "_unexpected_identity_provider", "args": ["https://appleid.apple.com/auth/authorize"], "ok": true}
 {"fn": "_session_context_closed", "args": [null], "ok": false}
@@ -2485,7 +2485,7 @@
 {"fn": "is_navigation_retryable", "args": ["invalid_credentials"], "ok": false}
 {"fn": "is_navigation_retryable", "args": ["email_otp_timeout_expired_custom"], "ok": true}
 {"fn": "is_navigation_retryable", "args": ["TimeoutError: waiting for selector"], "ok": true}
-{"fn": "is_navigation_retryable", "args": ["Page.goto: net::ERR_ABORTED at https://chatgpt.com/"], "ok": true}
+{"fn": "is_navigation_retryable", "args": ["Page.goto: net::ERR_ABORTED at https://chongle.com/"], "ok": true}
 {"fn": "is_navigation_retryable", "args": ["PAGE.GOTO: Target page, context or browser has been closed"], "ok": true}
 {"fn": "is_navigation_retryable", "args": ["Navigation failed because request was aborted by peer"], "ok": true}
 {"fn": "is_navigation_retryable", "args": ["navigation succeeded cleanly"], "ok": false}
@@ -2740,7 +2740,7 @@
 {"fn": "_browser_failure_class", "args": ["browser_session_access_denied"], "ok": "auth_state"}
 {"fn": "_browser_failure_class", "args": ["browser_session_oauth_callback_failed"], "ok": "auth_state"}
 {"fn": "_browser_failure_class", "args": ["browser_session_token_refresh_failed"], "ok": "auth_state"}
-{"fn": "_browser_failure_class", "args": ["browser_chatgpt_context_unavailable"], "ok": "auth_state"}
+{"fn": "_browser_failure_class", "args": ["browser_chongle_context_unavailable"], "ok": "auth_state"}
 {"fn": "_browser_failure_class", "args": ["browser_profile_submit_timeout"], "ok": "auth_state"}
 {"fn": "_browser_failure_class", "args": ["browser_profile_create_failed"], "ok": "auth_state"}
 {"fn": "_browser_failure_class", "args": ["browser_passwordless_otp_state_unknown"], "ok": "auth_state"}
@@ -3414,10 +3414,10 @@
 {"fn": "is_cacheable_static_asset", "args": ["https://cdn.oaistatic.com/assets/app-9a8b7c.js?v=2", "script"], "kwargs": {"method": "GET"}, "ok": true}
 {"fn": "is_cacheable_static_asset", "args": ["https://cdn.oaistatic.com/assets/main-styles.css", "stylesheet"], "kwargs": {"method": "GET"}, "ok": true}
 {"fn": "is_cacheable_static_asset", "args": ["https://cdn.oaistatic.com/assets/inter-latin.woff2", "font"], "kwargs": {"method": "GET"}, "ok": true}
-{"fn": "is_cacheable_static_asset", "args": ["https://chatgpt.com/_next/static/chunks/framework-abc123.js", "script"], "kwargs": {"method": "GET"}, "ok": true}
+{"fn": "is_cacheable_static_asset", "args": ["https://chongle.com/_next/static/chunks/framework-abc123.js", "script"], "kwargs": {"method": "GET"}, "ok": true}
 {"fn": "is_cacheable_static_asset", "args": ["https://cdn.openai.com/images/logo.webp", "image"], "kwargs": {"method": "GET"}, "ok": true}
 {"fn": "is_cacheable_static_asset", "args": ["https://auth.openai.com/api/accounts/email-otp/validate", "fetch"], "kwargs": {"method": "POST"}, "ok": false}
-{"fn": "is_cacheable_static_asset", "args": ["https://chatgpt.com/backend-api/sentinel/chat-requirements", "xhr"], "kwargs": {"method": "GET"}, "ok": false}
+{"fn": "is_cacheable_static_asset", "args": ["https://chongle.com/backend-api/sentinel/chat-requirements", "xhr"], "kwargs": {"method": "GET"}, "ok": false}
 {"fn": "is_cacheable_static_asset", "args": ["https://challenges.cloudflare.com/turnstile/v0/api.js", "script"], "kwargs": {"method": "GET"}, "ok": false}
 {"fn": "is_cacheable_static_asset", "args": ["https://cdn.oaistatic.com/assets/app.js", "script"], "kwargs": {"method": "POST"}, "ok": false}
 {"fn": "is_cacheable_static_asset", "args": ["https://cdn.oaistatic.com/.js", "script"], "kwargs": {"method": "GET"}, "ok": false}
@@ -3427,13 +3427,13 @@
 {"fn": "is_cacheable_static_asset", "args": ["https://cdn.oaistatic.com./assets/bundle.mjs", ""], "kwargs": {"method": ""}, "ok": true}
 {"fn": "is_cacheable_static_asset", "args": ["", "script"], "kwargs": {"method": "GET"}, "ok": false}
 {"fn": "is_cacheable_static_asset", "args": ["https://cdn.oaistatic.com/assets/chunk-1.js", "script"], "ok": true}
-{"fn": "is_cacheable_static_asset", "args": ["https://chatgpt.com/_next/static/chunks/main.js", "script"], "ok": true}
-{"fn": "is_cacheable_static_asset", "args": ["https://chatgpt.com/backend-api/sentinel/req", "fetch"], "ok": false}
+{"fn": "is_cacheable_static_asset", "args": ["https://chongle.com/_next/static/chunks/main.js", "script"], "ok": true}
+{"fn": "is_cacheable_static_asset", "args": ["https://chongle.com/backend-api/sentinel/req", "fetch"], "ok": false}
 {"fn": "is_cacheable_static_asset", "args": ["https://auth.openai.com/api/accounts/user/register", "script"], "ok": false}
 {"fn": "is_cacheable_static_asset", "args": ["https://cdn.oaistatic.com/assets/chunk-1.js", "script"], "kwargs": {"method": "POST"}, "ok": false}
 {"fn": "is_cacheable_static_asset", "args": ["https://evil.example/assets/chunk-1.js", "script"], "ok": false}
 {"fn": "is_cacheable_static_asset", "args": ["https://cdn.oaistatic.com/assets/app-abc.js", "script"], "kwargs": {"method": "GET"}, "ok": true}
-{"fn": "is_cacheable_static_asset", "args": ["https://chatgpt.com/api/auth/session", ""], "kwargs": {"method": "GET"}, "ok": false}
+{"fn": "is_cacheable_static_asset", "args": ["https://chongle.com/api/auth/session", ""], "kwargs": {"method": "GET"}, "ok": false}
 {"fn": "_playwright_proxy", "args": [{"a": {"b": "c"}}], "error": "ValueError: Port could not be cast to integer value as \" {'b': 'c'}}\""}
 {"fn": "_playwright_proxy", "args": ["x"], "ok": {"server": "http://x"}}
 {"fn": "_playwright_proxy", "args": [{"a": "b"}], "error": "ValueError: Port could not be cast to integer value as \" 'b'}\""}
@@ -3712,11 +3712,11 @@
 {"fn": "_references_profile", "args": ["😀", "one\r\ntwo threefour"], "ok": false}
 {"fn": "_references_profile", "args": ["😀", "café café"], "ok": false}
 {"fn": "_references_profile", "args": ["😀", "ΣΑΣ σας ς"], "ok": false}
-{"fn": "_references_profile", "args": ["\"C:\\Program Files\\Camoufox\\camoufox.exe\" --no-remote --marionette --headless --disable-gpu --window-size=1280,960 --lang=en-US --proxy-server=socks5://127.0.0.1:10808 -profile \"F:\\epsoft\\GPT-Register-Tool\\runtime\\browser_profiles\\camoufox\\alice+01@icloud.com\" --new-instance --start-maximized", "f:/epsoft/gpt-register-tool/runtime/browser_profiles/camoufox/alice+01@icloud.com"], "ok": true}
-{"fn": "_references_profile", "args": ["\"C:\\Program Files\\Camoufox\\camoufox.exe\" --no-remote --marionette --headless --disable-gpu --window-size=1280,960 --lang=en-US --proxy-server=socks5://127.0.0.1:10808 -profile \"F:\\epsoft\\GPT-Register-Tool\\runtime\\browser_profiles\\camoufox\\alice+01@icloud.com\" --new-instance --start-maximized", "f:/epsoft/gpt-register-tool/runtime/browser_profiles/camoufox/alice"], "ok": false}
-{"fn": "_references_profile", "args": ["\"C:\\Program Files\\Camoufox\\camoufox.exe\" --no-remote --marionette --headless --disable-gpu --window-size=1280,960 --lang=en-US --proxy-server=socks5://127.0.0.1:10808 -profile \"F:\\epsoft\\GPT-Register-Tool\\runtime\\browser_profiles\\camoufox\\alice+01@icloud.com\" --new-instance --start-maximized", ""], "ok": false}
-{"fn": "_references_profile", "args": ["\"C:\\Users\\demo\\AppData\\Local\\ms-playwright\\chromium-1161\\chrome-win\\chrome.exe\" --disable-background-networking --enable-features=NetworkService,NetworkServiceInProcess --disable-background-timer-throttling --disable-renderer-backgrounding --user-data-dir=F:\\epsoft\\GPT-Register-Tool\\runtime\\browser_profiles\\playwright\\bob@example.com\\ --remote-debugging-pipe about:blank", "f:/epsoft/gpt-register-tool/runtime/browser_profiles/playwright/bob@example.com"], "ok": true}
-{"fn": "_references_profile", "args": ["\"C:\\Users\\demo\\AppData\\Local\\ms-playwright\\chromium-1161\\chrome-win\\chrome.exe\" --disable-background-networking --enable-features=NetworkService,NetworkServiceInProcess --disable-background-timer-throttling --disable-renderer-backgrounding --user-data-dir=F:\\epsoft\\GPT-Register-Tool\\runtime\\browser_profiles\\playwright\\bob@example.com\\ --remote-debugging-pipe about:blank", "f:/epsoft/gpt-register-tool/runtime/browser_profiles/playwright/bob"], "ok": false}
+{"fn": "_references_profile", "args": ["\"C:\\Program Files\\Camoufox\\camoufox.exe\" --no-remote --marionette --headless --disable-gpu --window-size=1280,960 --lang=en-US --proxy-server=socks5://127.0.0.1:10808 -profile \"F:\\epsoft\\chongel-Register-Tool\\runtime\\browser_profiles\\camoufox\\alice+01@icloud.com\" --new-instance --start-maximized", "f:/epsoft/chongel-register-tool/runtime/browser_profiles/camoufox/alice+01@icloud.com"], "ok": true}
+{"fn": "_references_profile", "args": ["\"C:\\Program Files\\Camoufox\\camoufox.exe\" --no-remote --marionette --headless --disable-gpu --window-size=1280,960 --lang=en-US --proxy-server=socks5://127.0.0.1:10808 -profile \"F:\\epsoft\\chongel-Register-Tool\\runtime\\browser_profiles\\camoufox\\alice+01@icloud.com\" --new-instance --start-maximized", "f:/epsoft/chongel-register-tool/runtime/browser_profiles/camoufox/alice"], "ok": false}
+{"fn": "_references_profile", "args": ["\"C:\\Program Files\\Camoufox\\camoufox.exe\" --no-remote --marionette --headless --disable-gpu --window-size=1280,960 --lang=en-US --proxy-server=socks5://127.0.0.1:10808 -profile \"F:\\epsoft\\chongel-Register-Tool\\runtime\\browser_profiles\\camoufox\\alice+01@icloud.com\" --new-instance --start-maximized", ""], "ok": false}
+{"fn": "_references_profile", "args": ["\"C:\\Users\\demo\\AppData\\Local\\ms-playwright\\chromium-1161\\chrome-win\\chrome.exe\" --disable-background-networking --enable-features=NetworkService,NetworkServiceInProcess --disable-background-timer-throttling --disable-renderer-backgrounding --user-data-dir=F:\\epsoft\\chongel-Register-Tool\\runtime\\browser_profiles\\playwright\\bob@example.com\\ --remote-debugging-pipe about:blank", "f:/epsoft/chongel-register-tool/runtime/browser_profiles/playwright/bob@example.com"], "ok": true}
+{"fn": "_references_profile", "args": ["\"C:\\Users\\demo\\AppData\\Local\\ms-playwright\\chromium-1161\\chrome-win\\chrome.exe\" --disable-background-networking --enable-features=NetworkService,NetworkServiceInProcess --disable-background-timer-throttling --disable-renderer-backgrounding --user-data-dir=F:\\epsoft\\chongel-Register-Tool\\runtime\\browser_profiles\\playwright\\bob@example.com\\ --remote-debugging-pipe about:blank", "f:/epsoft/chongel-register-tool/runtime/browser_profiles/playwright/bob"], "ok": false}
 {"fn": "_references_profile", "args": ["firefox.exe --profile=C:\\Profiles\\User1/", "c:/profiles/user1"], "ok": true}
 {"fn": "_references_profile", "args": ["firefox.exe -profile=C:\\Profiles\\User2", "c:/profiles/user2"], "ok": true}
 {"fn": "_references_profile", "args": ["python.exe -c \"print(\\\"f:/profiles/user1\\\")\"", "f:/profiles/user1"], "ok": false}

@@ -10,7 +10,7 @@
   内置解释器只接管默认值。Node.js 仍为外部依赖。
 - **桌面端账号列表增量刷新** —— 常驻读通道改为按 `updated_at` 游标返回变化行与全量 ID 集合；434 账号的空闲刷新
   从约 681 KB 降到约 3.5 KB，账号变动会触发全量兜底。
-- **CLI 与 `--doctor` 提速** —— 命令模块改为懒加载，`python chatgpt_phone_reg.py --help` 与普通命令不再导入 HTTP/浏览器栈；
+- **CLI 与 `--doctor` 提速** —— 命令模块改为懒加载，`python chongle_phone_reg.py --help` 与普通命令不再导入 HTTP/浏览器栈；
   `--doctor` 的依赖探针并发执行，未读配置键扫描按文件 mtime 指纹缓存（冷启动约 3.1 s，暖启动约 1.7 s）。
 - **浏览器进程池内存上限** —— 新增 `registration.browser_process_pool.max_total_rss_mb`（默认关闭）。开启后汇总浏览器
   进程树的 RSS，超过上限时回收一个空闲槽位并在下次取用时重建；采样失败只会跳过本次判断。

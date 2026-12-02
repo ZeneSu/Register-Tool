@@ -1,4 +1,4 @@
-"""Canonical ChatGPT access-token liveness and Codex quota contract.
+"""Canonical chongle access-token liveness and Codex quota contract.
 
 This module owns the direct ``/backend-api/wham/usage`` probe. Registration,
 payments, account scans, operator scripts, and provider adapters must depend on
@@ -24,13 +24,13 @@ _NATIVE_LIVENESS_PARSE = load_native_module(
 _NATIVE_IS_TOKEN_INVALID = getattr(_NATIVE_LIVENESS_PARSE, "_is_token_invalid", None)
 
 from .account_identity import (
-    account_chatgpt_id,
+    account_chongle_id,
     account_identity,
     bind_account_identity,
-    chatgpt_account_id_from_token,
+    chongle_account_id_from_token,
 )
 from .wham_usage import format_wham_usage_label, parse_wham_usage
-from ..transport.auth_headers import auth_impersonate, chatgpt_headers
+from ..transport.auth_headers import auth_impersonate, chongle_headers
 from ..config import CFG
 from ..phone.phone_proxy import normalize_proxy_url, redact_proxy_url as _redact_proxy_url
 from ..proxy.routing import (
@@ -41,7 +41,7 @@ from ..proxy.routing import (
 from ..transport import endpoints
 
 
-CODEX_USAGE_URL = endpoints.CHATGPT_BASE + "/backend-api/wham/usage"
+CODEX_USAGE_URL = endpoints.chongle_BASE + "/backend-api/wham/usage"
 CODEX_QUOTA_HEADERS = {
     "Authorization": "Bearer $TOKEN$",
     "Content-Type": "application/json",
@@ -65,7 +65,7 @@ def browser_fetch_for_account(
 
     When the account has a saved ``browser_identity`` (set during browser-driver
     registration), this opens a browser session with the same driver and profile,
-    navigates to chatgpt.com, waits for Cloudflare to clear, and yields the
+    navigates to chongle.com, waits for Cloudflare to clear, and yields the
     browser's ``fetch_json`` method so liveness/promotion probes carry the real
     fingerprint and cookies instead of falling back to curl_cffi.
 
@@ -108,8 +108,8 @@ def browser_fetch_for_account(
         explicit=(proxy if not proxy_pool_for(cfg, "health_browser") else None),
         config=cfg,
     )
-    chat_cfg = cfg.get("chatgpt", {}) if isinstance(cfg, dict) else {}
-    chat_base = str(chat_cfg.get("chat_base_url") or endpoints.CHATGPT_BASE).rstrip("/")
+    chat_cfg = cfg.get("chongle", {}) if isinstance(cfg, dict) else {}
+    chat_base = str(chat_cfg.get("chat_base_url") or endpoints.chongle_BASE).rstrip("/")
     auth_base = str(chat_cfg.get("auth_base_url") or endpoints.AUTH_BASE).rstrip("/")
     device_id = str(identity.get("device_id") or account.get("device_id") or "").strip()
 
@@ -212,12 +212,12 @@ def probe_account_liveness(
     proxy_source = selected_proxy.source if selected_proxy else "direct"
 
     device_id = str(identity.get("device_id") or "")
-    headers = chatgpt_headers(device_id, accept="application/json")
+    headers = chongle_headers(device_id, accept="application/json")
     headers["Authorization"] = f"Bearer {access_token}"
     headers["Content-Type"] = "application/json"
-    account_id = account_chatgpt_id(account)
+    account_id = account_chongle_id(account)
     if account_id:
-        headers["Chatgpt-Account-Id"] = account_id
+        headers["chongle-Account-Id"] = account_id
     normalized_proxy = normalize_proxy_url(resolved_proxy)
     # ``Any`` on purpose: curl_cffi's ``ProxySpec`` is a ``TypedDict`` that a plain
     # ``dict[str, str]`` is not assignable to, while the runtime accepts it (same
@@ -340,7 +340,7 @@ def quota_result_from_payload(
 #: Back-compat alias: ``cpa_import`` and existing callers import the JWT
 #: parser under this name from this module. The canonical body lives in
 #: :mod:`sms_tool.accounts.account_identity`.
-chatgpt_id_from_token = chatgpt_account_id_from_token
+chongle_id_from_token = chongle_account_id_from_token
 
 
 def _extract_status_code(payload: dict[str, Any]) -> int:

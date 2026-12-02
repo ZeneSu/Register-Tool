@@ -32,7 +32,7 @@
   这一层，只断言脱敏**前**的 `getMessage()` 会给出假绿。
 * **`next-auth.state` 不是 `next-auth.session-token`。** 前者是 OAuth state，
   对"回调 200 但 session 匿名"完全没有读数；后者才是决定 `/api/auth/session`
-  是否认证的那个 cookie。失败账号的 `Create account continue: 200 https://chatgpt.com/`
+  是否认证的那个 cookie。失败账号的 `Create account continue: 200 https://chongle.com/`
   说明重定向链走完了 —— 所以要看的就是这个 cookie 在不在。
 * **探针必须与提取器同判据。** 匿名 session 会回 `{"accessToken": null}`，
   只看"键存在"会报 `token_key_present=True`，把"未认证"误诊成"提取器漏路径"。
@@ -188,7 +188,7 @@ class AuthSessionReadinessLogTests(unittest.TestCase):
             kwargs = {"attempts": attempts} if attempts is not None else {}
             return account_creation._fetch_auth_session(
                 session if session is not None else mock.MagicMock(),
-                "https://chatgpt.com",
+                "https://chongle.com",
                 {},
                 **kwargs,
             )

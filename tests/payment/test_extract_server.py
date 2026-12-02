@@ -20,7 +20,7 @@ from sms_tool.payment import link_manager as manager
 
 class ExtractServerConfigTests(unittest.TestCase):
     def test_defaults_to_fail_closed_only_mode_when_unconfigured(self):
-        cfg = resolve_extract_server_config({"chatgpt": {}, "protocol_payments": {}}, environ={})
+        cfg = resolve_extract_server_config({"chongle": {}, "protocol_payments": {}}, environ={})
         self.assertEqual(cfg.mode, "only")
         self.assertTrue(cfg.active)
         self.assertFalse(cfg.configured)
@@ -28,7 +28,7 @@ class ExtractServerConfigTests(unittest.TestCase):
 
     def test_explicit_off_mode_disables_server(self):
         cfg = resolve_extract_server_config(
-            {"chatgpt": {}, "protocol_payments": {"extract_link_server": {"enabled": False, "mode": "off"}}},
+            {"chongle": {}, "protocol_payments": {"extract_link_server": {"enabled": False, "mode": "off"}}},
             environ={},
         )
         self.assertEqual(cfg.mode, "off")
@@ -37,7 +37,7 @@ class ExtractServerConfigTests(unittest.TestCase):
 
     def test_env_base_and_cdk_configure_server(self):
         cfg = resolve_extract_server_config(
-            {"chatgpt": {}, "protocol_payments": {}},
+            {"chongle": {}, "protocol_payments": {}},
             environ={
                 "EXTRACT_LINK_API_BASE": "https://paylink.example.test/",
                 "EXTRACT_LINK_CDK": "cdk-demo-token",
@@ -59,7 +59,7 @@ class ExtractServerConfigTests(unittest.TestCase):
     def test_config_method_filter_and_mode_aliases(self):
         cfg = resolve_extract_server_config(
             {
-                "chatgpt": {},
+                "chongle": {},
                 "protocol_payments": {
                     "extract_link_server": {
                         "enabled": True,
@@ -187,7 +187,7 @@ class ExtractServerClientTests(unittest.TestCase):
 class ExtractServerManagerRoutingTests(unittest.TestCase):
     def test_manager_routes_all_methods_through_extract_server(self):
         cfg = {
-            "chatgpt": {},
+            "chongle": {},
             "protocol_payments": {
                 "extract_link_server": {
                     "enabled": True,
@@ -201,7 +201,7 @@ class ExtractServerManagerRoutingTests(unittest.TestCase):
             ("paypal", "https://www.paypal.com/agreements/approve?ba_token=BA-TEST"),
             ("upi", "https://pay.openai.com/c/pay/cs_test_upi"),
             ("pix", "https://checkout.example.test/pix/123"),
-            ("direct_card", "https://chatgpt.com/checkout/openai_llc/oaics_test"),
+            ("direct_card", "https://chongle.com/checkout/openai_llc/oaics_test"),
         ):
             with (
                 self.subTest(method=method),
@@ -228,7 +228,7 @@ class ExtractServerManagerRoutingTests(unittest.TestCase):
 
     def test_unconfigured_server_fails_closed(self):
         cfg = {
-            "chatgpt": {},
+            "chongle": {},
             "protocol_payments": {
                 "extract_link_server": {
                     "enabled": True,
@@ -249,7 +249,7 @@ class ExtractServerManagerRoutingTests(unittest.TestCase):
 
     def test_disabled_server_reports_disabled(self):
         cfg = {
-            "chatgpt": {},
+            "chongle": {},
             "protocol_payments": {
                 "extract_link_server": {
                     "enabled": False,

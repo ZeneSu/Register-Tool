@@ -56,7 +56,7 @@ _VOID_HTML_TAGS = {
     "wbr",
 }
 _OTP_CONTEXT_RE = re.compile(
-    r"openai|chatgpt|login\s+code|verification\s+code|temporary\s+code|"
+    r"openai|chongle|login\s+code|verification\s+code|temporary\s+code|"
     r"临时.{0,12}代码|登录.{0,12}代码|验证码",
     re.IGNORECASE,
 )
@@ -106,7 +106,7 @@ _API_IGNORED_KEYS: frozenset[str] = frozenset(
 
 #: 合成邮件的外观：下游 ``_normalize_otp_subject`` 会把带上下文的主题改写成
 #: ``… login code``，从而命中注册泳道的 ``verification code|login code`` 关键词。
-_API_OTP_SUBJECT = "Your temporary ChatGPT verification code"
+_API_OTP_SUBJECT = "Your temporary chongle verification code"
 _API_OTP_SENDER = "OpenAI <noreply@openai.com>"
 
 # The OTP wait re-fetches the *same* forwarding URL every ``otp_poll_interval``
@@ -715,7 +715,7 @@ _GENERIC_TIMESTAMP_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\b"),
     _CN_TIME_RE,
 )
-_GENERIC_SENDER_RE = re.compile(r"\b[a-z0-9._%+\-]+@(?:[a-z0-9\-]+\.)*(?:openai|chatgpt)\.com\b", re.IGNORECASE)
+_GENERIC_SENDER_RE = re.compile(r"\b[a-z0-9._%+\-]+@(?:[a-z0-9\-]+\.)*(?:openai|chongle)\.com\b", re.IGNORECASE)
 
 
 def _same_origin(base_url: str, candidate_url: str) -> bool:

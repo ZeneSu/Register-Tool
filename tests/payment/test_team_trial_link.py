@@ -1,4 +1,4 @@
-"""Offline unit tests for native GPT Team 5-seat trial checkout link extraction."""
+"""Offline unit tests for native chongle Team 5-seat trial checkout link extraction."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def _fake_jwt(account_id: str) -> str:
     header = base64.urlsafe_b64encode(b'{"alg":"RS256"}').decode("ascii").rstrip("=")
     body = (
         base64.urlsafe_b64encode(
-            json.dumps({"https://api.openai.com/auth": {"chatgpt_account_id": account_id}}).encode("utf-8")
+            json.dumps({"https://api.openai.com/auth": {"chongle_account_id": account_id}}).encode("utf-8")
         )
         .decode("ascii")
         .rstrip("=")
@@ -75,7 +75,7 @@ def test_probe_team_trial_eligibility_eligible_and_ineligible():
     assert res["ok"] is True
     assert res["eligible"] is True
     assert res["decision"] == "eligible"
-    assert seen_headers[0]["Chatgpt-Account-Id"] == "11111111-2222-3333-4444-555555555555"
+    assert seen_headers[0]["chongle-Account-Id"] == "11111111-2222-3333-4444-555555555555"
 
     def get_ineligible(url, access_token, cookie, proxy, timeout, headers):
         return _resp(
@@ -132,7 +132,7 @@ def test_extract_team_trial_link_happy_path_auto_detects_country():
     assert result["seat_quantity"] == 5
     assert result["workspace_name"] == "LabTeam"
     assert posted[0]["body"]["billing_details"] == {"country": "JP", "currency": "JPY"}
-    assert posted[0]["headers"]["Chatgpt-Account-Id"] == "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+    assert posted[0]["headers"]["chongle-Account-Id"] == "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
 
 
 def test_extract_team_trial_link_fails_fast_when_ineligible():
@@ -173,7 +173,7 @@ def test_extract_team_trial_link_redacts_token_on_error():
 
 def test_manager_routes_team_trial_directly_without_extract_server():
     cfg = {
-        "chatgpt": {},
+        "chongle": {},
         "protocol_payments": {
             "extract_link_server": {
                 "enabled": False,
@@ -235,7 +235,7 @@ def test_manager_probe_only_routes_team_trial_to_coupon_probe():
             "at-token",
             payment_method="team",
             probe_only=True,
-            runtime_config={"chatgpt": {}, "protocol_payments": {}},
+            runtime_config={"chongle": {}, "protocol_payments": {}},
         )
 
     assert result["ok"] is True

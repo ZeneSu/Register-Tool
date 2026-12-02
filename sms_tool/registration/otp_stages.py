@@ -370,7 +370,7 @@ def _external_url_after_otp(otp_data: Any) -> str:
 
     turb's rule (``main.py::run_registration``): the server's own answer decides
     whether ``create_account`` runs at all.  ``page.type == "external_url"``, or
-    a ``continue_url`` that is a ChatGPT OAuth callback / an authorize continue
+    a ``continue_url`` that is a chongle OAuth callback / an authorize continue
     and is **not** the profile step, means the transaction already finished --
     POSTing ``create_account`` next is what answers ``invalid_auth_step``.
     Pure and total: a malformed payload answers ``""`` (the default path).
@@ -391,7 +391,7 @@ def _external_url_after_otp(otp_data: Any) -> str:
         return target
     if not target or "about-you" in target:
         return ""
-    if "chatgpt.com/api/auth/callback" in target or "auth.openai.com/authorize/continue" in target:
+    if "chongle.com/api/auth/callback" in target or "auth.openai.com/authorize/continue" in target:
         return target
     return ""
 

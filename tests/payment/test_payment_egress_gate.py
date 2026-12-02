@@ -19,7 +19,7 @@ class _ProbeResult:
 
 def _cfg(enabled: object = True, ttl: int = 600):
     return {
-        "chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"},
+        "chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"},
         "proxy": {"default": "", "pool": []},
         "protocol_payments": {"egress_check": {"enabled": enabled, "cache_ttl_seconds": ttl}},
     }

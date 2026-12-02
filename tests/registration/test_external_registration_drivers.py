@@ -45,7 +45,7 @@ from sms_tool.registration_drivers.browser_flow.form_steps import (
     _fill_email,
     _fill_password_if_present,
     _maybe_accept_cookies,
-    _maybe_dismiss_chatgpt_onboarding,
+    _maybe_dismiss_chongle_onboarding,
     _safe_submit_email_form,
 )
 from sms_tool.registration_drivers.browser_flow.page_state import (
@@ -116,7 +116,7 @@ class _Playwright:
 
 
 class _FlowPage:
-    url = "https://chatgpt.com/"
+    url = "https://chongle.com/"
 
     def goto(self, *_args, **_kwargs):
         return None
@@ -125,7 +125,7 @@ class _FlowPage:
         return None
 
     def title(self):
-        return "ChatGPT"
+        return "chongle"
 
 
 class _FlowSession:
@@ -326,7 +326,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(result["mode"], "browser")
         self.assertEqual(result["status_code"], 200)
-        self.assertEqual(browser.calls[0][0], "https://chatgpt.com/backend-api/wham/usage")
+        self.assertEqual(browser.calls[0][0], "https://chongle.com/backend-api/wham/usage")
         self.assertEqual(browser.calls[0][1]["timeout_ms"], 9_000)
         self.assertEqual(browser.calls[0][1]["headers"]["Authorization"], "Bearer at-secret")
 
@@ -562,7 +562,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
         with self.assertRaises(ConfigError) as raised:
             validate_config(
                 {
-                    "chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"},
+                    "chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"},
                     "registration": {"drivers": {"roxy": "invalid"}},
                 }
             )
@@ -581,7 +581,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
             "body": {"accessToken": "at", "user": {"email": "other@example.com"}},
         }
         with self.assertRaises(BrowserRegistrationError) as raised:
-            _session_payload(browser, "https://chatgpt.com", "user@example.com", timeout_seconds=1)
+            _session_payload(browser, "https://chongle.com", "user@example.com", timeout_seconds=1)
         self.assertEqual(raised.exception.code, "browser_session_email_mismatch")
 
     def test_session_payload_retries_transient_empty_session(self):
@@ -592,7 +592,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
             {"status": 200, "body": {"accessToken": "at", "user": {"email": "user@example.com"}}},
         ]
         with patch("sms_tool.registration_drivers.browser_flow.orchestrator.time.sleep") as sleep:
-            result = _session_payload(browser, "https://chatgpt.com", "user@example.com", timeout_seconds=5)
+            result = _session_payload(browser, "https://chongle.com", "user@example.com", timeout_seconds=5)
         self.assertEqual(result["access_token"], "at")
         self.assertEqual(browser.fetch_json.call_count, 3)
         self.assertGreaterEqual(sleep.call_count, 1)
@@ -608,11 +608,11 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
 
         browser = LegacyBrowser()
         result = _session_payload(
-            cast("PlaywrightBrowserSession", browser), "https://chatgpt.com", "user@example.com", timeout_seconds=1
+            cast("PlaywrightBrowserSession", browser), "https://chongle.com", "user@example.com", timeout_seconds=1
         )
 
         self.assertEqual(result["access_token"], "at")
-        self.assertEqual(browser.calls, ["https://chatgpt.com/api/auth/session"])
+        self.assertEqual(browser.calls, ["https://chongle.com/api/auth/session"])
 
     def test_session_payload_retries_exception_then_success(self):
         browser = MagicMock()
@@ -621,7 +621,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
             {"status": 200, "body": {"accessToken": "at", "user": {"email": "user@example.com"}}},
         ]
         with patch("sms_tool.registration_drivers.browser_flow.orchestrator.time.sleep") as sleep:
-            result = _session_payload(browser, "https://chatgpt.com", "user@example.com", timeout_seconds=5)
+            result = _session_payload(browser, "https://chongle.com", "user@example.com", timeout_seconds=5)
 
         self.assertEqual(result["access_token"], "at")
         self.assertEqual(browser.fetch_json.call_count, 2)
@@ -630,11 +630,11 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
     def test_session_payload_retries_transient_context_unavailable(self):
         browser = MagicMock()
         browser.fetch_json.side_effect = [
-            {"status": 0, "body": {"error": "chatgpt_context_unavailable"}},
+            {"status": 0, "body": {"error": "chongle_context_unavailable"}},
             {"status": 200, "body": {"accessToken": "at", "user": {"email": "user@example.com"}}},
         ]
         with patch("sms_tool.registration_drivers.browser_flow.orchestrator.time.sleep"):
-            result = _session_payload(browser, "https://chatgpt.com", "user@example.com", timeout_seconds=5)
+            result = _session_payload(browser, "https://chongle.com", "user@example.com", timeout_seconds=5)
         self.assertEqual(result["access_token"], "at")
         self.assertEqual(browser.fetch_json.call_count, 2)
 
@@ -645,7 +645,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
             {"status": 200, "body": {"accessToken": "at", "user": {"email": "user@example.com"}}},
         ]
         with patch("sms_tool.registration_drivers.browser_flow.orchestrator.time.sleep"):
-            result = _session_payload(browser, "https://chatgpt.com", "user@example.com", timeout_seconds=5)
+            result = _session_payload(browser, "https://chongle.com", "user@example.com", timeout_seconds=5)
         self.assertEqual(result["access_token"], "at")
 
     def test_session_payload_classifies_terminal_nextauth_errors(self):
@@ -663,7 +663,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
                 browser = MagicMock()
                 browser.fetch_json.return_value = {"status": status, "body": body}
                 with self.assertRaises(BrowserRegistrationError) as raised:
-                    _session_payload(browser, "https://chatgpt.com", "user@example.com", timeout_seconds=1)
+                    _session_payload(browser, "https://chongle.com", "user@example.com", timeout_seconds=1)
                 self.assertEqual(raised.exception.code, expected)
 
     def test_session_payload_retries_closed_target_then_fails_precisely(self):
@@ -671,7 +671,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
         browser.fetch_json.side_effect = RuntimeError("Target page, context or browser has been closed")
         with patch("sms_tool.registration_drivers.browser_flow.orchestrator.time.sleep"):
             with self.assertRaises(BrowserRegistrationError) as raised:
-                _session_payload(browser, "https://chatgpt.com", "user@example.com", timeout_seconds=5)
+                _session_payload(browser, "https://chongle.com", "user@example.com", timeout_seconds=5)
         self.assertEqual(raised.exception.code, "browser_session_context_closed")
 
     def test_browser_access_token_probe_retries_transport_exception(self):
@@ -709,11 +709,11 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
     def test_playwright_session_switches_callback_page_and_uses_relative_session_path(self):
         session = PlaywrightBrowserSession()
         auth = _Page("https://auth.openai.com/about-you")
-        callback = _Page("https://chatgpt.com/")
+        callback = _Page("https://chongle.com/")
         setattr(session, "context", SimpleNamespace(pages=[auth, callback]))
         setattr(session, "page", auth)
 
-        payload = session.fetch_json("https://chatgpt.com/api/auth/session")
+        payload = session.fetch_json("https://chongle.com/api/auth/session")
 
         self.assertEqual(payload["status"], 200)
         self.assertIs(session.page, callback)
@@ -722,23 +722,23 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
 
     def test_context_request_terminal_response_is_not_hidden_by_page_fallback(self):
         session = PlaywrightBrowserSession()
-        page = _Page("https://chatgpt.com/")
+        page = _Page("https://chongle.com/")
         request = MagicMock()
         request.get.return_value = _RequestResponse({"error": "SessionRequired"}, status=401)
         setattr(session, "context", SimpleNamespace(pages=[page], request=request))
         setattr(session, "page", page)
 
-        payload = session.fetch_json("https://chatgpt.com/api/auth/session")
+        payload = session.fetch_json("https://chongle.com/api/auth/session")
 
         self.assertEqual(payload, {"status": 401, "body": {"error": "SessionRequired"}})
         self.assertEqual(page.evaluate_calls, [])
 
     def test_live_page_selection_prefers_active_auth_step(self):
         session = PlaywrightBrowserSession()
-        stale_chatgpt = _Page("https://chatgpt.com/")
+        stale_chongle = _Page("https://chongle.com/")
         active_otp = _Page("https://auth.openai.com/email-verification")
-        setattr(session, "context", SimpleNamespace(pages=[stale_chatgpt, active_otp]))
-        setattr(session, "page", stale_chatgpt)
+        setattr(session, "context", SimpleNamespace(pages=[stale_chongle, active_otp]))
+        setattr(session, "page", stale_chongle)
 
         selected = session.select_live_page()
 
@@ -767,15 +767,15 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
         self.assertIn("Accept all", selector)
         locator.click.assert_called_once_with(no_wait_after=True)
 
-    def test_chatgpt_onboarding_dismissal_is_bounded(self):
+    def test_chongle_onboarding_dismissal_is_bounded(self):
         locator = MagicMock()
         locator.first = locator
         locator.is_visible.return_value = True
         page = MagicMock()
-        page.url = "https://chatgpt.com/"
+        page.url = "https://chongle.com/"
         page.locator.return_value = locator
 
-        self.assertEqual(_maybe_dismiss_chatgpt_onboarding(page), 4)
+        self.assertEqual(_maybe_dismiss_chongle_onboarding(page), 4)
         self.assertEqual(locator.click.call_count, 4)
 
     @patch("sms_tool.registration_drivers.browser_flow.dom_fields._first_visible")
@@ -830,12 +830,12 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
         callback = MagicMock()
         browser = MagicMock()
         browser.page = callback
-        browser.ensure_chatgpt_context.return_value = False
+        browser.ensure_chongle_context.return_value = False
 
         selected = _prepare_session_page(browser, page, 90)
 
         self.assertIs(selected, callback)
-        browser.ensure_chatgpt_context.assert_called_once_with(auto_jump_wait=15)
+        browser.ensure_chongle_context.assert_called_once_with(auto_jump_wait=15)
 
     def test_closed_target_class_names_are_recognized(self):
         self.assertTrue(_session_context_closed("NoSuchWindowException"))
@@ -873,7 +873,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
     @patch("sms_tool.registration_drivers.browser_flow.page_state._quick_auth_state", return_value="otp")
     def test_post_otp_state_reprobe_skips_stale_otp_on_authenticated_callback(self, _quick_state, _wait_state):
         page = MagicMock()
-        page.url = "https://chatgpt.com/"
+        page.url = "https://chongle.com/"
 
         state = _post_otp_registration_state(page, timeout_seconds=5)
 
@@ -1131,7 +1131,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
         restarted, state = _restart_email_otp_flow(
             browser,
             page,
-            start_url="https://chatgpt.com/auth/login",
+            start_url="https://chongle.com/auth/login",
             email="user@example.com",
             password="Password!1",
             timeout_seconds=20,
@@ -1156,7 +1156,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
         setattr(session, "context", SimpleNamespace(pages=[page], request=request))
         setattr(session, "page", page)
 
-        payload = session.fetch_json("https://chatgpt.com/api/auth/session")
+        payload = session.fetch_json("https://chongle.com/api/auth/session")
 
         self.assertEqual(payload["body"]["accessToken"], "at")
         self.assertEqual(page.evaluate_calls, [])
@@ -1166,7 +1166,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
         initial = MagicMock()
         reloaded = MagicMock()
         page = MagicMock()
-        page.url = "https://chatgpt.com/auth/login"
+        page.url = "https://chongle.com/auth/login"
         page.locator.side_effect = [
             MagicMock(first=initial),
             MagicMock(count=MagicMock(return_value=1)),
@@ -1250,7 +1250,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
                 password="Password!1",
                 mailbox=mailbox,
                 config={
-                    "chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"},
+                    "chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"},
                     "registration": {"browser_timeout_seconds": 5},
                     "email_registration": {"otp_timeout": 5},
                 },
@@ -1318,7 +1318,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
                 password="Password!1",
                 mailbox=mailbox,
                 config={
-                    "chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"},
+                    "chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"},
                     "registration": {"browser_timeout_seconds": 5},
                     "email_registration": {"otp_timeout": 5},
                 },
@@ -1362,7 +1362,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
                     password="Password!1",
                     mailbox=mailbox,
                     config={
-                        "chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"},
+                        "chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"},
                         "registration": {"browser_timeout_seconds": 5},
                         "email_registration": {"otp_timeout": 5},
                     },
@@ -1512,7 +1512,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
             password="Password!1",
             mailbox=mailbox,
             config={
-                "chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"},
+                "chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"},
                 "registration": {"browser_timeout_seconds": 5, "browser_geo_alignment": True},
                 "email_registration": {"otp_timeout": 5},
             },
@@ -1566,7 +1566,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
                 "sms_tool.registration_drivers.browser_flow.page_state._wait_for_profile_completion", return_value=True
             ),
             patch(
-                "sms_tool.registration_drivers.browser_flow.form_steps._maybe_dismiss_chatgpt_onboarding",
+                "sms_tool.registration_drivers.browser_flow.form_steps._maybe_dismiss_chongle_onboarding",
                 side_effect=lambda *_args, **_kwargs: events.append("onboarding"),
             ),
             patch(
@@ -1585,7 +1585,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
                 password="Password!1",
                 mailbox=mailbox,
                 config={
-                    "chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"},
+                    "chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"},
                     "registration": {"browser_timeout_seconds": 5},
                 },
                 session_factory=MagicMock(return_value=_FlowSession()),
@@ -1643,7 +1643,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
                 password="Password!1",
                 mailbox=mailbox,
                 config={
-                    "chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"},
+                    "chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"},
                     "registration": {"browser_timeout_seconds": 5},
                 },
                 session_factory=session_factory,
@@ -1692,7 +1692,7 @@ class ExternalRegistrationDriverTests(unittest.TestCase):
                 password="Password!1",
                 mailbox=mailbox,
                 config={
-                    "chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"},
+                    "chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"},
                     "registration": {"browser_timeout_seconds": 5},
                 },
                 session_factory=MagicMock(side_effect=BrowserRegistrationError("browser_launch_failed")),
@@ -1894,7 +1894,7 @@ class _AbortingSession:
 
 
 _COUNTRY_CONFIG = {
-    "chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"},
+    "chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"},
     "registration": {"browser_timeout_seconds": 5},
     "email_registration": {"otp_timeout": 5},
 }

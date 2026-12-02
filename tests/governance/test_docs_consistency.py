@@ -71,7 +71,7 @@ def test_mailbox_document_is_live_and_matches_runtime_semantics():
     routes = mailbox_proxy_candidates(
         "http://operation.example:8003",
         {
-            "chatgpt": {},
+            "chongle": {},
             "mailbox_proxy": "http://mailbox.example:8001",
             "mailbox_proxy_pool": ["http://pool.example:8002"],
             "email_registration": {},

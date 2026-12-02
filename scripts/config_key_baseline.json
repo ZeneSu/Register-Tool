@@ -13,7 +13,7 @@
     "browser_timeout_seconds",
     "browser_timezone",
     "browser_worker_limit",
-    "chatgpt_bootstrap",
+    "chongle_bootstrap",
     "create_account_disallowed_backoff",
     "deprioritize_base_conflicts",
     "device_identity_seeded_by_email",

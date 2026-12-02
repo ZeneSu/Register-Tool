@@ -83,14 +83,14 @@ def test_write_shards_stages_every_shard_before_publishing_any(tmp_path):
     ``load_merged_config`` reads "any shard exists" as "the sharded layout is
     authoritative" and does not backfill from the legacy ``config.json``, so a
     reader that looks between the ``proxy.json`` rename and the ``runtime.json``
-    one gets a config with no ``chatgpt`` section and dies with
-    ``chatgpt must be an object`` (the 2026-10-23 CI failure, where four xdist
+    one gets a config with no ``chongle`` section and dies with
+    ``chongle must be an object`` (the 2026-10-23 CI failure, where four xdist
     workers shared one config directory and migrated it concurrently).
     """
     with patch.object(config_state, "CONFIG_DIR", tmp_path):
         shards = {
             "proxy": {"proxy": {"http": "A"}},
-            "runtime": {"chatgpt": {"auth_base_url": "https://auth.openai.com"}},
+            "runtime": {"chongle": {"auth_base_url": "https://auth.openai.com"}},
             "payment": {"paypal": {"mode": "hosted"}},
         }
         visible_at_first_publish: list[str] = []

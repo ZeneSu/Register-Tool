@@ -56,7 +56,7 @@ STRIPE_VERSION = "2025-03-31.basil; checkout_server_update_beta=v1; checkout_man
 from ..transport import endpoints
 from ..kernel.timeouts import DEFAULT_TIMEOUT
 
-_CHATGPT_ORIGIN_HOST = endpoints.CHATGPT_BASE
+_chongle_ORIGIN_HOST = endpoints.chongle_BASE
 
 RETRY_ATTEMPTS = 3
 

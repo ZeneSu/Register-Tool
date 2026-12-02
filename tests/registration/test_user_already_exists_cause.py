@@ -10,7 +10,7 @@ back on 09-06. Every attempt logged::
       Account already exists, password may differ from generated one; ...
     [8-Fetch auth session]
       Auth session: 200 (x4, no access token)
-      Existing account has no ChatGPT session yet; retrying with passwordless...
+      Existing account has no chongle session yet; retrying with passwordless...
       Existing account OTP send: /api/accounts/email-otp/resend 429 rate_limit_exceeded
       Existing account login failed: existing_login_otp_send_failed:429
 
@@ -49,7 +49,7 @@ _CREATE_DATA = {
         "type": "invalid_request_error",
         "param": None,
         "code": "user_already_exists",
-        "redirect_uri": "https://chatgpt.com/auth/login_with?callback_path=/",
+        "redirect_uri": "https://chongle.com/auth/login_with?callback_path=/",
         "userAlreadyExistsRecovery": {"action": "continue_to_login"},
     }
 }

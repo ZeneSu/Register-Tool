@@ -26,7 +26,7 @@ def test_desktop_pool_reads_legacy_and_new_partial_verdicts(tmp_path, monkeypatc
     path.write_text("remail://half@example.test---fixture\nremail://fresh@example.test---fixture\n")
     guard = RegistrationRetryGuard({})
     guard.path.write_text(json.dumps({"half@example.test": {"dead_end": True}}))
-    cfg = {"chatgpt": {}, "email_registration": {"token_file": str(path)}}
+    cfg = {"chongle": {}, "email_registration": {"token_file": str(path)}}
     rows = desktop_read.read_mailbox_pool(cfg, root_dir=tmp_path)["files"][0]["lines"]
     assert rows[0]["registration_status"] == "partial_registered"
     assert rows[0]["registration_eligible"] is False

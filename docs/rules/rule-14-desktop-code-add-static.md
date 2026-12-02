@@ -1,4 +1,4 @@
-# Rule 14 — Desktop code must not add a static service locator, and must not implement ChatGPT registration, PayPal protocol details, mailbox OTP polling, or SQLite business rules beyond display and deletion
+# Rule 14 — Desktop code must not add a static service locator, and must not implement chongle registration, PayPal protocol details, mailbox OTP polling, or SQLite business rules beyond display and deletion
 
 > Part of [Boundary Rule Checks](../../architecture.md#boundary-rule-checks).
 > The **number is a contract**: tests, scripts and other docs cite `Rule 14`,
@@ -9,4 +9,4 @@
 
 ## Rule
 
-Desktop code must not add a static service locator, and must not implement ChatGPT registration, PayPal protocol details, mailbox OTP polling, or SQLite business rules beyond display and deletion.
+Desktop code must not add a static service locator, and must not implement chongle registration, PayPal protocol details, mailbox OTP polling, or SQLite business rules beyond display and deletion.

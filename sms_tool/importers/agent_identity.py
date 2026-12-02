@@ -22,12 +22,12 @@ _NATIVE_AGENT_IDENTITY_JWT = load_native_module(
     "sms-accounts-rs", "sms_accounts_rs.agent_identity_jwt", "RUST_ANYTHING_UNIT_AGENT_IDENTITY_JWT"
 )
 _NATIVE_JWT_CLAIMS = getattr(_NATIVE_AGENT_IDENTITY_JWT, "_jwt_claims", None)
-_NATIVE_CHATGPT_USER_ID = getattr(_NATIVE_AGENT_IDENTITY_JWT, "_chatgpt_user_id", None)
+_NATIVE_chongle_USER_ID = getattr(_NATIVE_AGENT_IDENTITY_JWT, "_chongle_user_id", None)
 
 
 REGISTER_URL = endpoints.AUTH_BASE + "/api/accounts/v1/agent/register"
 TASK_REGISTER_URL = endpoints.AUTH_BASE + "/api/accounts/v1/agent/{runtime_id}/task/register"
-RESPONSES_URL = endpoints.CHATGPT_BASE + "/backend-api/codex/responses"
+RESPONSES_URL = endpoints.chongle_BASE + "/backend-api/codex/responses"
 AGENT_VERSION = "0.138.0-alpha.6"
 AGENT_HARNESS_ID = "codex-cli"
 RUNNING_LOCATION = "local"
@@ -40,12 +40,12 @@ def create_agent_identity(source_data, proxy="", timeout=30):
     if not access_token:
         return {"ok": False, "error": "missing_access_token"}
 
-    account_id = str(token_data.get("chatgpt_account_id") or token_data.get("account_id") or "").strip()
-    user_id = _chatgpt_user_id(access_token)
+    account_id = str(token_data.get("chongle_account_id") or token_data.get("account_id") or "").strip()
+    user_id = _chongle_user_id(access_token)
     if not account_id:
-        return {"ok": False, "error": "missing_chatgpt_account_id"}
+        return {"ok": False, "error": "missing_chongle_account_id"}
     if not user_id:
-        return {"ok": False, "error": "missing_chatgpt_user_id"}
+        return {"ok": False, "error": "missing_chongle_user_id"}
     if _token_expired(access_token):
         return {"ok": False, "error": "access_token_expired"}
 
@@ -113,10 +113,10 @@ def create_agent_identity(source_data, proxy="", timeout=30):
             "agent_runtime_id": runtime_id,
             "agent_private_key": base64.b64encode(private_der).decode("ascii"),
             "account_id": account_id,
-            "chatgpt_user_id": user_id,
+            "chongle_user_id": user_id,
             "email": str(token_data.get("email") or "").strip(),
             "plan_type": str(token_data.get("plan_type") or "free").strip() or "free",
-            "chatgpt_account_is_fedramp": False,
+            "chongle_account_is_fedramp": False,
         },
     }
     validation = validate_agent_identity(auth_json)
@@ -232,7 +232,7 @@ def rebuild_agent_identity(email="", source_data=None, export_dir="", proxy="", 
         if result:
             return result
 
-    session_source, session_path, error = _refresh_agent_identity_chatgpt_session(
+    session_source, session_path, error = _refresh_agent_identity_chongle_session(
         data,
         target_email,
         json_path=json_path,
@@ -242,9 +242,9 @@ def rebuild_agent_identity(email="", source_data=None, export_dir="", proxy="", 
     if session_path:
         json_path = session_path
     if error:
-        refresh_errors.append({"source": "chatgpt_session", "error": error})
+        refresh_errors.append({"source": "chongle_session", "error": error})
     if session_source:
-        result = try_candidate("chatgpt_session", session_source)
+        result = try_candidate("chongle_session", session_source)
         if result:
             return result
 
@@ -281,9 +281,9 @@ def _refresh_agent_identity_codex_rt(data, json_path="", proxy=""):
         return None, f"{type(exc).__name__}: {exc}"
 
 
-def _refresh_agent_identity_chatgpt_session(data, email, json_path="", proxy="", timeout=30):
+def _refresh_agent_identity_chongle_session(data, email, json_path="", proxy="", timeout=30):
     source = dict(data or {})
-    if not _has_chatgpt_session(source):
+    if not _has_chongle_session(source):
         return None, json_path, ""
     try:
         from ..session.refresh import load_seed_session, refresh_session
@@ -311,7 +311,7 @@ def _persist_agent_identity_source(data, json_path=""):
     return save_refreshed(dict(data or {}), json_path)
 
 
-def _has_chatgpt_session(data):
+def _has_chongle_session(data):
     _raw_auth_session: object = data.get("auth_session")
     auth_session: dict = _raw_auth_session if isinstance(_raw_auth_session, dict) else {}
     return bool(
@@ -427,7 +427,7 @@ def build_agent_identity_authorization(auth_json, timestamp=""):
     return {"ok": True, "authorization": f"AgentAssertion {encoded}", "timestamp": timestamp}
 
 
-def probe_agent_identity(auth_json, proxy="", timeout=90, model="gpt-5.5", disposable_canary=False):
+def probe_agent_identity(auth_json, proxy="", timeout=90, model="chongle-5.5", disposable_canary=False):
     if not disposable_canary:
         return {"ok": False, "error": "agent_identity_probe_requires_disposable_canary"}
     validation = validate_agent_identity(auth_json)
@@ -451,14 +451,14 @@ def probe_agent_identity(auth_json, proxy="", timeout=90, model="gpt-5.5", dispo
         "Authorization": assertion["authorization"],
         "Accept": "text/event-stream",
         "Content-Type": "application/json",
-        "ChatGPT-Account-ID": str(identity.get("account_id") or "").strip(),
+        "chongle-Account-ID": str(identity.get("account_id") or "").strip(),
         "originator": "codex_cli_rs",
         "User-Agent": "codex_cli_rs/0.144.1",
         "x-client-request-id": str(uuid.uuid4()),
         "session_id": str(uuid.uuid4()),
     }
     body = {
-        "model": str(model or "gpt-5.5").strip() or "gpt-5.5",
+        "model": str(model or "chongle-5.5").strip() or "chongle-5.5",
         "instructions": "Reply with exactly OK.",
         "input": [
             {
@@ -528,7 +528,7 @@ def validate_agent_identity(value):
         return {"ok": False, "error": "invalid_agent_identity"}
     missing = [
         key
-        for key in ("agent_runtime_id", "agent_private_key", "account_id", "chatgpt_user_id")
+        for key in ("agent_runtime_id", "agent_private_key", "account_id", "chongle_user_id")
         if not str(identity.get(key) or "").strip()
     ]
     if missing:
@@ -627,13 +627,13 @@ def _jwt_claims(access_token):
         return {}
 
 
-def _chatgpt_user_id(access_token):
-    if _NATIVE_CHATGPT_USER_ID is not None and isinstance(access_token, str):
-        return _NATIVE_CHATGPT_USER_ID(access_token)
+def _chongle_user_id(access_token):
+    if _NATIVE_chongle_USER_ID is not None and isinstance(access_token, str):
+        return _NATIVE_chongle_USER_ID(access_token)
     claims = _jwt_claims(access_token)
     _raw_auth: object = claims.get("https://api.openai.com/auth")
     auth: dict = _raw_auth if isinstance(_raw_auth, dict) else {}
-    return str(auth.get("chatgpt_user_id") or auth.get("user_id") or claims.get("sub") or "").strip()
+    return str(auth.get("chongle_user_id") or auth.get("user_id") or claims.get("sub") or "").strip()
 
 
 def _token_expired(access_token):

@@ -66,7 +66,7 @@ def test_health_contract_records_recovery_chain_and_final_verification():
         {"ok": False, "status": "token_invalid", "status_code": 401},
         recovery={
             "ok": True,
-            "mode": "chatgpt_email_otp",
+            "mode": "chongle_email_otp",
             "attempts": [{"mode": "oauth_refresh_token"}, {"mode": "web_session"}],
         },
         final_probe={"ok": True, "status": "active", "status_code": 200, "quota_status": "可用"},
@@ -350,7 +350,7 @@ def test_deep_liveness_runs_light_probe_recovery_and_final_probe():
                     "status_code": 200,
                     "quota_status": "可用",
                 },
-                "relogin": {"ok": True, "mode": "chatgpt_email_otp"},
+                "relogin": {"ok": True, "mode": "chongle_email_otp"},
             }
         ],
     }

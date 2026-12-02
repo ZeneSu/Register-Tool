@@ -16,8 +16,8 @@ from dataclasses import dataclass
 from typing import Any, Callable, Iterable, Mapping
 
 from .account_identity import access_token_of, bind_account_identity
-from .account_liveness import account_chatgpt_id, probe_account_liveness
-from .account_recovery import relogin_chatgpt_email_account
+from .account_liveness import account_chongle_id, probe_account_liveness
+from .account_recovery import relogin_chongle_email_account
 from ..config import CFG
 from ..mailbox.router import load_mailbox_pool, poll_email_otp
 from ..mailbox.types import MailboxAccount
@@ -26,7 +26,7 @@ from ..storage import (
     migrate_account_email,
 )
 from ..transport import endpoints
-from ..transport.auth_headers import auth_impersonate, chatgpt_headers
+from ..transport.auth_headers import auth_impersonate, chongle_headers
 from ..transport.http_backend import new_session as _new_protocol_session
 from ..transport.tls_fingerprint import apply_to_session as _apply_tls_fingerprint
 
@@ -178,12 +178,12 @@ def _session_id(account: Mapping[str, Any]) -> str:
 
 
 def _chat_headers(account: Mapping[str, Any], path: str) -> dict[str, str]:
-    _raw_chat_cfg: object = CFG.get("chatgpt")
+    _raw_chat_cfg: object = CFG.get("chongle")
     chat_cfg: dict = _raw_chat_cfg if isinstance(_raw_chat_cfg, dict) else {}
-    origin = str(chat_cfg.get("chat_base_url") or endpoints.CHATGPT_BASE).rstrip("/")
+    origin = str(chat_cfg.get("chat_base_url") or endpoints.chongle_BASE).rstrip("/")
     identity = bind_account_identity(account)
     device_id = str(account.get("device_id") or identity.get("device_id") or uuid.uuid4()).strip()
-    headers = chatgpt_headers(
+    headers = chongle_headers(
         device_id,
         referer=f"{origin}/",
         origin=origin,
@@ -196,9 +196,9 @@ def _chat_headers(account: Mapping[str, Any], path: str) -> dict[str, str]:
             "X-OpenAI-Target-Route": path,
         },
     )
-    account_id = account_chatgpt_id(dict(account))
+    account_id = account_chongle_id(dict(account))
     if account_id:
-        headers["ChatGPT-Account-Id"] = account_id
+        headers["chongle-Account-Id"] = account_id
     access_token = access_token_of(account)
     if access_token:
         headers["Authorization"] = f"Bearer {access_token}"
@@ -272,9 +272,9 @@ def _change_email_request(
     if not _cookie_header(account):
         return {"ok": False, "status_code": 0, "error": "missing_session_cookie"}
     if transport is None:
-        _raw_chat_cfg: object = CFG.get("chatgpt")
+        _raw_chat_cfg: object = CFG.get("chongle")
         chat_cfg: dict = _raw_chat_cfg if isinstance(_raw_chat_cfg, dict) else {}
-        base = str(chat_cfg.get("chat_base_url") or endpoints.CHATGPT_BASE).rstrip("/")
+        base = str(chat_cfg.get("chat_base_url") or endpoints.chongle_BASE).rstrip("/")
         request_headers = _chat_headers(account, path)
         session = _new_protocol_session(proxy=str(proxy or ""))
         _apply_tls_fingerprint(session, CFG)
@@ -321,7 +321,7 @@ def change_one_account(
         return {"ok": False, "email": old_email, "error": "missing_email"}
     if old_email == target_email:
         return {"ok": False, "email": old_email, "target_email": target_email, "error": "target_email_same_as_current"}
-    relogin_fn = relogin or relogin_chatgpt_email_account
+    relogin_fn = relogin or relogin_chongle_email_account
     try:
         old_login = relogin_fn(dict(account), proxy=request.proxy, timeout=request.timeout, persist=False)
     except TypeError:

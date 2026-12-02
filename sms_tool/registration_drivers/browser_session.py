@@ -101,7 +101,7 @@ class PlaywrightBrowserSession:
         try:
             self._playwright = sync_playwright().start()
             effective_proxy = self.proxy
-            if self.proxy and (os.environ.get("GPT_PROXY_CHAIN_HOP") or os.environ.get("PROXY_CHAIN_HOP")):
+            if self.proxy and (os.environ.get("chongle_PROXY_CHAIN_HOP") or os.environ.get("PROXY_CHAIN_HOP")):
                 from ..proxy.bridge import open_browser_proxy_bridge
 
                 effective_proxy, self._proxy_closer, _bridge = open_browser_proxy_bridge(self.proxy)
@@ -302,7 +302,7 @@ class PlaywrightBrowserSession:
                 path = str(parsed.path or "").lower()
             except Exception:
                 return 0
-            # Prefer the active auth step over a stale ChatGPT tab.  Cloud
+            # Prefer the active auth step over a stale chongle tab.  Cloud
             # providers commonly leave the callback page open while creating
             # a second page for the final session.
             if any(
@@ -313,7 +313,7 @@ class PlaywrightBrowserSession:
                 return 90
             if any(marker in path for marker in ("about-you", "profile", "create-account")):
                 return 80
-            if host == "chatgpt.com" or host.endswith(".chatgpt.com"):
+            if host == "chongle.com" or host.endswith(".chongle.com"):
                 return 70 if "/auth/" not in path else 60
             if host == "auth.openai.com" or host.endswith(".auth.openai.com"):
                 return 50
@@ -329,46 +329,46 @@ class PlaywrightBrowserSession:
         return self.page
 
     @staticmethod
-    def _is_chatgpt_url(url: str) -> bool:
+    def _is_chongle_url(url: str) -> bool:
         host = str(urlsplit(str(url or "")).hostname or "").lower()
-        return host == "chatgpt.com" or host.endswith(".chatgpt.com")
+        return host == "chongle.com" or host.endswith(".chongle.com")
 
-    def switch_to_chatgpt_page(self) -> bool:
+    def switch_to_chongle_page(self) -> bool:
         pages = list(getattr(self.context, "pages", []) or []) if self.context is not None else []
         for page in pages:
             try:
-                if self._page_is_open(page) and self._is_chatgpt_url(str(page.url or "")):
+                if self._page_is_open(page) and self._is_chongle_url(str(page.url or "")):
                     self.page = page
                     return True
             except Exception:
                 continue
         return False
 
-    def ensure_chatgpt_context(self, *, auto_jump_wait: int = 15) -> bool:
-        """Wait for OAuth's callback page/window before opening ChatGPT."""
+    def ensure_chongle_context(self, *, auto_jump_wait: int = 15) -> bool:
+        """Wait for OAuth's callback page/window before opening chongle."""
         if self.page is None:
             return False
         deadline = time.monotonic() + max(0, int(auto_jump_wait or 0))
         while True:
             try:
-                if self._is_chatgpt_url(str(self.page.url or "")):
+                if self._is_chongle_url(str(self.page.url or "")):
                     return True
             except Exception as exc:
                 _LOGGER.debug("browser session probe/cleanup ignored: %s", exc)
-            if self.switch_to_chatgpt_page():
+            if self.switch_to_chongle_page():
                 return True
             if time.monotonic() >= deadline:
                 break
             time.sleep(1)
         try:
-            self.page.goto(endpoints.CHATGPT_ORIGIN, wait_until="domcontentloaded", timeout=self.timeout_ms)
+            self.page.goto(endpoints.chongle_ORIGIN, wait_until="domcontentloaded", timeout=self.timeout_ms)
         except Exception:
             try:
                 self.page.evaluate("window.stop()")
             except Exception as exc:
                 _LOGGER.debug("browser session probe/cleanup ignored: %s", exc)
         try:
-            return self._is_chatgpt_url(str(self.page.url or ""))
+            return self._is_chongle_url(str(self.page.url or ""))
         except Exception:
             return False
 
@@ -396,10 +396,10 @@ class PlaywrightBrowserSession:
         if self.page is None:
             raise RuntimeError("browser_session_not_started")
         parsed = urlsplit(str(url or ""))
-        is_chatgpt_session = self._is_chatgpt_url(str(url or "")) and parsed.path.rstrip("/") == "/api/auth/session"
+        is_chongle_session = self._is_chongle_url(str(url or "")) and parsed.path.rstrip("/") == "/api/auth/session"
         request_context = getattr(self.context, "request", None) if self.context is not None else None
         request_payload: dict[str, Any] | None = None
-        if is_chatgpt_session and request_context is not None:
+        if is_chongle_session and request_context is not None:
             try:
                 response = request_context.get(str(url), timeout=int(timeout_ms))
                 text = response.text()
@@ -431,18 +431,18 @@ class PlaywrightBrowserSession:
             # NextAuth error into a misleading empty 200 response.
             if status >= 400 or marker.strip():
                 return request_payload
-        if is_chatgpt_session and not self.ensure_chatgpt_context():
-            return {"status": 0, "body": {"error": "chatgpt_context_unavailable"}}
+        if is_chongle_session and not self.ensure_chongle_context():
+            return {"status": 0, "body": {"error": "chongle_context_unavailable"}}
         # Same-origin requirement for browser-side API calls.  select_live_page()
         # above may have adopted a leftover OTP/verify tab (higher score than the
-        # chatgpt.com tab), which makes Firefox-based drivers (camoufox) block the
+        # chongle.com tab), which makes Firefox-based drivers (camoufox) block the
         # cross-origin fetch and the probe collapses to status 0 / error.  Force
-        # the evaluate onto a chatgpt.com page when the target host is chatgpt.
-        if not is_chatgpt_session and self._is_chatgpt_url(str(url or "")):
+        # the evaluate onto a chongle.com page when the target host is chongle.
+        if not is_chongle_session and self._is_chongle_url(str(url or "")):
             cur_host = str(urlsplit(str(getattr(self.page, "url", "") or "")).hostname or "").lower()
-            if cur_host != "chatgpt.com":
-                self.switch_to_chatgpt_page()
-        target = "/api/auth/session" if is_chatgpt_session else str(url)
+            if cur_host != "chongle.com":
+                self.switch_to_chongle_page()
+        target = "/api/auth/session" if is_chongle_session else str(url)
         request_headers = {"accept": "application/json"}
         if isinstance(headers, Mapping):
             request_headers.update({str(key): str(value) for key, value in headers.items() if value is not None})

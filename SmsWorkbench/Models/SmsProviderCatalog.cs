@@ -46,7 +46,7 @@ namespace SmsWorkbench.Models
     internal static class SmsProviderCatalog
     {
         /// <summary>
-        /// Vendor service id for OpenAI/ChatGPT rentals. Moved here from the deleted
+        /// Vendor service id for OpenAI/chongle rentals. Moved here from the deleted
         /// wire client (P7-B): the vocabulary belongs with the provider table.
         /// </summary>
         internal const string OpenAiService = "dr";

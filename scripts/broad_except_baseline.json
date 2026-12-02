@@ -429,7 +429,7 @@
       "broad": 1,
       "silent": 0
     },
-    "sms_tool/registration/chatgpt_bootstrap.py": {
+    "sms_tool/registration/chongle_bootstrap.py": {
       "broad": 6,
       "silent": 0
     },
@@ -658,7 +658,7 @@
       "reason": "Batch worker isolation, environment-ledger observation channel, IPC progress sink, and browser-pool teardown: a secondary sink or worker callback failure must not abort the remaining batch.",
       "silent": 0
     },
-    "sms_tool/registration/chatgpt_bootstrap.py": {
+    "sms_tool/registration/chongle_bootstrap.py": {
       "broad": 6,
       "reason": "Browser warm-up probe boundary: optional anonymous/authenticated bootstrap steps degrade to diagnostic status dictionaries rather than raising out of the probe.",
       "silent": 0

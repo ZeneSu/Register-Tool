@@ -58,7 +58,7 @@
 | lane 划分 | `proxy_pool_for(config, lane)`：`browser_registration` / `protocol_registration` / `liveness` / `promotion` / `health_browser` | `proxy_routing.py:40-97` |
 | 健康跟踪 | `ProxyHealthTracker`：Laplace 平滑（prior=1.0），排序键 `(是否冷却, -平滑成功率, failure)`；失败 ≥3 且 failure>success ⇒ 冷却 **120s**；落盘 `runtime/registration_proxy_health.json` | `proxy_health.py:20,64-82,84-116` |
 | 池内滞回 | `_apply_health`：连续 **3** 次失败判死，恢复需 `fail_count` 归零；全挂时**半开**（按 `(fail_count, priority)` 试探最不坏者） | `proxy_pool.py:412-436`；`:438-463` |
-| 健康探测 | 间隔 **30s** / 超时 **5s** / 目标 **`cloudflare.com:443`**（与 ChatGPT 同源 CDN），**串行**遍历 | `proxy_pool.py:203-209,576-641` |
+| 健康探测 | 间隔 **30s** / 超时 **5s** / 目标 **`cloudflare.com:443`**（与 chongle 同源 CDN），**串行**遍历 | `proxy_pool.py:203-209,576-641` |
 | 账号粘性 | 每账号钉住同一出口 `account_proxy_index = i % len(proxy_pool)`；重试**只换 sid 不换出口**（注释：旧实现每轮换出口 "looked like proxy churn to registrars -- a ban trigger"） | `batch_runner.py:261-275` |
 | 熔断 | 会话级：403 → **900s**、429 → **300s**；批级：`DEFAULT_THRESHOLD=3`，**只对环境类失败**触发，剩余 mailbox "parked, not consumed" | `http_client.py:140-147`；`batch_circuit_breaker.py:30,100-103` |
 | geo 体系 | **4 张表**：`geo/profiles.MARKET_PROFILES`（规范源，13 市场）→ `auth_headers._GEO_PROFILES`（协议渲染视图）→ `browser_fingerprint_pool.BROWSER_LOCALE_PROFILES` + `TIMEZONE_NAME_BY_IANA`（浏览器视图）。解析器优先级 **hint → probe → empty**，CF trace 端点，缓存 30min / 负缓存 60s | `geo/profiles.py:22-36`；`auth_headers.py:317-324`；`browser_fingerprint_pool.py:85-102,120-130`；`geo/resolver.py:51-65,270-328` |
@@ -198,7 +198,7 @@ paypal_browser      = {"country": "US", ...}                                    
 
 ### 2.1 它是什么
 
-本机自用型 ChatGPT 批量注册面板。技术栈 FastAPI + Vue3 + Element Plus + SQLite(WAL) + curl_cffi + Node。`auth_flow.py` 单文件 **3745 行、单类 130+ 方法**（God object）。`RELEASE_NOTES.md` 标题 "5093 sanitized release"，明确是**清洗后分发**（删 git 历史、venv、运行时 DB/WAL、含代理样例的测试），非开源协作项目。代码注释大量中文且带实测数据（如 `http_client.py:95-112` 的 148 轮扫描统计），风格是**以实测驱动反风控调优**。
+本机自用型 chongle 批量注册面板。技术栈 FastAPI + Vue3 + Element Plus + SQLite(WAL) + curl_cffi + Node。`auth_flow.py` 单文件 **3745 行、单类 130+ 方法**（God object）。`RELEASE_NOTES.md` 标题 "5093 sanitized release"，明确是**清洗后分发**（删 git 历史、venv、运行时 DB/WAL、含代理样例的测试），非开源协作项目。代码注释大量中文且带实测数据（如 `http_client.py:95-112` 的 148 轮扫描统计），风格是**以实测驱动反风控调优**。
 
 ### 2.2 值得借鉴（按 收益/风险 排序）
 
@@ -237,7 +237,7 @@ paypal_browser      = {"country": "US", ...}                                    
 |------|--------|--------------------|
 | **代理池健康态** | `ProxyHealthTracker`（Laplace 平滑 + 120s 冷却，落盘共享）+ `proxy_pool` 滞回（3 次判死 + 半开试探）**双轨** | **无**。池存在浏览器 `localStorage`，取用是 `proxy_pool[worker_id % len]` 纯 round-robin；无健康检查、无失败标记、无冷却 ⇒ **坏 IP 会被无限复用** |
 | **地区路由** | 5 条 lane（`proxy_pool_for`）+ 按 email sha256 取模的账号粘性 + `retarget_region` | 只用 `loc=` 国家码做**指纹联动**，**不用于选代理** |
-| **健康探测目标** | `cloudflare.com:443`（与 ChatGPT 同源 CDN） | 手动测试打 `api.ipify.org`（与目标可达性无关） |
+| **健康探测目标** | `cloudflare.com:443`（与 chongle 同源 CDN） | 手动测试打 `api.ipify.org`（与目标可达性无关） |
 | **指纹可复现性** | `auth_headers._device_profile` 按 `device_id` 派生 ⇒ **重登可复现**；池化 15 个 profile | `random.Random(id(self.session))` 现生成 ⇒ **跨会话不可复现**；Python 侧无 WebGL/Canvas/Audio/字体（只在 sentinel JS 里伪造固定 Intel UHD 字符串） |
 | **批级熔断** | `batch_circuit_breaker`（threshold=3，只对环境类触发，剩余 mailbox **"parked, not consumed"**） | 连续 network 失败 ⇒ **暂停整个 loop**，无"剩余号不消耗"语义 |
 | **错误分类** | `failure_registry` **单一事实源** + 顺序即优先序 + curl 码专属降级通道 | 两张扁平字符串表，含宽泛词 |
@@ -252,7 +252,7 @@ paypal_browser      = {"country": "US", ...}                                    
 4. **WebUI 无鉴权**：`app.py` 无 auth 中间件，SSE 把明文 password 与 `totp_secret` 推给浏览器，仅靠绑 `127.0.0.1` 兜底。
 5. **命名撒谎**：模块叫 `sentinel_quickjs` 但实际用 Node `node:vm`（`openai_sentinel_quickjs.js:4`），不是 QuickJS。本项目同名路径 `sentinel_tokens._extract_sentinel_http` 保留但**默认关闭**（fail-closed），文档与代码一致 —— 别学名实不符。
 6. **静默吞异常**：`registrar.py:96`、`auto_loop.py:205` 等处大量 `except Exception: pass`，排障困难。
-7. **死代码**：`auth_flow.py:243-252` `_build_chatgpt_cookie_header` 在 `return` 之后还有一整块代码，永不执行。
+7. **死代码**：`auth_flow.py:243-252` `_build_chongle_cookie_header` 在 `return` 之后还有一整块代码，永不执行。
 8. **默认值三处不一致**：`otp_timeout` 在 `app.py:78`（10）/ `registrar.py:204`（180）/ `run_async:3133`（180）三处不同。
 
 ---

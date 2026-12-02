@@ -201,7 +201,7 @@ class TestProxySchemeProbeSurvivesATransientBlip(unittest.TestCase):
 
         with _zero_retry_delay(), patch.object(registration_preflight, "_transport_session", lambda: _ProbeSession()):
             reachable = registration_preflight._proxy_scheme_reachable(
-                "socks5h://user:pw@127.0.0.1:1080", "https://chatgpt.com/robots.txt"
+                "socks5h://user:pw@127.0.0.1:1080", "https://chongle.com/robots.txt"
             )
 
         self.assertTrue(reachable)
@@ -248,7 +248,7 @@ class TestNoRawSessionVerbInTheRegistrationLane(unittest.TestCase):
 
     def test_scanner_flags_a_raw_verb(self):
         """Negative test: the gate above must not be a no-op."""
-        sample = "def step(session):\n    return session.get('https://chatgpt.com', timeout=15)\n"
+        sample = "def step(session):\n    return session.get('https://chongle.com', timeout=15)\n"
         self.assertEqual(_raw_session_calls(sample), [(2, "session", "get")])
 
     def test_scanner_ignores_a_plain_variable(self):

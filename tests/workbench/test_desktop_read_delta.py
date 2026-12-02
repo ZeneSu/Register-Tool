@@ -21,7 +21,7 @@ from sms_tool.storage import upsert_account
 
 def _config(tmp_path: Path) -> dict:
     return {
-        "chatgpt": {},
+        "chongle": {},
         "storage": {"sqlite_path": str(tmp_path / "accounts.sqlite3")},
         "runtime": {"directory": str(tmp_path)},
     }

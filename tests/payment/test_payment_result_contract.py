@@ -25,7 +25,7 @@ _CONFIG_SEAMS = (
 )
 
 _ISOLATED_CONFIG = {
-    "chatgpt": {},
+    "chongle": {},
     "protocol_payments": {},
     "egress_check": {"enabled": False},
 }

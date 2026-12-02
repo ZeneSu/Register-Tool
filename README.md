@@ -1,8 +1,8 @@
 <div align="center">
   <img src="./SmsWorkbench/Assets/black-kitten.png" width="140" alt="chongel-Register-Tool logo" />
   <h1>chongel-Register-Tool</h1>
-  <p><strong>面向 Windows 的 ChatGPT 账号注册、邮箱 OTP、账号管理与支付链接提取工作台</strong><br>
-  <em>A Windows desktop workbench for ChatGPT account registration, email OTP, account management, and payment-link extraction.</em></p>
+  <p><strong>面向 Windows 的 chongle 账号注册、邮箱 OTP、账号管理与支付链接提取工作台</strong><br>
+  <em>A Windows desktop workbench for chongle account registration, email OTP, account management, and payment-link extraction.</em></p>
   <p>
     <a href="./README.md">简体中文</a> · <a href="./README_EN.md">English</a>
   </p>
@@ -20,7 +20,7 @@
 **chongel-Register-Tool** 是一款基于 **WPF (.NET 10) + Python 3.12+ + 原生 Rust** 构建的 Windows 桌面工作台，聚焦 chongle 账号全生命周期自动化与运维：
 
 - **自动化注册与接码**：支持协议直连与多浏览器驱动双泳道注册、多供应商邮箱 OTP 与手机接码、断点续跑及 AT 200 验真。
-- **账号与支付工作流**：内置账号测活、401 分层恢复、离线 JWT 巡检、Plus / GPT Team 5 席位试用检测、原生 Team 托管提链、协议绑卡支付与统一外部提链服务器对接，支持 Codex / CPA / SUB2API 导入导出。
+- **账号与支付工作流**：内置账号测活、401 分层恢复、离线 JWT 巡检、Plus / chongle Team 5 席位试用检测、原生 Team 托管提链、协议绑卡支付与统一外部提链服务器对接，支持 Codex / CPA / SUB2API 导入导出。
 - **高性能与本机隔离**：内置进程内 Rust Sentinel VM（零 Node.js 依赖）与 [5 个领域 PyO3 扩展（79 个热点单元）](docs/current/rust-acceleration.md)；配置分片、Session 与运行数据默认存放在本机用户目录，不写入 Git。
 
 当前发布说明：[release-v2026.11.28.md](docs/releases/release-v2026.11.28.md)
@@ -29,15 +29,15 @@
 
 <img width="5728" height="672" alt="IPWO 住宅代理" src="./docs/sponsors/ipwo.png" />
 
-[IPWO](https://www.ipwo.net)全球住宅代理为 ChatGPT 自动化工具提供全球住宅代理资源，支持多地区 IP 选择及灵活的代理配置。<br>
+[IPWO](https://www.ipwo.net)全球住宅代理为 chongle 自动化工具提供全球住宅代理资源，支持多地区 IP 选择及灵活的代理配置。<br>
 适用于注册代理、独立网络环境及自动化任务等场景，帮助开发者根据项目需求配置合适的网络出口。<br>
-包含动态静态IP资源，支持免费测试。[IPWO测试入口](https://www.ipwo.net/?ref=githubGPT)
+包含动态静态IP资源，支持免费测试。[IPWO测试入口](https://www.ipwo.net/?ref=githubchongle)
 
 <img width="5728" height="672" alt="ProxyLane 住宅代理" src="./docs/sponsors/proxylane.png" />
 
-[ProxyLane](https://proxylane.dev/?utm_source=gpt-register-tool&utm_medium=partnership&utm_campaign=gpt-register-tool_sponsor_202610&utm_content=github_readme) 住宅代理覆盖 195 个国家，95%+ IP 获 Scamalytics 低风险评级，可按城市、ISP、ASN 定向。<br>
+[ProxyLane](https://proxylane.dev/?utm_source=chongel-register-tool&utm_medium=partnership&utm_campaign=chongel-register-tool_sponsor_202610&utm_content=github_readme) 住宅代理覆盖 195 个国家，95%+ IP 获 Scamalytics 低风险评级，可按城市、ISP、ASN 定向。<br>
 适合「账号 ↔ 代理槽绑定」：用户名后加会话名和城市，最长 72 小时同一个住宅 IP，换 IP 也留在同一城市。<br>
-中文界面，支持 USDT 付款，首次购买使用优惠码 GPTREG30 享 7 折。
+中文界面，支持 USDT 付款，首次购买使用优惠码 chongleREG30 享 7 折。
 
 <img width="1024" height="120" alt="IPOasis 全球代理" src="./docs/sponsors/ipoasis.png" />
 
@@ -58,8 +58,8 @@
 | --- | --- |
 | **双泳道注册与接码** | 协议直连 + 多浏览器驱动（Playwright / Camoufox / Roxy / Cloak），接入 ReMail、Smailr、CFWorker、Graph/IMAP、Gmail、iCloud 邮箱池与 SMSBower / HeroSMS / Grizzly / NexSMS 手机接码；支持并发脉冲调度、断点续跑与 AT HTTP 200 验真 |
 | **协议一致性与风控隔离** | 账号 ↔ 代理会话槽绑定，指纹语言与时区随出口 GeoIP 自动对齐；内置进程内 Sentinel Token 签发、网络三段预检与 403/429 熔断保护，避免无效消耗邮箱或 OTP |
-| **存量测活与账号治理** | Session JSON + SQLite 双层索引；支持并发测活、离线 JWT 快速巡检（`--inspect-accounts`）、401 分层重登恢复、2FA 自动登记、Plus 与 GPT Team 5 席位试用资格探测，以及 Codex / CPA / SUB2API 一键导入导出 |
-| **16 种提链与协议卡付** | 15 种 Plus 支付方式经 `sms_tool/pay_link/extract_server.py` 对接外部提链服务；原生内置 GPT Team 5 席位试用托管提链（`team_trial`）与非验证码 Stripe `cs_` / ChatGPT `oaics_` 协议直付引擎，遇 3DS 挑战自动中止并交还链接 |
+| **存量测活与账号治理** | Session JSON + SQLite 双层索引；支持并发测活、离线 JWT 快速巡检（`--inspect-accounts`）、401 分层重登恢复、2FA 自动登记、Plus 与 chongle Team 5 席位试用资格探测，以及 Codex / CPA / SUB2API 一键导入导出 |
+| **16 种提链与协议卡付** | 15 种 Plus 支付方式经 `sms_tool/pay_link/extract_server.py` 对接外部提链服务；原生内置 chongle Team 5 席位试用托管提链（`team_trial`）与非验证码 Stripe `cs_` / chongle `oaics_` 协议直付引擎，遇 3DS 挑战自动中止并交还链接 |
 | **原生 Rust 加速** | `native/sentinel_vm/` 编译为进程内 `sentinel_vm.dll` FFI，零 Node.js 运行时依赖；5 个领域 PyO3 扩展（79 个热点单元）加速 141 个热点函数，零 `unsafe`、零 MinGW 运行时 DLL，详见 [Rust 原生加速架构](docs/current/rust-acceleration.md) |
 | **现代化桌面工作台** | 浅色 / 深色 / 跟随系统三态主题与中英双语切换；实时吞吐与失败分类状态栏、可折叠日志/队列底栏、代理池内联测速、关闭隐藏到托盘（`Ctrl+Alt+R` 唤回）及工作区配置/账号库一键备份恢复 |
 
@@ -95,7 +95,7 @@
 - .NET 10 Desktop Runtime；从源码编译时需要 .NET 10 SDK。
 - **无需 Node.js**：Sentinel PoW / Turnstile / SO 签发已迁入内置原生 Rust FFI（`sms_tool/sentinel/runtime/sentinel_vm.dll`）；仅当你需要从源码重新编译 `native/sentinel_vm/` 或 `rust/*-rs/` 时才需要 Rust 工具链。
 - **Playwright Chromium**（可选）：浏览器驱动注册及 PayPal 浏览器授权/验证码流程需要，执行 `python -m playwright install chromium`。
-- 可正常访问目标邮箱、ChatGPT 和提链服务器的网络环境。
+- 可正常访问目标邮箱、chongle 和提链服务器的网络环境。
 - 注册代理、浏览器注册代理、邮箱收件代理、支付资格专用代理和提链代理彼此独立；代理字段留空时不注入本机默认值，由 `proxy.lanes` / 旧键 / 预检决定。
 
 安装依赖后，可运行环境预检确认原生 Sentinel FFI、Playwright Chromium 和关键 Python 包就绪：
@@ -151,10 +151,10 @@ powershell -ExecutionPolicy Bypass -File .\SmsWorkbench\build_dotnet.ps1
 配置分片（`proxy.json` / `runtime.json` / `payment.json`）和默认邮箱池 `mailbox_tokens.txt` 存放在**仓库之外**的用户目录：
 
 ```text
-%LOCALAPPDATA%\GPTRegisterTool\config
+%LOCALAPPDATA%\chongelRegisterTool\config
 ```
 
-设置环境变量 `GPT_REGISTER_CONFIG_DIR` 可改用其他目录（桌面端启动 Python 后端时会自动传递同一个值）。从旧版本升级时，仓库根目录里遗留的这些文件会在首次启动时**移动**（而不是复制）到新目录；目标目录已有同名文件时不会覆盖。`token_file` 配置为相对路径时，相对的是这个目录。
+设置环境变量 `chongle_REGISTER_CONFIG_DIR` 可改用其他目录（桌面端启动 Python 后端时会自动传递同一个值）。从旧版本升级时，仓库根目录里遗留的这些文件会在首次启动时**移动**（而不是复制）到新目录；目标目录已有同名文件时不会覆盖。`token_file` 配置为相对路径时，相对的是这个目录。
 
 ### 首次配置
 

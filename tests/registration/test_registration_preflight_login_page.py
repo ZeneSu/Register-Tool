@@ -1,7 +1,7 @@
 """Preflight login entry page + Cloudflare classification (2026-10-01 scan P0-1/P0-2).
 
 P0-1: the preflight must probe the page a real browser navigates to
-(``chatgpt.com/auth/login?next=%2F``) instead of the standalone
+(``chongle.com/auth/login?next=%2F``) instead of the standalone
 ``auth.openai.com/log-in`` the protocol used to hit, which packet captures show
 a browser never requests outside an in-flow authorize redirect.
 
@@ -21,10 +21,10 @@ import pytest
 from sms_tool import cli
 from sms_tool.registration import preflight as rp
 
-_CHATGPT_BASE = "https://chatgpt.com"
+_chongle_BASE = "https://chongle.com"
 _AUTH_BASE = "https://auth.openai.com"
 _CFG = {
-    "chatgpt": {"chat_base_url": _CHATGPT_BASE, "auth_base_url": _AUTH_BASE},
+    "chongle": {"chat_base_url": _chongle_BASE, "auth_base_url": _AUTH_BASE},
     "registration": {},
 }
 
@@ -62,7 +62,7 @@ def test_default_preflight_probes_the_browser_login_page(monkeypatch):
     result = rp.registration_network_preflight(None)
 
     assert result["ok"] is True
-    assert _login_url(calls) == f"{_CHATGPT_BASE}/auth/login?next=%2F"
+    assert _login_url(calls) == f"{_chongle_BASE}/auth/login?next=%2F"
     assert not any(_AUTH_BASE + "/log-in" in url for url in calls)
 
 
@@ -90,7 +90,7 @@ def test_cloudflare_refusal_is_named_with_the_challenge_marker(monkeypatch):
         rp.registration_network_preflight(None)
 
     assert rp.CLOUDFLARE_CHALLENGE_MARKER in str(excinfo.value)
-    assert "chatgpt-login" in str(excinfo.value)
+    assert "chongle-login" in str(excinfo.value)
 
 
 def test_plain_4xx_is_not_reported_as_a_cloudflare_challenge(monkeypatch):
@@ -146,7 +146,7 @@ def test_preflight_command_reports_a_cloudflare_challenge(monkeypatch, capsys):
     pool = ["http://blocked.example:8080"]
 
     def probe(proxy, **_kwargs):
-        raise RuntimeError(f"registration_preflight_failed:chatgpt-login:{rp.CLOUDFLARE_CHALLENGE_MARKER}")
+        raise RuntimeError(f"registration_preflight_failed:chongle-login:{rp.CLOUDFLARE_CHALLENGE_MARKER}")
 
     monkeypatch.setattr(cli, "CFG", _config())
     with (

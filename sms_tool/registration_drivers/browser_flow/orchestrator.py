@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 from . import decisions, dom_fields, flow_steps, form_steps, page_state, recovery, session
 from .context import prepare_browser_context
 
-from ...registration import chatgpt_bootstrap
+from ...registration import chongle_bootstrap
 from ...browser import fingerprint_pool as browser_fingerprint_pool
 from ...registration import outcome as registration_outcome
 from ...registration import progress as registration_progress
@@ -152,7 +152,7 @@ def run_browser_registration(
             machine.transition(RegistrationState.AUTH_FLOW)
             _goto_with_retry(page, start_url, timeout_ms=timeout * 1_000)
             form_steps._maybe_accept_cookies(page)
-            chatgpt_bootstrap.run_anonymous_bootstrap(page, config)
+            chongle_bootstrap.run_anonymous_bootstrap(page, config)
             _ensure_signup_ready_with_reload(page, timeout=timeout, config=config)
             mailbox_pkg.snapshot_mailbox_message(mailbox, proxy=proxy)
             started = int(time.time())
@@ -663,11 +663,11 @@ def _complete_post_otp_profile_and_navigate(
     if page_state._manual_challenge(page):
         if not page_state._wait_for_challenge_clear(page, max_wait_seconds=30):
             raise BrowserRegistrationError("manual_challenge_required")
-    if hasattr(browser, "ensure_chatgpt_context"):
+    if hasattr(browser, "ensure_chongle_context"):
         page = dom_fields._prepare_session_page(browser, page, timeout)
     elif decisions.needs_chat_base_navigation(chat_base, str(page.url or "")):
         _goto_with_retry(page, chat_base, timeout_ms=timeout * 1_000)
-    form_steps._maybe_dismiss_chatgpt_onboarding(page, config=config)
+    form_steps._maybe_dismiss_chongle_onboarding(page, config=config)
     return page
 
 
@@ -695,7 +695,7 @@ def _enroll_browser_totp_and_warmup(
     elif enroll_2fa:
         twofa_result = {"ok": False, "reason": "registration_not_successful"}
     if success:
-        chatgpt_bootstrap.run_authenticated_bootstrap(page, access_token, device_id=device_id, config=config)
+        chongle_bootstrap.run_authenticated_bootstrap(page, access_token, device_id=device_id, config=config)
     return twofa_result, totp_secret
 
 

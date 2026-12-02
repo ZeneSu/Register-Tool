@@ -33,23 +33,23 @@ fn _is_allowed_callback_url(
     _is_allowed_callback_url_inner(url, auth_base, chat_base).map_err(error)
 }
 
-fn _minimal_chatgpt_cookie_header_inner(cookie_header: Bound<'_, PyAny>) -> Result<String, String> {
+fn _minimal_chongle_cookie_header_inner(cookie_header: Bound<'_, PyAny>) -> Result<String, String> {
     let cookie_header: serde_json::Value = crate::pyconv::FromPy::from_py(&cookie_header)?;
-    let out = port::_minimal_chatgpt_cookie_header(cookie_header)?;
+    let out = port::_minimal_chongle_cookie_header(cookie_header)?;
     Ok(out)
 }
 
-/// `_minimal_chatgpt_cookie_header`.
+/// `_minimal_chongle_cookie_header`.
 #[pyfunction]
-#[pyo3(name = "_minimal_chatgpt_cookie_header", signature = (cookie_header))]
-fn _minimal_chatgpt_cookie_header(cookie_header: Bound<'_, PyAny>) -> PyResult<String> {
-    _minimal_chatgpt_cookie_header_inner(cookie_header).map_err(error)
+#[pyo3(name = "_minimal_chongle_cookie_header", signature = (cookie_header))]
+fn _minimal_chongle_cookie_header(cookie_header: Bound<'_, PyAny>) -> PyResult<String> {
+    _minimal_chongle_cookie_header_inner(cookie_header).map_err(error)
 }
 
 pub fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {
     let sub = PyModule::new(parent.py(), "http_utils")?;
     sub.add_function(wrap_pyfunction!(_is_allowed_callback_url, &sub)?)?;
-    sub.add_function(wrap_pyfunction!(_minimal_chatgpt_cookie_header, &sub)?)?;
+    sub.add_function(wrap_pyfunction!(_minimal_chongle_cookie_header, &sub)?)?;
     parent.add_submodule(&sub)?;
     Ok(())
 }

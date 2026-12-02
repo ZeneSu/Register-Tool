@@ -333,8 +333,8 @@ def test_wait_for_stripe_redirect_accepts_a_stripe_checkout_url():
     assert flow_steps._wait_for_stripe_redirect(page, timeout=10) is None
 
 
-def test_wait_for_stripe_redirect_accepts_a_chatgpt_url():
-    page = UrlPage(["https://chatgpt.com/"])
+def test_wait_for_stripe_redirect_accepts_a_chongle_url():
+    page = UrlPage(["https://chongle.com/"])
     assert flow_steps._wait_for_stripe_redirect(page, timeout=10) is None
 
 

@@ -715,7 +715,7 @@ def _jwt_plan_type(token):
         return ""
     auth = body.get("https://api.openai.com/auth") if isinstance(body, dict) else {}
     if isinstance(auth, dict):
-        return auth.get("chatgpt_plan_type") or auth.get("plan_type") or ""
+        return auth.get("chongle_plan_type") or auth.get("plan_type") or ""
     return ""
 
 
@@ -918,7 +918,7 @@ def _attempt_scan_relogin(email, data, json_path="", proxy=None, timeout=120, fa
 
 def _normalize_relogin_mode(value):
     text = str(value or "").strip().lower().replace("-", "_")
-    if text in {"web", "web_session", "session", "chatgpt_session"}:
+    if text in {"web", "web_session", "session", "chongle_session"}:
         return "web_session"
     if text in {"codex", "codex_oauth", "oauth", "pkce"}:
         return "codex_oauth"

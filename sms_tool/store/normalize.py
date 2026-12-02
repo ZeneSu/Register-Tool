@@ -230,7 +230,7 @@ def _jwt_account_type(access_token):
             payload = parts[1] + "=" * ((4 - len(parts[1]) % 4) % 4)
             claims = json.loads(base64.urlsafe_b64decode(payload.encode("ascii")))
             auth = claims.get("https://api.openai.com/auth") if isinstance(claims, dict) else {}
-            value = auth.get("chatgpt_plan_type") or auth.get("plan_type") if isinstance(auth, dict) else ""
+            value = auth.get("chongle_plan_type") or auth.get("plan_type") if isinstance(auth, dict) else ""
             return _normalize_account_type(value)
     except Exception:
         pass

@@ -6,7 +6,7 @@
 > restate them.
 
 The current contract for the **email / AT protocol lane** — the non-browser
-flow that registers or logs into a ChatGPT account and ends with an access
+flow that registers or logs into a chongle account and ends with an access
 token. The browser lane is documented in
 [registration architecture](registration-architecture.md).
 
@@ -63,7 +63,7 @@ tokens and must not be treated as an RT source for email-only signups.
 
 ## Endpoints
 
-`{auth_base}` is `auth.openai.com`; `{chat_base}` is `chatgpt.com`. All paths
+`{auth_base}` is `auth.openai.com`; `{chat_base}` is `chongle.com`. All paths
 are relative to those hosts.
 
 | Step | Method | Path | Owner |
@@ -95,7 +95,7 @@ on the acknowledgement instead.
 
 1. `_existing_login_signin` mints a CSRF token on the session that will post
    (`_fetch_session_csrf_token`), posts signin, follows authorize, and returns
-   `(terminal, state)`. A `chatgpt.com/auth/login` landing is terminal with
+   `(terminal, state)`. A `chongle.com/auth/login` landing is terminal with
    `existing_login_signin_not_established:invalid_state` — never fall through
    to `authorize/continue` from there.
 2. `_existing_login_continue` mints a fresh `authorize_continue` Sentinel, posts
@@ -164,7 +164,7 @@ Registration flows registered there are `username_password_create`
 Registered there are both checkout flows, and they are
 **not** interchangeable:
 
-- **Checkout create** mints `chatgpt_checkout` — `CHECKOUT_SENTINEL_FLOW` at `sms_tool/sentinel/client.py:61`, issued by `issue_checkout_sentinel` at `sms_tool/sentinel/client.py:805`.
+- **Checkout create** mints `chongle_checkout` — `CHECKOUT_SENTINEL_FLOW` at `sms_tool/sentinel/client.py:61`, issued by `issue_checkout_sentinel` at `sms_tool/sentinel/client.py:805`.
 - **Checkout approve** mints `checkout_session_approval` — `PPLinkExtractor._fresh_approval_sentinel` mints it at `sms_tool/paypal/extract.py:245` (the retired UPI approve lane previously used the same flow).
 
   🔴 **How to write a guardable pointer here** — two rules, both learned the hard
@@ -187,7 +187,7 @@ flows and the server reads them differently.
 
 **Token and SO need not come from the same flow.** The approve gate reads a main
 token minted under `checkout_session_approval`, but the SO it accepts carries an
-internal `flow: chatgpt_checkout` — the checkout-phase SO is *reused*, not
+internal `flow: chongle_checkout` — the checkout-phase SO is *reused*, not
 re-minted (recorded as HAR #228 in the retired UPI Sentinel bridge, which
 re-consulted the checkout mint for the SO even when the approval mint returned
 one). A flat one-flow-per-endpoint table is therefore *less* accurate than this
@@ -304,7 +304,7 @@ real link end to end:
 
 ```text
 extractor terminal: payment_method=direct_card ok=ok error_code=- exit_code=0
-url: https://chatgpt.com/checkout/openai_llc/oaics_<id>
+url: https://chongle.com/checkout/openai_llc/oaics_<id>
 ```
 
 See [account-health.md](account-health.md) for the session-family split this
@@ -326,7 +326,7 @@ path test inline.
 | Predicate | Meaning |
 | --- | --- |
 | `_is_existing_login_redirect` | `/log-in` or `/login` — the server treats the address as registered |
-| `_is_chatgpt_auth_login_landing` | `chatgpt.com/auth/login` — NextAuth did not establish a session; fatal for the login lane |
+| `_is_chongle_auth_login_landing` | `chongle.com/auth/login` — NextAuth did not establish a session; fatal for the login lane |
 | `_is_signup_password_step` | `/create-account/password` |
 | `_is_email_verification_step` | `/email-verification` |
 | `_is_about_you_step` | `/about-you` — the signup profile step |
@@ -529,7 +529,7 @@ the switch buys nothing and stays off. Note what this did **not** test -- the
 
 `registration.reference_lane` (default `false`, `sms_tool/registration/reference_lane.py`)
 runs the reference project's `main.py` password stage order as one lane:
-preflight → anonymous ChatGPT bootstrap (`accounts/check`, CES settings, `me`,
+preflight → anonymous chongle bootstrap (`accounts/check`, CES settings, `me`,
 regional pricing) → `providers` → `csrf` → signin from `/auth/login`
 (`login_or_signup` + `prompt=login`, relative `callbackUrl`, turb
 signin/authorize context) → authorize → `GET /create-account/password` (fatal
@@ -540,7 +540,7 @@ one `p`) → `user/register` → `GET email-otp/send` → code → validate with
 `oauth_create_account` Sentinel (+SO) → `create_account` → callback + session →
 authenticated warm-up. The switch forces `email_registration.registration_mode=password`
 and turns on the existing toggles it needs (`registration_reference_lane.LANE_FLAGS`,
-`chatgpt_bootstrap`, `humanize`) **over** explicit `false` values, because shipped
+`chongle_bootstrap`, `humanize`) **over** explicit `false` values, because shipped
 configs list every toggle explicitly. Markers: `Reference lane: pre-signin bootstrap`,
 `Anonymous bootstrap: statuses=...`, `Auth providers: status=...`.
 
@@ -555,10 +555,10 @@ output into `token()`; the runner calls `sessionObserverToken(flow)` and emits i
 `_so`, which `issue_sentinel_token` strips from the main token and wraps for
 `OpenAI-Sentinel-SO-Token`. The previous stack never sent an SO header although the
 challenge reported `so.required=true` for `authorize_continue` / `oauth_create_account`.
-`chatgpt`-family requests now claim the live web build (`CHATGPT_CLIENT_*` in
+`chongle`-family requests now claim the live web build (`chongle_CLIENT_*` in
 `transport/auth_headers.py`).
 
-`registration.chatgpt_bootstrap.enabled` (default `false`) now also drives a
+`registration.chongle_bootstrap.enabled` (default `false`) now also drives a
 protocol-lane warm-up (`sms_tool/registration/warmup.py`): right after the
 access token is confirmed, 14 read-only bearer GETs (consent, `me`,
 `accounts/check`, models, conversations, ...) plus a dwell taken from
@@ -603,7 +603,7 @@ next registration), because the access token only lives minutes. The batch end
 merges the per-account reports (`merge_promotion_reports`) and probes only the
 leftovers (deferred AT probe, replayed persistence); it no longer re-probes an
 account that already has a result, which used to overwrite it with `AT失效`.
-Not ported from the reference repo (`turb-gpt-free-register`,
+Not ported from the reference repo (`turb-chongle-free-register`,
 `AUTO_PLAN_CHECK_AFTER_REGISTER`): its 2 s re-check for a Free account without
 trial eligibility, because here each probe persists, so a failed re-check could
 replace a good first result; no measurement shows eligibility lags signup.
@@ -633,7 +633,7 @@ therefore usually a deactivated account, not a refreshable session: 0 of 43 rece
 
 ## Client fingerprint baseline (2026-10-23 HAR)
 
-The 2026-10-23 `chatgpt.com` HAR (Chrome 155 / Windows 11 24H2) is the current
+The 2026-10-23 `chongle.com` HAR (Chrome 155 / Windows 11 24H2) is the current
 reference for the protocol lane's client hints. Values the code must keep in
 sync (`sms_tool/transport/auth_headers.py`, `sms_tool/transport/fingerprint_pool.py`):
 
@@ -641,10 +641,10 @@ sync (`sms_tool/transport/auth_headers.py`, `sms_tool/transport/fingerprint_pool
 | --- | --- | --- |
 | `sec-ch-ua` | measured per impression: `"Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"` | **not hand-written**: every chrome profile's literal is what the installed curl_cffi sends for that same impression (Chrome rotates the GREASE brand and the brand order every few majors) |
 | `sec-ch-ua-full-version-list` | derived: same brands / order / grease, versions widened to `x.0.0.0` | built from the profile's own `sec_ch_ua`, so the header and the SDK's `navigator.userAgentData` cannot disagree |
-| `sec-ch-ua-arch` / `-bitness` / `-model` / `-platform-version` | **not sent by default** | a real Chrome emits these only after the origin asks with `Accept-CH`; the 2026-10-28 HAR has zero of them on chatgpt.com/auth.openai.com. `email_registration.auth_fingerprint.restore_high_entropy_hints` restores all five for the control arm |
+| `sec-ch-ua-arch` / `-bitness` / `-model` / `-platform-version` | **not sent by default** | a real Chrome emits these only after the origin asks with `Accept-CH`; the 2026-10-28 HAR has zero of them on chongle.com/auth.openai.com. `email_registration.auth_fingerprint.restore_high_entropy_hints` restores all five for the control arm |
 | `sec-ch-ua-platform-version` | `19.0.0` | Windows 11 24H2+; the UA still says `Windows NT 10.0` (sent only in the control arm) |
-| `oai-client-version` | `26.1022.91109` | chatgpt.com backend requests; the web client no longer sends `oai-client-build-number` |
-| `oai-language` | the profile's short locale tag (`hi-IN`) | chatgpt.com backend requests; the 2026-10-28 HAR sends it on `me`, `accounts/check` and both sentinel chat-requirements calls |
+| `oai-client-version` | `26.1022.91109` | chongle.com backend requests; the web client no longer sends `oai-client-build-number` |
+| `oai-language` | the profile's short locale tag (`hi-IN`) | chongle.com backend requests; the 2026-10-28 HAR sends it on `me`, `accounts/check` and both sentinel chat-requirements calls |
 | `x-openai-document-navigation-id` | one page-level value | sent on `passwordless/send-otp`, `email-otp/validate` and `create_account` |
 | `x-access-flow-invocation-id` | one value **per request** | the three auth POSTs differ; the run-level value in `base_headers` is overridden |
 

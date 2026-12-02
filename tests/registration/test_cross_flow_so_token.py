@@ -105,7 +105,7 @@ def _run_lane(so_token):
             did="did",
             session_logging_id="log",
             auth_base="https://auth.openai.com",
-            chat_base="https://chatgpt.com",
+            chat_base="https://chongle.com",
             base_headers={},
             csrf_token="csrf",
             sentinel_so_token=so_token,

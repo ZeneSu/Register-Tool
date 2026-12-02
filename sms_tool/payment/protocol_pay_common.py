@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from .checkout_contract import CHATGPT_BASE, OPENAI_PAY_BASE, STRIPE_JS_ORIGIN
+from .checkout_contract import chongle_BASE, OPENAI_PAY_BASE, STRIPE_JS_ORIGIN
 from .protocol_codec import billing_address_for, normalize_card
 
 HOSTED_API_VERSION = "2020-08-27;custom_checkout_beta=v1"
@@ -20,7 +20,7 @@ HOSTED_PAYMENT_UA = "stripe.js/2bae21f786; stripe-js-v3/2bae21f786; checkout"
 
 _OPENAI_PAY_HOST = urlsplit(OPENAI_PAY_BASE).hostname or ""
 _STRIPE_JS_HOST = urlsplit(STRIPE_JS_ORIGIN).hostname or ""
-_CHATGPT_HOST = urlsplit(CHATGPT_BASE).hostname or ""
+_chongle_HOST = urlsplit(chongle_BASE).hostname or ""
 _CARD_SECRET_KEYS = ("number", "cvc", "exp_month", "exp_year")
 _CS_ID_FULL_RE = re.compile(r"cs_(?:live|test)_[A-Za-z0-9_]+")
 _SCRIPT_REF_RE = re.compile(r'(?:src|href)=["\']([^"\']+)["\']')
@@ -193,10 +193,10 @@ def _custom_outcome(
 
 
 def load_card_from_env_or_file(card_file: str = "") -> dict[str, str]:
-    """Load and validate card JSON from ``card_file`` or ``GPT_CARD_JSON`` env var."""
+    """Load and validate card JSON from ``card_file`` or ``chongle_CARD_JSON`` env var."""
     path_str = str(card_file or "").strip()
     raw_text = ""
-    source = "GPT_CARD_JSON"
+    source = "chongle_CARD_JSON"
     if path_str:
         source = "card_file"
         try:
@@ -208,10 +208,10 @@ def load_card_from_env_or_file(card_file: str = "") -> dict[str, str]:
                 error_stage="validation",
             ) from exc
     else:
-        raw_text = str(os.environ.get("GPT_CARD_JSON") or "").strip()
+        raw_text = str(os.environ.get("chongle_CARD_JSON") or "").strip()
     if not raw_text:
         raise ProtocolPaymentError(
-            "card data required via --card-file or GPT_CARD_JSON (or pass --payment-method-id)",
+            "card data required via --card-file or chongle_CARD_JSON (or pass --payment-method-id)",
             error_code="missing_card_payload",
             error_stage="validation",
         )

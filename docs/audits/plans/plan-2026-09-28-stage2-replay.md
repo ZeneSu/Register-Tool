@@ -24,7 +24,7 @@
 
 | 分类 | 函数 | 差异实质 |
 | --- | --- | --- |
-| **纯措辞**（HTTP 不变） | `run_provider_flow`、`run_once`、`run_attempt`、`run_single_link_mode`、`run_single_link_attempt`、`run_single_link_parallel_mode`、`poll_payment_page`、`stripe_confirm_*`、`checkout_snapshot`、`chatgpt_approve`、`resolve_external_redirect` | 日志/错误字符串；默认 `billing_country` 字面量；重定向主机后缀 |
+| **纯措辞**（HTTP 不变） | `run_provider_flow`、`run_once`、`run_attempt`、`run_single_link_mode`、`run_single_link_attempt`、`run_single_link_parallel_mode`、`poll_payment_page`、`stripe_confirm_*`、`checkout_snapshot`、`chongle_approve`、`resolve_external_redirect` | 日志/错误字符串；默认 `billing_country` 字面量；重定向主机后缀 |
 | **纯数据** | `*_billing_profile`、`payment_browser_locale`、`payment_elements_locale`、`payment_browser_timezone`、`currency_for_country`、`normalize_country`、`is_*_unavailable_error`、`load_proxy_seeds` | 国家/语言/时区/货币/错误标记/国家常量表 |
 | **真实逻辑**（影响请求体） | `stripe_create_*_pm`、`add_inline_*_payment_method_data`、`update_*_checkout_taxes` | ① ideal 有 `ideal[bank]`，twint 无；② `type` 值；③ `currency` = 常量 `EUR` vs `currency_for_country(CH)` |
 
@@ -53,7 +53,7 @@ extractor 的所有网络 I/O 都经过两个工厂，且**没有**任何 `reque
 | 工厂 | 位置（ideal） | 产物 |
 | --- | --- | --- |
 | `new_session(proxy, use_pre_proxy)` | `ideal_qr_extract.py:809` | `curl_cffi.requests.Session`（有则用）或 `requests.Session` |
-| `build_chatgpt_session(...)` | `:948` | 调用 `new_session` 后注入 `oai-*` / `Cookie` / UA 头 |
+| `build_chongle_session(...)` | `:948` | 调用 `new_session` 后注入 `oai-*` / `Cookie` / UA 头 |
 
 所以**只需在测试里 monkeypatch 这两个工厂**，即可捕获/重放全链路；无需改 extractor 一行（满足 Rule 10：回放代码留在 `tests/`）。
 
@@ -181,7 +181,7 @@ S1  录 2–3 个场景（ideal/twint success + 一个失败），跑通「HEAD 
 S2  参数化「纯数据」：billing profile / locale / timezone / currency / normalize_country /
     unavailable error / redirect host 表 —— 预期请求流完全不变
 S3  参数化「纯措辞」：run_provider_flow / run_once / run_attempt / run_single_link_* /
-    poll_payment_page / stripe_confirm_* / checkout_snapshot / chatgpt_approve /
+    poll_payment_page / stripe_confirm_* / checkout_snapshot / chongle_approve /
     resolve_external_redirect —— 请求体不变，只改文案
 S4  参数化真实逻辑：stripe_create_*_pm（bank 块）、add_inline_*（bank 块）、
     update_*_checkout_taxes（currency）—— 逐一用回放验证

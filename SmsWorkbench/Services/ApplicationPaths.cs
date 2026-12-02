@@ -20,12 +20,12 @@ namespace SmsWorkbench.Services
     public sealed class ApplicationPaths : IApplicationPaths
     {
         /// <summary>Same name the Python backend reads (<c>sms_tool.paths.CONFIG_DIR_ENV</c>).</summary>
-        public const string ConfigDirectoryEnvironmentVariable = "GPT_REGISTER_CONFIG_DIR";
+        public const string ConfigDirectoryEnvironmentVariable = "chongle_REGISTER_CONFIG_DIR";
 
         public ApplicationPaths(string baseDirectory, string? configDirectoryOverride = null)
         {
             RootDirectory = FindRepositoryRoot(baseDirectory);
-            BackendScriptPath = Path.Combine(RootDirectory, "chatgpt_phone_reg.py");
+            BackendScriptPath = Path.Combine(RootDirectory, "chongle_phone_reg.py");
 
             string? explicitDirectory = configDirectoryOverride;
             if (string.IsNullOrWhiteSpace(explicitDirectory))
@@ -55,7 +55,7 @@ namespace SmsWorkbench.Services
             string baseDirectory = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             if (string.IsNullOrWhiteSpace(baseDirectory))
                 baseDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "Local");
-            return Path.Combine(baseDirectory, "GPTRegisterTool", "config");
+            return Path.Combine(baseDirectory, "chongelRegisterTool", "config");
         }
 
         private static string FindRepositoryRoot(string baseDirectory)
@@ -63,7 +63,7 @@ namespace SmsWorkbench.Services
             var current = new DirectoryInfo(Path.GetFullPath(baseDirectory));
             for (var depth = 0; current != null && depth < 10; depth++, current = current.Parent)
             {
-                if (File.Exists(Path.Combine(current.FullName, "chatgpt_phone_reg.py")))
+                if (File.Exists(Path.Combine(current.FullName, "chongle_phone_reg.py")))
                     return current.FullName;
             }
 

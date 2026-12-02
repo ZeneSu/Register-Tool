@@ -75,14 +75,14 @@
 | `.env` | `_emit`、`_env_bool`、`_env_int` |
 | `.dump` | `_approve_backoff`、`_upi_dump_http` |
 | `.config` | `_load_json`、`_method_cfg`、`_upi_retarget_region` |
-| `.session` | `_upi_new_chatgpt_session`、`_upi_apply_fingerprint`、`_upi_server_mandate`、`_write_qr_png` … |
+| `.session` | `_upi_new_chongle_session`、`_upi_apply_fingerprint`、`_upi_server_mandate`、`_write_qr_png` … |
 | `.browser` | `_upi_browser_approve` |
 | `.stripe` | `_upi_stripe_init`、`_upi_create_upi_pm`、`_upi_build_confirm_body`、`_upi_confirm_local_mandate` … |
 | `.sentinel` | `_upi_sentinel_ping`、`_upi_wait_paid`、`_upi_fetch_oaics_state` … |
 | `.extract` | `_upi_hydrate_qr_data`、`_upi_resolve_external_redirect` |
 | `.flows` | `_upi_run_cpmt_flow`、`_upi_run_oaics_flow` |
 | `.verify` | `verify_instructions_verdict as _upi_verify_instructions_verdict`、`INCONCLUSIVE as UPI_VERIFY_INCONCLUSIVE` |
-| 顶层（带 `try/except ImportError` 直跑回退） | `resolve_proxy_geo`、`probe_openai_edge`、`CHATGPT_CHECKOUT_PATH`、`rotate_session`、`_new_session`、`redact_proxy_text`、`payment_egress`、`_new_session` |
+| 顶层（带 `try/except ImportError` 直跑回退） | `resolve_proxy_geo`、`probe_openai_edge`、`chongle_CHECKOUT_PATH`、`rotate_session`、`_new_session`、`redact_proxy_text`、`payment_egress`、`_new_session` |
 
 > **直跑约定**：`pipeline.py` 顶部对顶层模块用 `try: from ..x import y / except ImportError:
 > from x import y`，因为该文件可被当作裸脚本执行。抽出到**包内兄弟模块**的东西用相对
@@ -101,7 +101,7 @@
 | `_upi_rounds` / `_upi_round_retryable` / `_upi_rotate_proxy_set` | 4+4+1 | `test_upi_rounds` |
 | `_upi_repeat_tax_region` | 3 | `test_upi_tax_repeat` |
 | `_resolve_upi_runtime` | — | `test_upi_local_mandate`、`test_upi_approve_shape`、`test_upi_verify`（`from …pipeline import _resolve_upi_runtime`） |
-| `_upi_confirm_local_mandate` / `_upi_assert_egress_contract` / `_load_json` / `_new_session` / `_upi_stripe_init` / `_upi_create_upi_pm` / `_upi_post_with_degrade` / `_upi_hosted_fallback_result` / `_upi_new_chatgpt_session` / `_upi_sentinel_ping` / `_upi_sentinel_headers` / `_upi_dump_http` / `_upi_build_confirm_body` | 1 each | `test_upi_local_mandate`、`test_gen_pp_link`、`test_payment_egress_gate`、`test_upi_approve_shape` … |
+| `_upi_confirm_local_mandate` / `_upi_assert_egress_contract` / `_load_json` / `_new_session` / `_upi_stripe_init` / `_upi_create_upi_pm` / `_upi_post_with_degrade` / `_upi_hosted_fallback_result` / `_upi_new_chongle_session` / `_upi_sentinel_ping` / `_upi_sentinel_headers` / `_upi_dump_http` / `_upi_build_confirm_body` | 1 each | `test_upi_local_mandate`、`test_gen_pp_link`、`test_payment_egress_gate`、`test_upi_approve_shape` … |
 | `generate_upi_qr_link` | 5 | `test_upi_egress_gate`、`test_rounds`、CLI/adapter 契约测试 |
 
 ---
@@ -261,7 +261,7 @@ def _upi_select_india_exit(proxy, *, country, attempts, timeout, emit=None) -> s
 | 切片函数 | 原行范围 | 新位置 | 主要 ctx 字段 | 主要 ops 依赖 |
 | --- | --- | --- | --- | --- |
 | （Increment 1 出口选择） | 692–711 | 留 `pipeline`（调 `india_exit`） | `checkout_proxy/provider_proxy/approve_proxy` | `_upi_india_exit_*`、`_upi_select_india_exit` |
-| `stage1_checkout` | 720–817 | `stages.py` | `cs、checkout_body、checkout_data、processor_entity、checkout_ui_mode` | `_upi_new_chatgpt_session`、`_upi_sentinel_*`、`_upi_dump_http` |
+| `stage1_checkout` | 720–817 | `stages.py` | `cs、checkout_body、checkout_data、processor_entity、checkout_ui_mode` | `_upi_new_chongle_session`、`_upi_sentinel_*`、`_upi_dump_http` |
 | `stage2_stripe_init` | 818–890 | `stages.py` | `stripe_pk、init、currency、amount` | `_upi_stripe_init`、`_upi_apply_fingerprint` |
 | `stage3_free_trial` | 891–934 | `stages.py` | `ft_status、payment_method_selection_flow` | `_upi_get_free_trial_status` |
 | `stage3b_cpmt` | 935–957 | `stages.py` | `cpm_id、is_oaics` | `_upi_run_cpmt_flow` |
@@ -454,7 +454,7 @@ stage B 读」的局部不在 ctx 里即报错。这能把 123 局部的迁移�
 
 | 文件 | 内容 |
 | --- | --- |
-| `tests/upi_replay.py` | 只装 UPI 的 **seam**：两个会话工厂（`pipeline._new_session`、`pipeline._upi_new_chatgpt_session`）+ 环境边缘（geo / edge probe / rotate_session / egress gate）+ 两条非 HTTP 旁路（`m.stripe.com` 指纹登记、Playwright hCaptcha）经 `UPI_STUB_ENV` 关闭；另提供 `build_state` / `run_stage` / `synthetic_exchange` / `install_upi_recording` |
+| `tests/upi_replay.py` | 只装 UPI 的 **seam**：两个会话工厂（`pipeline._new_session`、`pipeline._upi_new_chongle_session`）+ 环境边缘（geo / edge probe / rotate_session / egress gate）+ 两条非 HTTP 旁路（`m.stripe.com` 指纹登记、Playwright hCaptcha）经 `UPI_STUB_ENV` 关闭；另提供 `build_state` / `run_stage` / `synthetic_exchange` / `install_upi_recording` |
 | `tests/test_upi_replay.py` | 11 用例：harness 自证（mismatch / exhaustion 必须 fail、同跑零 diff、body 变更必须变指纹）+ 4 个真实 stage 切片（`pre_exit` / `stripe_init` / `free_trial` / `verify`）+ record→replay 往返 + 运营录制钩子（无 fixture 则 skip） |
 
 **关键设计**：`pipeline._build_upi_operations()` 在**调用时**读 `pipeline` 全局，所以

@@ -338,7 +338,7 @@ no file behind it.
 | 11 | Progress and concurrency are separate | [`rule-11-progress-concurrency-separate.md`](rules/rule-11-progress-concurrency-separate.md) |
 | 12 | Command adapters call public workflow functions; they must not import private provider helpers or write SQLite/session files | [`rule-12-command-adapters-call-public.md`](rules/rule-12-command-adapters-call-public.md) |
 | 13 | Proxy string authority is single | [`rule-13-proxy-string-authority-single.md`](rules/rule-13-proxy-string-authority-single.md) |
-| 14 | Desktop code must not add a static service locator, and must not implement ChatGPT registration, PayPal protocol details, mailbox OTP polling, or SQLite business rules beyond display and deletion | [`rule-14-desktop-code-add-static.md`](rules/rule-14-desktop-code-add-static.md) |
+| 14 | Desktop code must not add a static service locator, and must not implement chongle registration, PayPal protocol details, mailbox OTP polling, or SQLite business rules beyond display and deletion | [`rule-14-desktop-code-add-static.md`](rules/rule-14-desktop-code-add-static.md) |
 | 15 | Optional command modules are lazy seams: importing `sms_tool.cli` must not start a command or pull payment/browser dependencies as a side effect | [`rule-15-optional-command-modules-lazy.md`](rules/rule-15-optional-command-modules-lazy.md) |
 | 16 | A hub module's private symbols must not gain new cross-module consumers | [`rule-16-hub-module-s-private.md`](rules/rule-16-hub-module-s-private.md) |
 | 17 | A text file must not mix CRLF and LF internally | [`rule-17-text-file-mix-crlf.md`](rules/rule-17-text-file-mix-crlf.md) |

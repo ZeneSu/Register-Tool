@@ -1,6 +1,6 @@
 import logging
 
-"""Phone-number (SMS OTP) ChatGPT registration orchestration."""
+"""Phone-number (SMS OTP) chongle registration orchestration."""
 
 import json
 import time
@@ -71,13 +71,13 @@ def run_phone_register(
     smsbower_api_key=None,
     bind_email=None,
 ):
-    """Register a ChatGPT account via phone number (SMS OTP), then optionally bind email."""
+    """Register a chongle account via phone number (SMS OTP), then optionally bind email."""
     tl().clear()
     select_auth_fingerprint(rotate=True)
 
     config = current_config_data()
-    auth_base = config["chatgpt"].get("auth_base_url", endpoints.AUTH_BASE)
-    chat_base = config["chatgpt"].get("chat_base_url", endpoints.CHATGPT_BASE)
+    auth_base = config["chongle"].get("auth_base_url", endpoints.AUTH_BASE)
+    chat_base = config["chongle"].get("chat_base_url", endpoints.chongle_BASE)
 
     # Load the selected provider's config before buying a number so the proxy
     # can be matched to the phone country and verified first.
@@ -98,7 +98,7 @@ def run_phone_register(
         return _failure_result(f"phone_proxy_unavailable: {detail}")
     proxy = proxy_result.get("proxy") or ""
 
-    _emit(_LOGGER, f"[*] ChatGPT Phone Registration Started (country={country})")
+    _emit(_LOGGER, f"[*] chongle Phone Registration Started (country={country})")
     if proxy:
         _emit(
             _LOGGER,

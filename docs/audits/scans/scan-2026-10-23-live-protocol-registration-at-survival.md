@@ -19,7 +19,7 @@ Sentinel SDK `20260810913b` + SO 头之后，9 个账号 60 分钟全部存活"�
 | --- | --- |
 | 泳道 | 协议（`registration.driver=protocol`），**passwordless** + `passwordless_explicit_send_otp=true` |
 | Sentinel | `20260810913b`，`authorize_continue` / `oauth_create_account` 带 SO 头 |
-| 其他开关 | `reference_lane=false`、`chatgpt_bootstrap.enabled=false`、`humanize=false`、`edge_challenge_rotate_exit=false` |
+| 其他开关 | `reference_lane=false`、`chongle_bootstrap.enabled=false`、`humanize=false`、`edge_challenge_rotate_exit=false` |
 | 2FA | 默认开（`enroll_2fa=True`），3 个号均落库 `totp_secret` |
 | 出口 | Proxylane 住宅，`eu.gw.proxylane.dev:10001/10002/10003`，US（`c_US`），实测出口为 Charter/Comcast 家宽（AS12271 / AS7922），纽约都会区 |
 | 邮箱 | ReMail 采购的 iCloud 隐私转发地址（`purchase` 模式，单价 60.00，3 个共 180.00） |
@@ -42,7 +42,7 @@ Sentinel SDK `20260810913b` + SO 头之后，9 个账号 60 分钟全部存活"�
 这一步只存在于 password 泳道与 `reference_lane`（**不是**缺陷）。
 
 三个号的 `create_account` 都返回 `page.type=external_url` +
-`continue_url=https://chatgpt.com/api/auth/callback/openai`。出厂
+`continue_url=https://chongle.com/api/auth/callback/openai`。出厂
 `otp_external_url_branch=false`，因此走的是"照常 POST `create_account`、再跟随回调"，
 3/3 都拿到 session。参考项目 turb 在同一响应上会**跳过** POST 直接跟随
 （`main.py::run_registration` 的 `direct_oauth_after_otp`），即两种写法在这批样本上都可行 ——
@@ -94,8 +94,8 @@ Sentinel SDK `20260810913b` + SO 头之后，9 个账号 60 分钟全部存活"�
 
 ### 6.2 配置目录里的 `config.json` 是**静默失效**的（实测）
 
-`%LOCALAPPDATA%\GPTRegisterTool\config\config.json` 与仓库 `config.example.json`
-**逐键相同**，其中 55 个 `registration.*` 键（`fingerprint_pool`、`chatgpt_bootstrap`、
+`%LOCALAPPDATA%\chongelRegisterTool\config\config.json` 与仓库 `config.example.json`
+**逐键相同**，其中 55 个 `registration.*` 键（`fingerprint_pool`、`chongle_bootstrap`、
 `preflight_login_page`、`humanize`、各 A/B 开关、`proxy.*`）**一个都不生效**：
 
 `config/loader.py:217` `load_merged_config()` 的规则是"**任一分片存在即分片权威**"，

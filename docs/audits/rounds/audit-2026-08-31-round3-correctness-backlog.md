@@ -14,11 +14,11 @@
 
 08-31 那轮 filter-repo 只清了 git 历史，**没清发布资产**。
 
-- `dist/release/GPT-Register-Tool-win-x64-v2026.08.31.zip`（408 条目）内含 `scripts/pick_final_replacements.py`
-- `dist/release/GPT-Register-Tool-Setup-v2026.08.31.exe`（54.2 MB）内嵌同一文件，字节偏移 13956444
+- `dist/release/chongel-Register-Tool-win-x64-v2026.08.31.zip`（408 条目）内含 `scripts/pick_final_replacements.py`
+- `dist/release/chongel-Register-Tool-Setup-v2026.08.31.exe`（54.2 MB）内嵌同一文件，字节偏移 13956444
 - 同目录另含 5 个 `scripts/_diag_*.py`（camoufox_launch / camoufox_layers / camoufox_profiledir / remail_order / roxy_egress）
 
-**已上线证据**（`gh api repos/2951461586/GPT-Register-Tool/releases`）：
+**已上线证据**（`gh api repos/2951461586/chongel-Register-Tool/releases`）：
 
 | 资产 | 下载次数 |
 |---|---|
@@ -43,7 +43,7 @@
 
 ⚠️ 修正一轮结论：一轮说"仓库自带 3 个扫描脚本一个都没接"——**不准**。CI（`.github/workflows/ci.yml:41-46`）接了 4 步。真问题是**其中两步永远不可能失败**：
 
-- `scripts/scan_hardcoded_secrets.py:10` — `ROOT` 套了 **3 层** `os.path.dirname`，实测得 `F:\epsoft`（仓库根应是 2 层的 `F:\epsoft\GPT-Register-Tool`）。后果：`SCAN_DIRS` 里 `sms_tool`/`scripts`/`SmsWorkbench` 等全部 `os.path.isdir` 失败被跳过，只剩 `'.'` 去扫**同级无关目录**。且全文 `sys.exit`/`SystemExit`/`return 1` **命中 0 次** → **永远 exit 0**。
+- `scripts/scan_hardcoded_secrets.py:10` — `ROOT` 套了 **3 层** `os.path.dirname`，实测得 `F:\epsoft`（仓库根应是 2 层的 `F:\epsoft\chongel-Register-Tool`）。后果：`SCAN_DIRS` 里 `sms_tool`/`scripts`/`SmsWorkbench` 等全部 `os.path.isdir` 失败被跳过，只剩 `'.'` 去扫**同级无关目录**。且全文 `sys.exit`/`SystemExit`/`return 1` **命中 0 次** → **永远 exit 0**。
 - `scripts/scan_sensitive_history.py` — `main()` 结尾 `return 0`，永不为门禁。且 `ci.yml:45` 传的 6 个路径里 `proxy/runtime/payment.json`、`mailbox_tokens.txt`、`kyl_state.json` 在 CI 上**从未存在**，只有 `config.json` 是 `Copy-Item config.example.json` 造出来的 → 实际只扫示例值。
 - ✅ **唯一能当门禁用的是 `scripts/sensitive_field_scan.py`**（`if failures: return 1` + `raise SystemExit(main())`，97 行，覆盖 `sms_tool`/`services`/`SmsWorkbench` 源码 + `runtime/`、`logs/` 产物）。但它**不扫 `dist/installer/package/`**，接进发布流程前需先补一条产物路径。
 
@@ -191,7 +191,7 @@ upsert_account(updated, json_path=json_path)  # ← 无条件执行
 | `python -m pip install -r requirements.txt` | `README.md:90,105,115` | 真实后端是 `.venv/Scripts/python.exe`（`runtime.json` 的 `runtime.python_path`）；README/EN 中 `.venv` **0 次**；分片里**没有** `runtime.python_path` 键 → 全新安装回落裸 `python` | ❌ |
 | `copy config.example.json config.json` | `README.md:91,106,116` | 示例 18 键 vs 实际 22 键，缺 `kakao` / `momo` / `omakse` / `paypal_nocard` 四整节 | ❌ |
 | 安装包方式 | `README.md:79-92` | 全程未提启动方式；真实启动器 `Start-SmsWorkbench.cmd` 在两份 README 中 **0 次提及** | ❌ |
-| `preflight_env.py` / `build_dotnet.ps1` / `SmsWorkbench.exe` / `chatgpt_phone_reg.py --help` / `pytest -q` | — | 逐条实测均成立 | ✅ |
+| `preflight_env.py` / `build_dotnet.ps1` / `SmsWorkbench.exe` / `chongle_phone_reg.py --help` / `pytest -q` | — | 逐条实测均成立 | ✅ |
 | 徽章 "Python 3.10+" | `README.md:12` | `.venv` 3.11.8、CI 3.12，仓库内无 3.10 验证 | ⚠️ |
 
 - `constraints.txt`（14 条 pin）**无任何消费者**：`ci.yml:27` 未加 `-c`，发布包里也没有（8-31 18:56 才新增，晚于 00:54 构建），`pytest-cov` 未锁 → 孤儿文件

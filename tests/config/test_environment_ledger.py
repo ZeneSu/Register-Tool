@@ -49,7 +49,7 @@ POOL_B = f"http://{POOL_ACCOUNT}-region-VN-sid-BBBBBBBB-t-5:{POOL_PASSWORD}@us.l
 
 def _config(tmp_path: Path) -> dict:
     return {
-        "chatgpt": {},
+        "chongle": {},
         "storage": {"sqlite_path": str(tmp_path / "accounts.sqlite3")},
         "runtime": {"directory": str(tmp_path)},
     }

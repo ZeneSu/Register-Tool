@@ -167,7 +167,7 @@ def _quick_auth_state(page) -> str:
         return "profile"
     if dom_fields._is_openai_auth_url(url):
         host = str(urlsplit(url).hostname or "").lower()
-        if (host == "chatgpt.com" or host.endswith(".chatgpt.com")) and "/auth/" not in path:
+        if (host == "chongle.com" or host.endswith(".chongle.com")) and "/auth/" not in path:
             return "authenticated"
     if state.get("email"):
         return "email"
@@ -197,7 +197,7 @@ def _advance_email_verification(page) -> bool:
         page,
         (
             "button:has-text('Continue')",
-            "button:has-text('Continue to ChatGPT')",
+            "button:has-text('Continue to chongle')",
             "button:has-text('Verify')",
             "button:has-text('Done')",
             "button:has-text('继续')",
@@ -218,7 +218,7 @@ def _wait_for_registration_state(
     """Wait for a recognized registration state.
 
     An accepted OTP can leave its inputs mounted while the auth SPA routes to
-    ``about-you`` or ChatGPT.  At that point callers need the destination
+    ``about-you`` or chongle.  At that point callers need the destination
     state, not the stale OTP state, before deciding whether profile data may
     be submitted.
     """
@@ -251,7 +251,7 @@ def _wait_for_registration_state(
                     # continuation/reprobe instead of collapsing into unknown.
                     return "email_verification"
                 if (
-                    current_host == "chatgpt.com" or current_host.endswith(".chatgpt.com")
+                    current_host == "chongle.com" or current_host.endswith(".chongle.com")
                 ) and "/auth/" not in current_path:
                     return "authenticated"
                 if any(marker in current_path for marker in ("about-you", "profile", "create-account")):
@@ -309,7 +309,7 @@ def _wait_for_registration_state(
         try:
             parsed = urlsplit(str(page.url or ""))
             host = (parsed.hostname or "").lower()
-            if (host == "chatgpt.com" or host.endswith(".chatgpt.com")) and "/auth/" not in parsed.path.lower():
+            if (host == "chongle.com" or host.endswith(".chongle.com")) and "/auth/" not in parsed.path.lower():
                 return "authenticated"
         except Exception as exc:
             _LOGGER.debug("browser page state probe ignored: %s", exc)
@@ -394,7 +394,7 @@ def _post_otp_registration_state(
         parsed = urlsplit(current_url)
         host = str(parsed.hostname or "").lower()
         path = str(parsed.path or "").lower()
-        if (host == "chatgpt.com" or host.endswith(".chatgpt.com")) and "/auth/" not in path:
+        if (host == "chongle.com" or host.endswith(".chongle.com")) and "/auth/" not in path:
             return "authenticated"
         if any(marker in path for marker in ("about-you", "profile", "create-account")):
             quick = _quick_auth_state(page)

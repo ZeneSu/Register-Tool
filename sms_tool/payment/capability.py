@@ -27,7 +27,7 @@ from .checkout_contract import (
     StripeCapabilityEvidence,
 )
 
-#: ChatGPT ``payments/payment_methods`` route (path half; host comes from the
+#: chongle ``payments/payment_methods`` route (path half; host comes from the
 #: ``endpoints`` authority so the literal is not re-declared here).
 _PAYMENT_METHODS_PATH = "/backend-api/payments/payment_methods"
 
@@ -72,7 +72,7 @@ class CapabilityProbeError(RuntimeError):
         self.http_status = http_status
 
 
-class ChatGPTStripeCapabilityTransport:
+class chongleStripeCapabilityTransport:
     """Default wire transport; it never creates or confirms a payment method."""
 
     def create_checkout(
@@ -193,7 +193,7 @@ class ChatGPTStripeCapabilityTransport:
             cookie_header = str(auth_context.get("cookie_header") or "")
             device_id = str(auth_context.get("device_id") or auth_context.get("oai_did") or "").strip()
             response = _payment_wire._checkout_get(
-                f"{endpoints.CHATGPT_BASE}/backend-api/payments/checkout/{processor}/{checkout.checkout_session_id}",
+                f"{endpoints.chongle_BASE}/backend-api/payments/checkout/{processor}/{checkout.checkout_session_id}",
                 access_token,
                 cookie_header,
                 proxy,
@@ -468,7 +468,7 @@ def payment_method_capability_probe(
         checkout_timeout = 45
     try:
         context = dict(auth_context) if isinstance(auth_context, dict) else {}
-        signal_reader = getattr(transport or ChatGPTStripeCapabilityTransport(), "payment_methods_signal", None)
+        signal_reader = getattr(transport or chongleStripeCapabilityTransport(), "payment_methods_signal", None)
         device_id = str(context.get("device_id") or "").strip()
         oai_did = str(context.get("oai_did") or "").strip()
         cookie_did = next(
@@ -498,7 +498,7 @@ def payment_method_capability_probe(
             promo_campaign_id=promo_campaign_id,
             checkout_ui_mode=checkout_ui_mode,
         )
-        wire: PaymentCapabilityTransport = transport or ChatGPTStripeCapabilityTransport()
+        wire: PaymentCapabilityTransport = transport or chongleStripeCapabilityTransport()
         if callable(signal_reader):
             try:
                 raw_signal = signal_reader(
@@ -710,7 +710,7 @@ def _read_payment_methods_signal(
     proxy: str,
     timeout: int,
 ) -> dict[str, Any]:
-    """Read-only ``one_click_trial_eligible`` / method signal from ChatGPT.
+    """Read-only ``one_click_trial_eligible`` / method signal from chongle.
 
     Independent of Checkout create: it survives a refused create and never
     creates, confirms or charges anything. Every failure degrades to ``{}`` so
@@ -731,7 +731,7 @@ def _read_payment_methods_signal(
         extra_headers["OAI-Device-Id"] = device_id
     try:
         response = _payment_wire._checkout_get(
-            endpoints.CHATGPT_PAYMENT_METHODS,
+            endpoints.chongle_PAYMENT_METHODS,
             token,
             cookie_header,
             _proxy_text(proxy),

@@ -10,21 +10,21 @@ use crate::pynum::Num;
 
 pub mod port;
 
-fn _jwt_chatgpt_account_id_inner(access_token: String) -> Result<String, String> {
-    let out = port::_jwt_chatgpt_account_id(access_token)?;
+fn _jwt_chongle_account_id_inner(access_token: String) -> Result<String, String> {
+    let out = port::_jwt_chongle_account_id(access_token)?;
     Ok(out)
 }
 
-/// `_jwt_chatgpt_account_id`.
+/// `_jwt_chongle_account_id`.
 #[pyfunction]
-#[pyo3(name = "_jwt_chatgpt_account_id", signature = (access_token))]
-fn _jwt_chatgpt_account_id(access_token: String) -> PyResult<String> {
-    _jwt_chatgpt_account_id_inner(access_token).map_err(error)
+#[pyo3(name = "_jwt_chongle_account_id", signature = (access_token))]
+fn _jwt_chongle_account_id(access_token: String) -> PyResult<String> {
+    _jwt_chongle_account_id_inner(access_token).map_err(error)
 }
 
 pub fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {
     let sub = PyModule::new(parent.py(), "team_trial")?;
-    sub.add_function(wrap_pyfunction!(_jwt_chatgpt_account_id, &sub)?)?;
+    sub.add_function(wrap_pyfunction!(_jwt_chongle_account_id, &sub)?)?;
     parent.add_submodule(&sub)?;
     Ok(())
 }

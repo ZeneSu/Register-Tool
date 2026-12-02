@@ -14,7 +14,7 @@ class PaymentLinkManagerTests(unittest.TestCase):
         self._config_patch = patch(
             "sms_tool.pay_link.base.current_config_data",
             return_value={
-                "chatgpt": {},
+                "chongle": {},
                 "protocol_payments": {
                     "extract_link_server": {
                         "enabled": True,
@@ -50,7 +50,7 @@ class PaymentLinkManagerTests(unittest.TestCase):
                 "at",
                 "direct_card",
                 payment_route_plan=PaymentRoutePlan.empty("direct_card"),
-                runtime_config={"chatgpt": {}, "protocol_payments": {}},
+                runtime_config={"chongle": {}, "protocol_payments": {}},
             )
         self.assertEqual(result, observation)
         probe.assert_called_once()
@@ -128,7 +128,7 @@ class PaymentLinkManagerTests(unittest.TestCase):
             return {"ok": True, "url": "https://example.test/pay"}
 
         config = {
-            "chatgpt": {},
+            "chongle": {},
             "protocol_payments": {
                 "enabled_methods": ["paypal"],
                 "extract_link_server": {
@@ -169,7 +169,7 @@ class PaymentLinkManagerTests(unittest.TestCase):
 
     def test_gopay_manager_defaults_approve_pool_to_jp_and_honors_override(self):
         config = {
-            "chatgpt": {},
+            "chongle": {},
             "protocol_payments": {
                 "methods": {
                     "gopay": {
@@ -210,7 +210,7 @@ class PaymentLinkManagerTests(unittest.TestCase):
 
     def _gopay_pool_config(self):
         return {
-            "chatgpt": {},
+            "chongle": {},
             "protocol_payments": {
                 "methods": {
                     "gopay": {
@@ -329,7 +329,7 @@ class PaymentLinkManagerTests(unittest.TestCase):
             return pool[0], [{"ok": True}]
 
         config = {
-            "chatgpt": {},
+            "chongle": {},
             "protocol_payments": {
                 "methods": {
                     "grabpay": {
@@ -358,7 +358,7 @@ class PaymentLinkManagerTests(unittest.TestCase):
             "link_type": "gopay_extract_server",
         }
         config = {
-            "chatgpt": {},
+            "chongle": {},
             "protocol_payments": {
                 "extract_link_server": {
                     "enabled": True,
@@ -394,7 +394,7 @@ class PaymentLinkManagerTests(unittest.TestCase):
             "link_type": "gopay_extract_server",
         }
         config = {
-            "chatgpt": {},
+            "chongle": {},
             "protocol_payments": {
                 "extract_link_server": {
                     "enabled": True,
@@ -465,7 +465,7 @@ class PaymentLinkManagerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with patch(
                 "sms_tool.pay_link.base.current_config_data",
-                return_value={"chatgpt": {}, "protocol_payments": {"enabled_methods": []}},
+                return_value={"chongle": {}, "protocol_payments": {"enabled_methods": []}},
             ):
                 with patch("sms_tool.pay_link.persistence._state_path", return_value=Path(tmp) / "runs.jsonl"):
                     result = manager.generate_payment_link("token", payment_method="paypal")
@@ -592,7 +592,7 @@ class PaymentLinkManagerTests(unittest.TestCase):
                     "token",
                     payment_method="gopay",
                     runtime_config={
-                        "chatgpt": {},
+                        "chongle": {},
                         "protocol_payments": {
                             "extract_link_server": {
                                 "enabled": True,

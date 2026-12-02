@@ -48,7 +48,7 @@ UI 上没有对应输入项。已从配置读取并回退到 `PaymentMethods.Def
 在主仓和 fork 上**仍可取到**含凭据文件。同类先例 `fa70bd0`（8 天前剔除）现在主仓 + fork
 全部 `No commit found`，说明最终会清掉。**需隔几天复查**：
 ```
-gh api repos/2951461586/GPT-Register-Tool/commits/ec2898526556852fe09780c59c7afca044bd0cd1
+gh api repos/2951461586/chongel-Register-Tool/commits/ec2898526556852fe09780c59c7afca044bd0cd1
 ```
 
 **⚠️ 修正上午的一个判断。** 上午写「fork 快照 ≤08-22 不含此提交，只需清主仓」，隐含"fork 侧安全"。
@@ -286,7 +286,7 @@ if (bucket.Value.Count == 0) continue;   // 空桶直接跳过，不删除盘上
 `fix_hardcoded_token.py`、`pick_final_replacements.py`、`scan_hardcoded_secrets.py`、`scan_sensitive_history.py`）
 随 `ee02fab` 入库，+395 行，**无任何代码/文档/CI 引用**，输入目录 `runtime/_filter_repo_work/` 已消失，不可再运行。
 其中 `fix_hardcoded_token.py:8`、`filter_replacements.py:12-13`、`pick_final_replacements.py:7-8` 还硬编码了本机绝对路径
-`F:\epsoft\GPT-Register-Tool\...`。
+`F:\epsoft\chongel-Register-Tool\...`。
 
 应保留的（有真实引用）：`precommit_guard.py`（测试直接 import）、`preflight_env.py`（README + ci.yml:23）、
 `architecture_scan.py` / `sensitive_field_scan.py`（ci.yml:30-31）、`install_git_hooks.py`、
@@ -319,7 +319,7 @@ sessions/     1114 files     36.1 MB
   分片迁移后取到空 dict，仍打印"配置来源: config.json"且**不报任何错误**。
 - `start_proxy_pool.py:8` usage 示例仍是 `--config config.json`。
 
-（应保留：根目录 `chatgpt_phone_reg.py` 是 6 行兼容壳，被 README 10 处命令引用；
+（应保留：根目录 `chongle_phone_reg.py` 是 6 行兼容壳，被 README 10 处命令引用；
 `payment_methods.json` 被 `payment_catalog.py:90` 与 `PaymentMethods.cs:103` 实际读取。）
 
 ### 4.7 CI 工程化

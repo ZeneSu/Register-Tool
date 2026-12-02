@@ -155,7 +155,7 @@ def generate_upi_qr(args: Any, ctx: PaymentLinkCommandContext) -> None:
 
 
 def auto_pay(args: Any) -> None:
-    """Run automated PayPal payment for a ChatGPT account."""
+    """Run automated PayPal payment for a chongle account."""
     from ..paypal import auto_pay as run_auto_pay
 
     email = (args.email or "").strip()

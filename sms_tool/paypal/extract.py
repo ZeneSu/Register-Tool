@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from ..kernel.timeouts import CHATGPT_TIMEOUT
+from ..kernel.timeouts import chongle_TIMEOUT
 from ..proxy.entry import normalize_proxy_url
 from ..payment.pp_link_helpers import (
     DEFAULT_STRIPE_PK,
@@ -183,7 +183,7 @@ class PPLinkExtractor:
         self.last_retry_error: dict[str, Any] = {}
         self.workflow_attempt = 0
         self.promotion_applied = False
-        self._chatgpt_session = None
+        self._chongle_session = None
         self.proxy_state = proxy_state or PayPalProxyState(
             Path(PROJECT_ROOT) / "runtime" / "paypal_proxy_state.json",
             enabled=False,
@@ -217,16 +217,16 @@ class PPLinkExtractor:
     def _reset_workflow_context(self) -> None:
         self._reset_stripe_context()
         self._stripe_session = None
-        self._chatgpt_session = None
+        self._chongle_session = None
         self.proxy_exits = {}
         self.promotion_applied = False
         self._active_stage = ""
 
     def _approve_session(self) -> Any:
-        session = self._chatgpt_session
+        session = self._chongle_session
         if session is None:
             session = _new_session(self.approve_proxy)
-            self._chatgpt_session = session
+            self._chongle_session = session
         elif hasattr(session, "proxies"):
             session.proxies = {"http": self.approve_proxy, "https": self.approve_proxy} if self.approve_proxy else {}
         session.headers.update(
@@ -234,7 +234,7 @@ class PPLinkExtractor:
                 "Authorization": f"Bearer {self.access_token}",
                 "Accept": "application/json",
                 "Content-Type": "application/json",
-                "Origin": endpoints.CHATGPT_BASE,
+                "Origin": endpoints.chongle_BASE,
                 "oai-device-id": self.device_id,
             }
         )
@@ -335,22 +335,22 @@ class PPLinkExtractor:
             attempt_proxy = base_proxy
             try:
                 attempt_proxy = self._prepare_stage_proxy("checkout", base_proxy, attempt)
-                # The device id must match the ``chatgpt_checkout`` Sentinel pair
+                # The device id must match the ``chongle_checkout`` Sentinel pair
                 # minted for this create request, so present it explicitly rather
                 # than relying on the account cookie carrying ``oai-did``.
                 r = _checkout_post(
-                    endpoints.CHATGPT_CHECKOUT_API,
+                    endpoints.chongle_CHECKOUT_API,
                     body,
                     self.access_token,
                     self.cookie_header,
                     attempt_proxy,
-                    CHATGPT_TIMEOUT,
+                    chongle_TIMEOUT,
                     extra_headers={"OAI-Device-Id": self.device_id} if self.device_id else None,
                 )
                 if r.status_code >= 400:
                     raise PayPalHttpError(
                         "checkout",
-                        endpoints.CHATGPT_CHECKOUT_API,
+                        endpoints.chongle_CHECKOUT_API,
                         r,
                         retryable=r.status_code in {408, 425, 429} or r.status_code >= 500,
                     )
@@ -395,7 +395,7 @@ class PPLinkExtractor:
 
     def _checkout_page_url(self, cs_id: str, processor_entity: str) -> str:
         entity = processor_entity or ("openai_llc" if self.checkout_country == "US" else "openai_ie")
-        return endpoints.chatgpt_checkout_page(entity, cs_id)
+        return endpoints.chongle_checkout_page(entity, cs_id)
 
     def checkout_update_promotion(self, cs_id: str, processor_entity: str) -> bool:
         """Apply the 0-due promo to an existing checkout via /checkout/update.
@@ -410,7 +410,7 @@ class PPLinkExtractor:
         body = {
             "checkout_session_id": cs_id,
             "processor_entity": processor_entity,
-            "plan_name": "chatgptplusplan",
+            "plan_name": "chongleplusplan",
             "price_interval": "month",
             "seat_quantity": 1,
             "promo_campaign": {
@@ -426,12 +426,12 @@ class PPLinkExtractor:
         try:
             self.promotion_proxy = self._prepare_stage_proxy("promotion", self.promotion_proxy)
             r = _checkout_post(
-                endpoints.CHATGPT_CHECKOUT_UPDATE,
+                endpoints.chongle_CHECKOUT_UPDATE,
                 body,
                 self.access_token,
                 self.cookie_header,
                 self.promotion_proxy,
-                CHATGPT_TIMEOUT,
+                chongle_TIMEOUT,
                 extra_headers=extra_headers,
             )
         except Exception as e:
@@ -498,12 +498,12 @@ class PPLinkExtractor:
         }
         try:
             r = _checkout_post(
-                endpoints.CHATGPT_CHECKOUT_TAXES,
+                endpoints.chongle_CHECKOUT_TAXES,
                 body,
                 self.access_token,
                 self.cookie_header,
                 taxes_proxy,
-                CHATGPT_TIMEOUT,
+                chongle_TIMEOUT,
                 extra_headers=extra_headers,
             )
         except Exception as e:
@@ -576,7 +576,7 @@ class PPLinkExtractor:
             "billing_details[address][state]": billing["state"],
             "billing_details[address][postal_code]": billing["postal"],
             "payment_user_agent": f"stripe.js/{self.runtime_version}; stripe-js-v3/{self.runtime_version}; payment-element; deferred-intent",
-            "referrer": endpoints.CHATGPT_BASE,
+            "referrer": endpoints.chongle_BASE,
             "time_on_page": str(random.randint(25000, 55000)),
             "client_attribution_metadata[client_session_id]": self.stripe_js_id,
             "client_attribution_metadata[checkout_session_id]": cs_id,
@@ -611,12 +611,12 @@ class PPLinkExtractor:
         self._log("confirm", "Stripe confirm")
         stripe = self._set_stripe_proxy(self.confirm_proxy)
         processor_entity = "openai_llc" if self.checkout_country == "US" else "openai_ie"
-        chatgpt_return = endpoints.chatgpt_checkout_verify(cs_id, processor_entity)
+        chongle_return = endpoints.chongle_checkout_verify(cs_id, processor_entity)
         hosted_url = str(init.get("stripe_hosted_url") or "")
         if hosted_url:
             hosted_url = hosted_url.replace("checkout.stripe.com", "pay.openai.com")
         else:
-            hosted_url = f"{endpoints.OPENAI_PAY_BASE}/c/pay/{cs_id}?returned_from_redirect=true&ui_mode=custom&return_url={quote(chatgpt_return, safe='')}"
+            hosted_url = f"{endpoints.OPENAI_PAY_BASE}/c/pay/{cs_id}?returned_from_redirect=true&ui_mode=custom&return_url={quote(chongle_return, safe='')}"
         return_url = hosted_url
 
         amount_info = stripe_amount_details(init)
@@ -634,7 +634,7 @@ class PPLinkExtractor:
             "return_url": return_url,
             "elements_session_client[session_id]": self.elements_session_id,
             "elements_session_client[locale]": "en",
-            "elements_session_client[referrer_host]": "chatgpt.com",
+            "elements_session_client[referrer_host]": "chongle.com",
             "elements_session_client[is_aggregation_expected]": "false",
             "elements_session_client[elements_init_source]": "custom_checkout",
             "elements_session_client[stripe_js_id]": self.stripe_js_id,
@@ -673,29 +673,29 @@ class PPLinkExtractor:
 
     # ─── Stage 3: Approve (目标国代理) + 轮询 redirect ─────────────────────
 
-    def _chatgpt_approve(self, cs_id: str, processor_entity: str):
+    def _chongle_approve(self, cs_id: str, processor_entity: str):
         self._active_stage = "approve"
-        self._log("approve", f"Stage 3: proxy={redact_proxy_url(self.approve_proxy)} ChatGPT approve")
+        self._log("approve", f"Stage 3: proxy={redact_proxy_url(self.approve_proxy)} chongle approve")
         cs = self._approve_session()
         cs.headers.update(
             {
-                "Referer": endpoints.chatgpt_checkout_page(processor_entity, cs_id),
+                "Referer": endpoints.chongle_checkout_page(processor_entity, cs_id),
             }
         )
         sentinel_headers = self._fresh_approval_sentinel(cs)
         # sentinel ping
         with contextlib.suppress(Exception):
             cs.post(
-                endpoints.CHATGPT_SENTINEL_PING,
+                endpoints.chongle_SENTINEL_PING,
                 json={},
                 headers={
                     **sentinel_headers,
                     "x-openai-target-path": "/backend-api/sentinel/ping",
                     "x-openai-target-route": "/backend-api/sentinel/ping",
                 },
-                timeout=CHATGPT_TIMEOUT,
+                timeout=chongle_TIMEOUT,
             )
-        endpoint = endpoints.CHATGPT_CHECKOUT_APPROVE
+        endpoint = endpoints.chongle_CHECKOUT_APPROVE
         approval_headers = {
             **sentinel_headers,
             "x-openai-target-path": "/backend-api/payments/checkout/approve",
@@ -706,7 +706,7 @@ class PPLinkExtractor:
                 endpoint,
                 json={"checkout_session_id": cs_id, "processor_entity": processor_entity},
                 headers=approval_headers,
-                timeout=CHATGPT_TIMEOUT,
+                timeout=chongle_TIMEOUT,
             )
         except TypeError as exc:
             # Small injected transports used by integrations may not expose a
@@ -718,7 +718,7 @@ class PPLinkExtractor:
             r = cs.post(
                 endpoint,
                 json={"checkout_session_id": cs_id, "processor_entity": processor_entity},
-                timeout=CHATGPT_TIMEOUT,
+                timeout=chongle_TIMEOUT,
             )
         if r.status_code == 409:
             payload = {}
@@ -741,7 +741,7 @@ class PPLinkExtractor:
             raise CheckoutApprovalBlockedError(endpoint, r)
         if result != "approved":
             raise PayPalHttpError("approve", endpoint, r, retryable=False)
-        self._log("approve", "ChatGPT approve 成功")
+        self._log("approve", "chongle approve 成功")
 
     def _poll_payment_page(self, cs_id: str, timeout_seconds: float = 45) -> str:
         """轮询 Stripe payment page 获取 redirect URL。"""
@@ -752,7 +752,7 @@ class PPLinkExtractor:
             "elements_session_client[client_betas][0]": "custom_checkout_server_updates_1",
             "elements_session_client[client_betas][1]": "custom_checkout_manual_approval_1",
             "elements_session_client[elements_init_source]": "custom_checkout",
-            "elements_session_client[referrer_host]": "chatgpt.com",
+            "elements_session_client[referrer_host]": "chongle.com",
             "elements_session_client[session_id]": self.elements_session_id,
             "elements_session_client[stripe_js_id]": self.stripe_js_id,
             "elements_session_client[locale]": "en",
@@ -890,7 +890,7 @@ class PPLinkExtractor:
         """
         self._prepare_approve_proxy()
         try:
-            self._chatgpt_approve(cs_id, processor_entity)
+            self._chongle_approve(cs_id, processor_entity)
         except CheckoutApprovalBlockedError:
             raise
         except Exception as exc:
@@ -928,7 +928,7 @@ class PPLinkExtractor:
         cs_id = checkout["cs_id"]
         processor_entity = checkout["processor_entity"]
 
-        # ``oaics_`` is ChatGPT's native Checkout contract, not a Stripe
+        # ``oaics_`` is chongle's native Checkout contract, not a Stripe
         # payment-page session. It is already a usable checkout link and must
         # never be sent to Stripe's /payment_pages/{id}/init endpoint.
         if cs_id.startswith("oaics_"):
@@ -936,7 +936,7 @@ class PPLinkExtractor:
                 self.promotion_applied = self.checkout_update_promotion(cs_id, processor_entity)
             return {
                 "ok": True,
-                "link_type": "chatgpt_checkout_link",
+                "link_type": "chongle_checkout_link",
                 "url": self._checkout_page_url(cs_id, processor_entity),
                 "ba_token": "",
                 "cs_id": cs_id,
@@ -963,8 +963,8 @@ class PPLinkExtractor:
 
         # Standard flow: confirm is followed by exactly one approval submission.
         # A redirect returned by confirm is only a hint; approval remains the
-        # authoritative ChatGPT checkout transition.
-        self._log("approve", "confirm 完成，提交 ChatGPT checkout approval")
+        # authoritative chongle checkout transition.
+        self._log("approve", "confirm 完成，提交 chongle checkout approval")
         try:
             redirect_url = self._approve_and_poll(cs_id, processor_entity)
         except PaymentOutcomeUnknownError:

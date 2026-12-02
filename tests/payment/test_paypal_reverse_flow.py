@@ -220,7 +220,7 @@ class ExtractAuthTokensTests(unittest.TestCase):
     def test_access_token_from_cookie_must_be_a_jwt(self):
         """cookie 名含 access 但值不像 JWT → 不算拿到 token。"""
         c = self._client_with_final(
-            "https://chatgpt.com/",
+            "https://chongle.com/",
             cookies={"__Secure-next-auth.session-token": "notajwt"},
         )
         result = c._extract_auth_tokens()
@@ -229,18 +229,18 @@ class ExtractAuthTokensTests(unittest.TestCase):
 
     def test_jwt_session_token_cookie_is_accepted(self):
         c = self._client_with_final(
-            "https://chatgpt.com/",
+            "https://chongle.com/",
             cookies={"__Secure-next-auth.session-token": "eyJhbGciOiJIUzI1NiJ9.x.y"},
         )
         result = c._extract_auth_tokens()
         self.assertTrue(result.ok, result.error)
         self.assertEqual("eyJhbGciOiJIUzI1NiJ9.x.y", result.access_token)
         self.assertEqual("no_rt", result.refresh_token_status)
-        self.assertEqual("https://chatgpt.com/", result.redirect_url)
+        self.assertEqual("https://chongle.com/", result.redirect_url)
 
     def test_access_cookie_is_paired_with_refresh_cookie(self):
         c = self._client_with_final(
-            "https://chatgpt.com/",
+            "https://chongle.com/",
             cookies={"access_token": "eyJAAA", "__Secure-refresh-token": "RT-1"},
         )
         result = c._extract_auth_tokens()
@@ -252,60 +252,60 @@ class ExtractAuthTokensTests(unittest.TestCase):
     def test_refresh_cookie_does_not_need_to_be_a_jwt(self):
         """refresh 只按名字匹配，不校验 eyJ 前缀。"""
         c = self._client_with_final(
-            "https://chatgpt.com/",
+            "https://chongle.com/",
             cookies={"access": "eyJAAA", "refresh": "opaque-rt"},
         )
         self.assertEqual("opaque-rt", c._extract_auth_tokens().oauth_refresh_token)
 
     def test_token_in_url_fragment_is_used_when_no_cookie(self):
-        c = self._client_with_final("https://chatgpt.com/#access_token=FRAG&x=1")
+        c = self._client_with_final("https://chongle.com/#access_token=FRAG&x=1")
         result = c._extract_auth_tokens()
         self.assertTrue(result.ok)
         self.assertEqual("FRAG", result.access_token)
 
     def test_camel_case_fragment_key_is_recognised(self):
-        c = self._client_with_final("https://chatgpt.com/#accessToken=FRAG2")
+        c = self._client_with_final("https://chongle.com/#accessToken=FRAG2")
         self.assertEqual("FRAG2", c._extract_auth_tokens().access_token)
 
     def test_cookie_strategy_wins_over_fragment(self):
         c = self._client_with_final(
-            "https://chatgpt.com/#access_token=FRAG",
+            "https://chongle.com/#access_token=FRAG",
             cookies={"access": "eyJCOOKIE"},
         )
         self.assertEqual("eyJCOOKIE", c._extract_auth_tokens().access_token)
 
     def test_fragment_is_only_parsed_from_the_fragment_not_the_query(self):
         """⚠️ 钉住现状：只解析 fragment，query 里的 access_token 一律看不见。"""
-        c = self._client_with_final("https://chatgpt.com/?access_token=QUERY")
+        c = self._client_with_final("https://chongle.com/?access_token=QUERY")
         self.assertFalse(c._extract_auth_tokens().ok)
 
     def test_auth_session_poll_is_the_last_resort(self):
         c = self._client_with_final(
-            "https://chatgpt.com/",
+            "https://chongle.com/",
             json_body={"accessToken": "AT-POLL", "refreshToken": "RT-POLL"},
         )
-        with patch("sms_tool.paypal.reverse.CFG", {"chatgpt": {"chat_base_url": "https://chatgpt.com"}}):
+        with patch("sms_tool.paypal.reverse.CFG", {"chongle": {"chat_base_url": "https://chongle.com"}}):
             result = c._extract_auth_tokens()
         self.assertTrue(result.ok)
         self.assertEqual("AT-POLL", result.access_token)
         self.assertEqual("RT-POLL", result.oauth_refresh_token)
         urls = [call["url"] for call in c._session.calls]
-        self.assertIn("https://chatgpt.com/api/auth/session", urls)
+        self.assertIn("https://chongle.com/api/auth/session", urls)
 
     def test_auth_session_poll_uses_configured_base_url(self):
-        c = self._client_with_final("https://chatgpt.com/", json_body={"accessToken": "AT"})
-        with patch("sms_tool.paypal.reverse.CFG", {"chatgpt": {"chat_base_url": "https://proxy.example/"}}):
+        c = self._client_with_final("https://chongle.com/", json_body={"accessToken": "AT"})
+        with patch("sms_tool.paypal.reverse.CFG", {"chongle": {"chat_base_url": "https://proxy.example/"}}):
             c._extract_auth_tokens()
         self.assertIn("https://proxy.example/api/auth/session", c._session.urls)
 
-    def test_auth_session_poll_defaults_to_chatgpt_com(self):
-        c = self._client_with_final("https://chatgpt.com/", json_body={"accessToken": "AT"})
+    def test_auth_session_poll_defaults_to_chongle_com(self):
+        c = self._client_with_final("https://chongle.com/", json_body={"accessToken": "AT"})
         with patch("sms_tool.paypal.reverse.CFG", {}):
             c._extract_auth_tokens()
-        self.assertIn("https://chatgpt.com/api/auth/session", c._session.urls)
+        self.assertIn("https://chongle.com/api/auth/session", c._session.urls)
 
     def test_poll_response_without_a_token_is_ignored(self):
-        c = self._client_with_final("https://chatgpt.com/", json_body={"user": {"name": "x"}})
+        c = self._client_with_final("https://chongle.com/", json_body={"user": {"name": "x"}})
         result = c._extract_auth_tokens()
         self.assertFalse(result.ok)
         self.assertEqual("auth_token", result.failed_step)
@@ -313,13 +313,13 @@ class ExtractAuthTokensTests(unittest.TestCase):
     def test_poll_failure_is_swallowed_and_reported_as_auth_failure(self):
         """poll 抛异常不能炸穿流程，必须收敛成「没拿到 token」。"""
         c = self._client_with_final(
-            "https://chatgpt.com/",
+            "https://chongle.com/",
             json_body=None,
         )
         c._session = FakeSession(
             [
-                FakeResponse(200, "", "https://chatgpt.com/"),
-                FakeResponse(200, "", "https://chatgpt.com/api/auth/session", raise_on_json=ValueError("bad json")),
+                FakeResponse(200, "", "https://chongle.com/"),
+                FakeResponse(200, "", "https://chongle.com/api/auth/session", raise_on_json=ValueError("bad json")),
             ]
         )
         result = c._extract_auth_tokens()
@@ -335,7 +335,7 @@ class ExtractAuthTokensTests(unittest.TestCase):
         要修就先改这个用例。
         """
         c = self._client_with_final(
-            "https://chatgpt.com/",
+            "https://chongle.com/",
             cookies={"access": "not-a-jwt", "refresh": "RT-FROM-COOKIE"},
             json_body={"accessToken": "AT-POLL"},
         )
@@ -345,7 +345,7 @@ class ExtractAuthTokensTests(unittest.TestCase):
         self.assertEqual("no_rt", result.refresh_token_status)
 
     def test_failure_result_carries_no_partial_token(self):
-        c = self._client_with_final("https://chatgpt.com/", cookies={"refresh": "RT-SECRET"})
+        c = self._client_with_final("https://chongle.com/", cookies={"refresh": "RT-SECRET"})
         d = c._extract_auth_tokens().to_dict()
         self.assertFalse(d["ok"])
         self.assertNotIn("RT-SECRET", repr(d))

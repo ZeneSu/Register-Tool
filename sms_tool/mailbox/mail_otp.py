@@ -9,9 +9,9 @@ _HTML_NOISE_STRIP_RE = re.compile(
 )
 GMAIL_DOMAINS = {"gmail.com", "googlemail.com"}
 OUTLOOK_DOMAINS = {"outlook.com", "hotmail.com", "live.com", "msn.com"}
-OPENAI_OTP_SENDER_MARKERS = ("openai.com", "chatgpt.com", "auth.openai", "tm.openai", "tm.open")
+OPENAI_OTP_SENDER_MARKERS = ("openai.com", "chongle.com", "auth.openai", "tm.openai", "tm.open")
 BAD_OTP_SENDER_MARKERS = ("tm1.openai.com", "tm1.openai")
-OTP_CONTEXT_MARKERS = ("code", "verification", "verify", "openai", "chatgpt", "login", "验证码", "驗證碼")
+OTP_CONTEXT_MARKERS = ("code", "verification", "verify", "openai", "chongle", "login", "验证码", "驗證碼")
 FAKE_OTP_CONTEXT_MARKERS = (
     "tracking",
     "track id",
@@ -84,7 +84,7 @@ def extract_otp_from_text(text):
             continue
         # Only reject CSS-like dimensions when the unit is attached to the
         # number.  CFWorker-extracted OTP JSON commonly looks like
-        # {"value":"453831","remark":"ChatGPT OTP"}; the older broad
+        # {"value":"453831","remark":"chongle OTP"}; the older broad
         # ``.{0,40}(px|em|rem|%)`` check matched the ``em`` in "remark" and
         # incorrectly discarded the real OTP.
         if re.search(r"(?i)" + re.escape(code) + r"\s*(px|em|rem|%)\b", context):
@@ -92,7 +92,7 @@ def extract_otp_from_text(text):
         score = 0
         if any(
             k in context_lc
-            for k in ("code", "verification", "verify", "openai", "chatgpt", "login", "验证码", "驗證碼")
+            for k in ("code", "verification", "verify", "openai", "chongle", "login", "验证码", "驗證碼")
         ):
             score += 10
         if any(k in context_lc for k in ("your", "is", "use", "enter", "sign")):

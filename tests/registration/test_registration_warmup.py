@@ -1,4 +1,4 @@
-"""Protocol-lane post-signup warm-up (registration.chatgpt_bootstrap.enabled)."""
+"""Protocol-lane post-signup warm-up (registration.chongle_bootstrap.enabled)."""
 
 from __future__ import annotations
 
@@ -28,13 +28,13 @@ def _workflow(config=None, *, success=True, token="at", session=None, country="I
         success=success,
         access_token=token,
         session=session if session is not None else _Session(),
-        chat_base="https://chatgpt.example",
+        chat_base="https://chongle.example",
         device_id="did-1",
     )
     return SimpleNamespace(runtime=runtime, config=config or {}, fingerprint_country=country)
 
 
-ON = {"registration": {"chatgpt_bootstrap": {"enabled": True}, "post_registration_dwell_seconds_range": "18,45"}}
+ON = {"registration": {"chongle_bootstrap": {"enabled": True}, "post_registration_dwell_seconds_range": "18,45"}}
 
 
 def _run(wf, **kwargs):
@@ -45,7 +45,7 @@ def _run(wf, **kwargs):
 
 class WarmupToggleTests(unittest.TestCase):
     def test_default_is_off_and_sends_nothing(self):
-        for config in ({}, {"registration": {}}, {"registration": {"chatgpt_bootstrap": {"enabled": False}}}):
+        for config in ({}, {"registration": {}}, {"registration": {"chongle_bootstrap": {"enabled": False}}}):
             wf = _workflow(config)
             result, sleeps = _run(wf)
             self.assertEqual(result, {"skipped": True, "reason": "disabled"})
@@ -53,12 +53,12 @@ class WarmupToggleTests(unittest.TestCase):
             self.assertEqual(sleeps, [])
 
     def test_authenticated_false_keeps_it_off(self):
-        config = {"registration": {"chatgpt_bootstrap": {"enabled": True, "authenticated": False}}}
+        config = {"registration": {"chongle_bootstrap": {"enabled": True, "authenticated": False}}}
         self.assertFalse(warmup.warmup_enabled(config))
 
     def test_string_values_are_parsed_two_sided(self):
-        self.assertTrue(warmup.warmup_enabled({"registration": {"chatgpt_bootstrap": {"enabled": "true"}}}))
-        self.assertFalse(warmup.warmup_enabled({"registration": {"chatgpt_bootstrap": {"enabled": "false"}}}))
+        self.assertTrue(warmup.warmup_enabled({"registration": {"chongle_bootstrap": {"enabled": "true"}}}))
+        self.assertFalse(warmup.warmup_enabled({"registration": {"chongle_bootstrap": {"enabled": "false"}}}))
 
     def test_failed_registration_or_missing_token_is_skipped(self):
         # Annotated so ``**kwargs`` does not collapse to ``dict[str, bool | str]``:
@@ -78,7 +78,7 @@ class WarmupWalkTests(unittest.TestCase):
         result, sleeps = _run(wf)
         calls = wf.runtime.session.calls
         self.assertEqual(len(calls), len(warmup.WARMUP_PATHS))
-        self.assertTrue(all(url.startswith("https://chatgpt.example/backend-api/") for url, _ in calls))
+        self.assertTrue(all(url.startswith("https://chongle.example/backend-api/") for url, _ in calls))
         self.assertTrue(all(kw["headers"]["Authorization"] == "Bearer at" for _, kw in calls))
         self.assertTrue(all(kw["allow_redirects"] is False for _, kw in calls))
         self.assertIn("timezone_offset_min=330", " ".join(url for url, _ in calls))

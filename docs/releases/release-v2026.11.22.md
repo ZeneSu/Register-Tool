@@ -7,7 +7,7 @@ Python / WPF 架构收口，以及一轮覆盖窗口动效、单窗收件箱、�
 
 - **协议支付区域方式进程内化与认证头对齐** —— 支付传输内核支持 `oai-web-deployment-attestation`；
   iDEAL、PIX、Kakao Pay、BLIK、TWINT、MoMo 迁入进程内 `oaics_inprocess` 提供器。
-- **二级代理链（Two-Hop Proxy）** —— 本地代理桥支持 `hop_proxy` / `GPT_PROXY_CHAIN_HOP` 二级跳板串联。
+- **二级代理链（Two-Hop Proxy）** —— 本地代理桥支持 `hop_proxy` / `chongle_PROXY_CHAIN_HOP` 二级跳板串联。
 - **注册效率与离线巡检** —— 支持按目标成功数调度（`--target-success` + `--max-attempts`）、浏览器静态资源省流拦截
   （`--block-assets` / `browser_data_saver`）、离线 JWT 轻量巡检（`--inspect-accounts` 及桌面端复检优惠开关）；
   桌面端设置同步接通 `protocol_http_backend`、`browser_data_saver` 与 `sentinel_sdk_auto_update`。
@@ -40,7 +40,7 @@ Python / WPF 架构收口，以及一轮覆盖窗口动效、单窗收件箱、�
 - **浅色主题下左侧栏悬停无动效与深色子弹窗闪白** —— 浅色侧栏原先把 `#F3F3F3` 悬停色画在 `#F3F3F3` 底面上完全不可见，
   现为侧栏补齐 `Surface.Chrome` 底面、专属 `SidebarHover` / `SidebarPressed` 令牌与平滑动效；子弹窗改为在
   `SourceInitialized` 首帧绘制前写入 DWM 深色标题栏，消除黑夜模式开窗闪白。
-- **认证请求头、2FA 重认证、换绑与 Codex OAuth 对齐** —— 从 auth / nextauth 阶段移除仅限 chatgpt 域的
+- **认证请求头、2FA 重认证、换绑与 Codex OAuth 对齐** —— 从 auth / nextauth 阶段移除仅限 chongle 域的
   `oai-device-id` / `oai-session-id` 头；修正 2FA 重认证主机与 MFA 语言头；邮箱换绑与 Codex OAuth
   统一走 `http_backend` / `tls_fingerprint` 并按次签发新鲜 Sentinel 证明。
 - **一键注册弹窗「关闭 2FA」默认值偏差** —— 修正一键注册与选中邮箱注册弹窗中「关闭 2FA」默认勾选为 `True` 的偏差，

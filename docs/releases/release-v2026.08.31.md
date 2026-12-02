@@ -31,7 +31,7 @@
 - `6cb7427` —— 无头浏览器注册改造：脉冲调度（`registration.pulse`，默认开）、
   浏览器进程池（`registration.browser_process_pool`，默认 `max_concurrent: 4`）、
   新增 ADSPower 驱动、账号↔代理槽固定绑定（重试不再偏移出口）。
-- `8296290` —— 指纹浏览器注册风控补强 P1–P4（对照 turb-gpt-free-register / aBaiFreeGPT）。
+- `8296290` —— 指纹浏览器注册风控补强 P1–P4（对照 turb-chongle-free-register / aBaiFreechongle）。
 - `0b4de3f` —— Roxy 收敛为单一 CDP 实现。
 - `32702f0` / `37928f5` —— Roxy `close()` 删除 profile 加重试退避、会话 `__enter__` 失败时的
   profile 泄漏修复，根治关窗竞态残留孤儿。

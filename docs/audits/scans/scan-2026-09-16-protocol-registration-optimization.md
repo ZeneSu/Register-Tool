@@ -2,8 +2,8 @@
 
 > 范围：`sms_tool/registration_handlers.py`、`auth_flow.py`、`auth_state.py`、
 > `codex_oauth.py`、`registration_pulse.py`、`failure_registry.py`
-> 对照：`asz798838958/aBaiFreeGPT`（`platforms/chatgpt/protocol_register.py`，79 KB）、
-> `myfanhua/turb-gpt-free-register`（`core/openai_auth.py` + `core/session.py`）
+> 对照：`asz798838958/aBaiFreechongle`（`platforms/chongle/protocol_register.py`，79 KB）、
+> `myfanhua/turb-chongle-free-register`（`core/openai_auth.py` + `core/session.py`）
 > 执行样本：批次 `25288`（2026-09-15 20:16–20:42 UTC / 09-16 04:16–04:42 CST，**21 run，已收尾**）
 >
 > **2026-09-16 修订**：P0-2 落地时按 wave 时间线重新取证，**推翻了本报告初版对
@@ -35,7 +35,7 @@
 
 | 结局 | n | 占比 | 判据 |
 |---|---|---|---|
-| 成功 | 1 | 4.8% | `Create account continue: 200 https://chatgpt.com/` |
+| 成功 | 1 | 4.8% | `Create account continue: 200 https://chongle.com/` |
 | 已注册（400 `user_already_exists`） | 11 | 52.4% | `create_account` → 400 + `redirect_uri=…/auth/login_with` |
 | `email_otp_poll_timeout` | 6 | 28.6% | `[!] Registration failed … email_otp_poll_timeout` |
 | `auth_session_recovery_expired` | 2 | 9.5% | 恢复检查点过期（**我方**机制，非服务端错误） |
@@ -223,7 +223,7 @@ for proxy rotation」这句提示与实际行为不符 —— 要么补上真正
              password, which is not the authentication method you used during sign up.
              Try again using the authentication method you used during sign up.",
              "type": "invalid_request_error", "code": "identity_provider_mismatch"}}
-  Create account continue: 200 https://chatgpt.com/auth/login_with?callback_path=/
+  Create account continue: 200 https://chongle.com/auth/login_with?callback_path=/
 [8-Fetch auth session]     Auth session: 200 ×4
 [!] Registration failed for ec***@icloud.com:
     create_account_failed:identity_provider_mismatch: You tried signing in as ...
@@ -298,7 +298,7 @@ passwordless，正好回答 `existing_login_password_step_unknown`」。**接错
 
 那份记录说：48 条 `create_account_failed` 里 42 条是 `invalid_auth_step`（**我们自己的
 事务 bug**）+ 2 `registration_disallowed` + 1 `invalid_state` + 1 `primaryapi_generic_exception`
-+ 1 `get_chatgpt_account_error` + **1 `identity_provider_mismatch`**；**放宽 `_is_user_already_exists`
++ 1 `get_chongle_account_error` + **1 `identity_provider_mismatch`**；**放宽 `_is_user_already_exists`
 会让 47 个可注册地址被永久误标**（死路不被时钟释放），窄判据 330/330 全捕获，
 唯一真漏网就是这个 code（n=1），当时标记为「**待拍板**」。
 
@@ -343,7 +343,7 @@ passwordless，正好回答 `existing_login_password_step_unknown`」。**接错
 
 | 项目 | 做法 | 原文依据 |
 |---|---|---|
-| aBaiFreeGPT | **强制**密码优先，设密码失败即 abort | `if not password_registered: raise RuntimeError("OpenAI 注册流程未确认远端密码设置，拒绝创建无密码账号")` |
+| aBaiFreechongle | **强制**密码优先，设密码失败即 abort | `if not password_registered: raise RuntimeError("OpenAI 注册流程未确认远端密码设置，拒绝创建无密码账号")` |
 | turb | 协议驱动同样先设密码再走 OTP | `core/openai_auth.py` 步骤序列 |
 
 aBai 的理由写得很直白：
@@ -501,7 +501,7 @@ changed: 18 keys (seen before) {"added": ["passwordless_email_otp_send_pending"]
 | `+tag` 归一化 | 已结案：26 个 base 有 ≥2 个已注册变体，归一化会误杀 |
 | 本地池过滤器 | 98.4% 零成本拦掉，工作正常（本批 9 个已注册被正确标记） |
 | `partial_registered` 落库 | 本批 9 例全部正确落库 + 进死路账本 |
-| RT（refresh token） | aBai 的 `run()` 同样不保证 RT（`"ChatGPT 协议注册完成，本账号为正常无 RT 状态"`）⇒ **行业共性难题**，不必强行对标。我们的 `obtain_refresh_token` 开关已就位，属独立决策 |
+| RT（refresh token） | aBai 的 `run()` 同样不保证 RT（`"chongle 协议注册完成，本账号为正常无 RT 状态"`）⇒ **行业共性难题**，不必强行对标。我们的 `obtain_refresh_token` 开关已就位，属独立决策 |
 
 ---
 
@@ -557,7 +557,7 @@ changed: 18 keys (seen before) {"added": ["passwordless_email_otp_send_pending"]
    不能拿「探针已删」的结论去否决「密码优先」这个方向。
 9. 🔴 **用 `Account N/M` 而不是 `Registration started` 定位 run 边界**：
    本项目的日志里没有 `Registration started` 行；run 起点是
-   `ChatGPT Email Registration Started`，且并发下会交错 ⇒ **必须按 `run_id` 归组**。
+   `chongle Email Registration Started`，且并发下会交错 ⇒ **必须按 `run_id` 归组**。
 10. 🔴🔴 **变异脚本的「还原」必须走 bytes，不能走 `Path.read_text`/`write_text`**：
     这些源文件是 **CRLF**，而 `read_text`/`write_text` 会做换行归一化
     ⇒ 还原后 `sha256` 对不上（实测 `failure_registry.py` MISMATCH，其余两个

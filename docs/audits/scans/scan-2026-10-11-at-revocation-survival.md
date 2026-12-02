@@ -10,7 +10,7 @@
   但该 AT 在 `/me`、`accounts/check`、`wham/usage` 上全 401 ⇒ **AT 级别服务端撤销**,不是某个端点的问题。
 - JWT 结构新旧一致(240 h、同 client / scopes)。出口 / 指纹 / `oai-did` 与存活无相关。
 - 重登 13962:Codex PKCE 通道在第一个 `GET oauth/authorize` 即 403 边缘挑战(换 sid 同样);
-  chatgpt 邮箱通道(绕过"无密码"探针)send-otp 200、验证码到达,
+  chongle 邮箱通道(绕过"无密码"探针)send-otp 200、验证码到达,
   `email-otp/validate` → **403 "account has been deleted or deactivated"** ⇒ 该账号已被**停用**,不只是 AT 被撤。
 
 ## 2. P1 对照(实测)
@@ -18,7 +18,7 @@
 - 方案:Remail iCloud 14 个新地址(唯一幂等键,单价 60,与此前地址零重叠),出口 IN,
   `passwordless` 泳道、显式 send-otp(默认)、**两臂都做 TOTP 注册**,A/C 交替:
   - **A**:仅 2FA。
-  - **C**:2FA + `registration_warmup`(`chatgpt_bootstrap.enabled=true`,14 个只读 GET)+ 停留 `18,45` s。
+  - **C**:2FA + `registration_warmup`(`chongle_bootstrap.enabled=true`,14 个只读 GET)+ 停留 `18,45` s。
 - 注册成功 A 6/7、C 7/7(A 的 1 个失败是 `bootstrap_transport` curl 35,与臂无关)。C 臂预热 14/14 全 200。
 - 每个成功账号挂 `scripts/at_survival_watch.py`(1/5/15/30/60 分钟,`HTTP 200`=活,`401`=撤销,`0`=传输错误不计)。
 
@@ -45,7 +45,7 @@
 
 ## 4. 本轮落地(默认全关,不改生产行为)
 
-- `sms_tool/registration_warmup.py`:协议通道注册后预热 + 停留,复用 `registration.chatgpt_bootstrap.{enabled,authenticated}` 与 `post_registration_dwell_seconds_range`(无新增配置键)。
+- `sms_tool/registration_warmup.py`:协议通道注册后预热 + 停留,复用 `registration.chongle_bootstrap.{enabled,authenticated}` 与 `post_registration_dwell_seconds_range`(无新增配置键)。
 - `sms_tool/session_builder.py`:从分片 `__Secure-next-auth.session-token.N` 回填 `session_token`。
 - `scripts/at_survival_watch.py`:只读存活曲线(`--ids --label --schedule-minutes --t0 --out`,`--summary` 汇总)。
 - `tests/conftest.py`:`isolated_runtime` 把真实 `runtime/accounts.sqlite3` 重定向到沙箱。此前每次跑测试向生产库
@@ -72,7 +72,7 @@
 - `sms_tool/commands/registration.py`:`--check-promotion-after-registration` 现在在 `_persist_registration_result_core` 里、该账号 DB 落库后、下一个账号开始注册前立即探测(`probe_promotion_now`,走账号健康通道、`proxy=None`、单账号)。
   结果存进持久化标记(`promotion_report`);探测抛错不影响落库,回落到批末补查。
 - 批末 `save_registration_results` 用 `merge_promotion_reports` 合并逐账号报告,**只补查没有即时结果的账号**(延迟 AT 探测、重放落库)。此前批末统一重探会把早先账号覆盖成 `AT失效`。
-- 对照参考仓 `myfanhua/turb-gpt-free-register`:它也是落库后立刻入队查询(`AUTO_PLAN_CHECK_AFTER_REGISTER`)。**未移植**它对「Free 且无试用资格」账号 2 秒后复查一次:本仓每次探测都会落库,复查失败会盖掉首次成功结果;也没有数据表明资格会在注册后滞后出现。
+- 对照参考仓 `myfanhua/turb-chongle-free-register`:它也是落库后立刻入队查询(`AUTO_PLAN_CHECK_AFTER_REGISTER`)。**未移植**它对「Free 且无试用资格」账号 2 秒后复查一次:本仓每次探测都会落库,复查失败会盖掉首次成功结果;也没有数据表明资格会在注册后滞后出现。
 - 测试:`tests/test_registration_immediate_promotion.py`(顺序、无开关不探、批末不重探、仅补查缺失、探测抛错回落、延迟 AT 不即时探、合并);`tests/test_account_promotion.py` 的一条断言从整体相等改为核心计数相等。
 - **未做**:新代码尚无线上实测(iCloud 库存为 0)。预期:每账号注册后约 1 分钟内探测,AT 此时应为活。
 ## 8. 重登 AT 失效的 iCloud 账号(10-12,生产路径 auto 模式)
@@ -99,7 +99,7 @@
 - 落地(提交 `2b5a937`、`343f541`):
   - Sentinel 同步到 `20260810913b`,runner 取参考版并保留本仓 Firefox 画像分支;`_so` 由 `issue_sentinel_token` 剥离后包成 SO 头。
   - 新增 `registration.reference_lane`(默认关):按参考 `main.py` 顺序跑密码泳道,强制打开所需的既有开关(覆盖配置里显式的 `false`),并补上此前没有的两段——登录页匿名预热(accounts/check、CES、me、定价)+ `providers`,以及密码页 Sentinel iframe 包(`frame.html` + 三个 flow 共用一个 `p`)。`user/register` 现在也会带 SO(challenge 要求时)。
-  - `chatgpt` 族请求的 `oai-client-build-number/version` 从数月前的值更新为线上页面当前值。
+  - `chongle` 族请求的 `oai-client-build-number/version` 从数月前的值更新为线上页面当前值。
   - 全量 pytest 通过(含各类棘轮)。
 - 复跑(上轮 5 个 iCloud 别名,`skip_registered_mailboxes=false`,password 模式 + lane):**没有产生新注册**。这 5 个地址在上一轮已全部注册成功(DB id 14040–14052,`registered`),所以没有变量可测。第 1 个账号走完 lane 全部前置阶段(匿名预热 4×200、providers 200、signin 带 `login_or_signup`+`prompt=login`、`/create-account/password` 落点 200),`user/register` 返回 400 `invalid_auth_step`,`redirect_uri=.../auth/login_with`,即服务端把已存在账号送去登录。第 2 个账号在邮箱快照阶段挂住 8 分钟,已手动终止。
 - 结论:lane 的**请求序列在线上可达密码页**;"新建号后 AT 是否更长命"**仍未验证**,需要 5 个未注册的新别名(Remail iCloud 现货 443,单价 60)。
@@ -121,7 +121,7 @@
 ## 12. 修复 lane 的 OTP pending 误报 + 存活对照(10-12,新 SDK/SO)
 
 ### 12.1 pending 不是「码不会来」(实测)
-- §11 里 3 个被 `email_otp_send_stuck` 止损的地址(me/pi/el),**邮箱里都收到了 ChatGPT 验证码邮件**(04:41–04:42,与各自尝试时间吻合)。止损时 `user/register` 已 200,地址因此被白白消耗。
+- §11 里 3 个被 `email_otp_send_stuck` 止损的地址(me/pi/el),**邮箱里都收到了 chongle 验证码邮件**(04:41–04:42,与各自尝试时间吻合)。止损时 `user/register` 已 200,地址因此被白白消耗。
 - 参考项目 `main.py` 发完 `email-otp/send` 后**不读该标记**,直接轮询邮箱。该止损判据是在 passwordless 泳道上标定的(2026-09-16:6/6 超时都带 pending),不适用于 lane。
 - 修复(`b6b8408`):`reference_lane` 下 pending 只打 `Email OTP send still shows pending; reference lane polls the mailbox anyway`,照常轮询;其它泳道行为不变。没有加「等待并重读 dump」:证据显示码已经发出,等待既无必要,也会拉长已 `user/register` 的窗口。
 - 线上验证(lane6,5 个新地址):出现该标记的账号 **全部**拿到码并注册完成(4/4);注册 **4/5**,失败 1 个是 `create_account` 三次 `curl 28`(出口超时 20 s)后换代理重试,地址已被消耗,重试必然 `invalid_auth_step`。这是**出口超时**,不是 lane 逻辑。
@@ -158,7 +158,7 @@
 - 参考项目的账号全是**密码注册**,所以 reauth/password 两条路都成立。网络失败回落到干净 session 的完整流程。
 
 ### 13.2 本项目的重登路径与两个独立问题
-- `auto` 链:refresh_token → web_session cookie 重放 → `chatgpt_email_otp` → codex PKCE → browser。passwordless 注册的账号没有密码也没有 RT,实际只剩 `chatgpt_email_otp`。
+- `auto` 链:refresh_token → web_session cookie 重放 → `chongle_email_otp` → codex PKCE → browser。passwordless 注册的账号没有密码也没有 RT,实际只剩 `chongle_email_otp`。
 - **问题 A(本项目缺陷,已修)**:`_existing_login_probe` 在无密码时遇到 `password_step=True` 就直接 `existing_login_password_required`,**不发 OTP**。
   该探针对 passwordless 账号恒为 True(`/log-in/password` 兄弟页面对任何地址都带表单)。
   对照(**实测**):存活账号 14073 绕开探针后 OTP send 200 → validate 200 → `mfa/issue_challenge` 200 → `mfa/verify` 200 → session 200 → 新 AT 可用。
@@ -168,7 +168,7 @@
   所以看起来像"重登一直失败",其实是账号已被服务端停用。修复:把 `account_deactivated` 保留进错误串,恢复链据此落终态(不再重复尝试)。
 
 ### 13.3 对近期 AT-401 iCloud 账号的重登测试(**实测**)
-- 目标:DEADSCAN 中 43 个 401 账号(id 13947–14052),使用新 SDK + SO,`chatgpt_email_otp`,默认探针(修复后)。
+- 目标:DEADSCAN 中 43 个 401 账号(id 13947–14052),使用新 SDK + SO,`chongle_email_otp`,默认探针(修复后)。
 - 结果:**0/43 恢复**。
   - 28 个 `account_deactivated`(含单账号实验 14052/14049/14046/14043/14040/14013;其余在批处理中由 `mfa/verify` 或更早步骤返回 deactivated)。
   - 12 个 `existing_login_totp_secret_missing`(13966–13990 偶数号,launcher 写入的行没有 `totp_secret`,走到了 MFA 挑战但无法完成;**无法判定是否已停用**)。

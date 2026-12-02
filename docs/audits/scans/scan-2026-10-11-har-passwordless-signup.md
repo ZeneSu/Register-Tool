@@ -1,12 +1,12 @@
 # 扫描 2026-10-11：浏览器注册 HAR 与「全部卡在 email_otp」
 
-触发：用户给出一份刚录的浏览器注册 HAR（chatgpt.com，成功注册，不入库），并问「注册和重登为什么都卡在
+触发：用户给出一份刚录的浏览器注册 HAR（chongle.com，成功注册，不入库），并问「注册和重登为什么都卡在
 `email_otp`，是不是协议有问题」。HAR 只读取了请求/响应结构；cookie 已被浏览器抹掉，邮箱、验证码与 token 不在本文。
 
 ## 1. 浏览器链路（成功）
 
 1. `signin/openai?prompt=login&screen_hint=signup&login_hint=<邮箱>&auth_session_logging_id&ext-oai-did` → authorize URL
-   （带 `device_id`、`ccaps=login_methods chatgpt_login_finalizer_v1`、`auth_return_target_category=chatgpt_home`）。
+   （带 `device_id`、`ccaps=login_methods chongle_login_finalizer_v1`、`auth_return_target_category=chongle_home`）。
 2. authorize **302 → `/email-verification`**。
 3. 页面加载约 10 秒后，页面**自己** `POST /api/accounts/passwordless/send-otp`：**空体、无 content-type**、
    `openai-sentinel-token`（flow=`authorize_continue`，仅 token 无 SO）、`x-access-flow-invocation-id`、

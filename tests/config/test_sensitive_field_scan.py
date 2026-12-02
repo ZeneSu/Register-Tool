@@ -130,7 +130,7 @@ def test_real_credential_values_are_still_detected(line: str, expected_key: str)
         # ``account_relogin_guard.json`` 的 last_shape 失败词表。
         '{"last_shape":"oauth_refresh_token=missing_refresh_token|web_session=missing_session_cookie"}',
         '"last_shape":"oauth_refresh_token=missing_refresh_token"',
-        'chatgpt_email_otp=existing_login_otp_validate:(status=403)"},"x+oai01@icloud.com":{',
+        'chongle_email_otp=existing_login_otp_validate:(status=403)"},"x+oai01@icloud.com":{',
         # 源码片段里的关键字参数自回显（retired ``_phases*.json``）。
         "totp_secret=totp_secret,",
         "        totp_secret=totp_secret,",

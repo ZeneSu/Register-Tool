@@ -153,7 +153,7 @@ def test_census_marks_an_unset_qualification_lane_as_a_fallback():
 
 
 def test_census_flags_a_qualification_pool_that_reuses_the_registration_exit():
-    """The documented trap: qualification pointed at the ChatGPT-only signup pool."""
+    """The documented trap: qualification pointed at the chongle-only signup pool."""
     cred = "http://u:p@shared.example:1"
     config = {
         "proxy": {"pool": [cred], "lanes": {"payment_qualification": [cred]}},

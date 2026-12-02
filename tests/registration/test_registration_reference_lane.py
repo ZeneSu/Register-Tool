@@ -37,7 +37,7 @@ def test_preset_forces_the_lane_toggles_even_over_explicit_false_and_keeps_the_r
         "registration": {
             "reference_lane": True,
             "signin_prompt_login": False,
-            "chatgpt_bootstrap": {"enabled": False, "anonymous": True},
+            "chongle_bootstrap": {"enabled": False, "anonymous": True},
             "humanize": {"enabled": False, "factor": 0.5},
         },
         "email_registration": {"registration_mode": "passwordless", "otp_timeout": 120},
@@ -47,11 +47,11 @@ def test_preset_forces_the_lane_toggles_even_over_explicit_false_and_keeps_the_r
     registration = effective["registration"]
     for key in lane.LANE_FLAGS:
         assert registration[key] is True
-    assert registration["chatgpt_bootstrap"] == {"enabled": True, "anonymous": True, "authenticated": True}
+    assert registration["chongle_bootstrap"] == {"enabled": True, "anonymous": True, "authenticated": True}
     assert registration["humanize"] == {"enabled": True, "factor": 0.5}
     assert effective["email_registration"] == {"registration_mode": "password", "otp_timeout": 120}
     # The input must not be mutated.
-    assert config["registration"]["chatgpt_bootstrap"] == {"enabled": False, "anonymous": True}
+    assert config["registration"]["chongle_bootstrap"] == {"enabled": False, "anonymous": True}
     assert config["email_registration"]["registration_mode"] == "passwordless"
 
 
@@ -112,11 +112,11 @@ def test_pre_signin_reads_the_anonymous_set_then_providers_in_order():
 
     urls = [call.args[0] for call in workflow.runtime.session.get.call_args_list]
     assert urls == [
-        "https://chatgpt.com/backend-anon/accounts/check/v4-2023-04-27?timezone_offset_min=330",
-        "https://chatgpt.com/ces/v1/projects/oai/settings",
-        "https://chatgpt.com/backend-anon/me",
-        "https://chatgpt.com/backend-anon/checkout_pricing_config/configs/IN",
-        "https://chatgpt.com/api/auth/providers",
+        "https://chongle.com/backend-anon/accounts/check/v4-2023-04-27?timezone_offset_min=330",
+        "https://chongle.com/ces/v1/projects/oai/settings",
+        "https://chongle.com/backend-anon/me",
+        "https://chongle.com/backend-anon/checkout_pricing_config/configs/IN",
+        "https://chongle.com/api/auth/providers",
     ]
     for call in workflow.runtime.session.get.call_args_list:
         assert call.kwargs["headers"]["Referer"] == lane.LOGIN_PAGE_REFERER
@@ -218,7 +218,7 @@ def test_password_page_bundle_probe_failure_is_skipped():
 
 
 def _prepare(*, reference_navigation):
-    signin_response = Mock(status_code=200, url="https://chatgpt.com/api/auth/signin/openai")
+    signin_response = Mock(status_code=200, url="https://chongle.com/api/auth/signin/openai")
     signin_response.json.return_value = {"url": "https://auth.openai.com/api/accounts/authorize?state=state-1"}
     signin_response.headers = {}
     landing = "https://auth.openai.com/create-account/password"
@@ -235,7 +235,7 @@ def _prepare(*, reference_navigation):
             "did-1",
             "logging-1",
             "https://auth.openai.com",
-            "https://chatgpt.com",
+            "https://chongle.com",
             {},
             "csrf",
             attempts=({"name": "login_or_signup", "screen_hint": "login_or_signup", "prompt": "login"},),
@@ -247,20 +247,20 @@ def _prepare(*, reference_navigation):
 def test_signin_uses_the_login_page_referer_and_relative_callback_in_the_lane():
     call = _prepare(reference_navigation=True)
     assert "callbackUrl=%2F&" in call.kwargs["data"] or call.kwargs["data"].startswith("csrfToken=csrf&callbackUrl=%2F")
-    assert call.kwargs["headers"]["Referer"] == "https://chatgpt.com/auth/login"
+    assert call.kwargs["headers"]["Referer"] == "https://chongle.com/auth/login"
 
 
 def test_signin_default_shape_is_unchanged_outside_the_lane():
     call = _prepare(reference_navigation=False)
-    assert "callbackUrl=https%3A%2F%2Fchatgpt.com%2F" in call.kwargs["data"]
-    assert call.kwargs["headers"]["Referer"] == "https://chatgpt.com/"
+    assert "callbackUrl=https%3A%2F%2Fchongle.com%2F" in call.kwargs["data"]
+    assert call.kwargs["headers"]["Referer"] == "https://chongle.com/"
 
 
 @pytest.mark.parametrize("key", lane.LANE_FLAGS)
 def test_every_preset_flag_is_a_registered_boolean_toggle(key):
     from sms_tool.config import validate_config
 
-    validate_config({"chatgpt": {}, "registration": {key: True}})
+    validate_config({"chongle": {}, "registration": {key: True}})
 
 
 # --------------------------------------------------------------------------

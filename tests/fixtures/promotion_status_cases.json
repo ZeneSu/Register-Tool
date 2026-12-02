@@ -72,7 +72,7 @@
       "name": "subscribed_plus_with_team_trial",
       "result": {
         "ok": true,
-        "current_plan_type": "chatgptplusplan",
+        "current_plan_type": "chongleplusplan",
         "has_active_subscription": true,
         "team_trial_eligible": true
       },
@@ -85,7 +85,7 @@
       "name": "subscribed_plus",
       "result": {
         "ok": true,
-        "current_plan_type": "chatgptplusplan",
+        "current_plan_type": "chongleplusplan",
         "has_active_subscription": true
       },
       "label": "已订阅·Plus",
@@ -97,7 +97,7 @@
       "name": "subscribed_plus_gratis",
       "result": {
         "ok": true,
-        "current_plan_type": "chatgptplusplan",
+        "current_plan_type": "chongleplusplan",
         "has_active_subscription": true,
         "is_active_subscription_gratis": true
       },

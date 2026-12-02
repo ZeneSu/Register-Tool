@@ -16,7 +16,7 @@ class StorageDedupTests(unittest.TestCase):
             base64.urlsafe_b64encode(
                 json.dumps(
                     {
-                        "https://api.openai.com/auth": {"chatgpt_plan_type": plan_type},
+                        "https://api.openai.com/auth": {"chongle_plan_type": plan_type},
                     }
                 ).encode()
             )

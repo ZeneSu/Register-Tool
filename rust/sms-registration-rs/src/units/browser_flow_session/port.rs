@@ -16,7 +16,7 @@ const AUTH_STATE_MARKERS: &[&str] = &[
     "session_access_denied",
     "session_oauth_callback_failed",
     "session_token_refresh_failed",
-    "chatgpt_context_unavailable",
+    "chongle_context_unavailable",
     "profile_",
     "passwordless_otp",
     "otp_restart_state",

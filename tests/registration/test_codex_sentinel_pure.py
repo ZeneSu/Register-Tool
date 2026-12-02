@@ -122,12 +122,12 @@ class LoadCachedSentinelTests(unittest.TestCase):
 class ImportCookieHeaderTests(unittest.TestCase):
     def test_each_semicolon_separated_pair_is_imported(self):
         session = _FakeSession()
-        codex_sentinel.import_cookie_header(session, "a=1; b=2", "chatgpt.com")
+        codex_sentinel.import_cookie_header(session, "a=1; b=2", "chongle.com")
         self.assertEqual(
             session.cookies.calls,
             [
-                {"name": "a", "value": "1", "domain": "chatgpt.com", "path": "/"},
-                {"name": "b", "value": "2", "domain": "chatgpt.com", "path": "/"},
+                {"name": "a", "value": "1", "domain": "chongle.com", "path": "/"},
+                {"name": "b", "value": "2", "domain": "chongle.com", "path": "/"},
             ],
         )
 
@@ -174,7 +174,7 @@ class ImportCookieHeaderTests(unittest.TestCase):
         """``path="/"`` 是 Cloudflare cookie 能随后续所有请求带上的前提。
         收窄到某个子路径，后续请求就裸奔了。"""
         session = _FakeSession()
-        codex_sentinel.import_cookie_header(session, "cf=v1", "chatgpt.com")
+        codex_sentinel.import_cookie_header(session, "cf=v1", "chongle.com")
         self.assertEqual(session.cookies.calls[0]["path"], "/")
 
     def test_the_domain_passed_in_is_used_verbatim(self):

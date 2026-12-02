@@ -3,14 +3,14 @@
 ## 支持范围
 
 只有**最新发布标签**（`vYYYY.MM.DD`，见
-[Releases](https://github.com/2951461586/GPT-Register-Tool/releases)）接受安全修复。
+[Releases](https://github.com/2951461586/chongel-Register-Tool/releases)）接受安全修复。
 `dist/` 里的历史安装包不再回补；升级到最新标签即可获得修复。
 
 ## 报告漏洞
 
 **不要开公开 issue。** 请用 GitHub 的私密通道：
 
-- [Security advisory（推荐）](https://github.com/2951461586/GPT-Register-Tool/security/advisories/new)
+- [Security advisory（推荐）](https://github.com/2951461586/chongel-Register-Tool/security/advisories/new)
 - 或者邮件到仓库所有者的 GitHub 公开邮箱（见 profile 页）。
 
 请在报告里带上：
@@ -29,10 +29,10 @@ security advisory）。
 ## 本仓库的已知边界（不是漏洞）
 
 以下都是**设计如此**，报告前请先看
-[`docs/CONTEXT.md`](https://github.com/2951461586/GPT-Register-Tool/blob/main/docs/CONTEXT.md)
+[`docs/CONTEXT.md`](https://github.com/2951461586/chongel-Register-Tool/blob/main/docs/CONTEXT.md)
 与 `docs/current/` 下的对应文档：
 
-- **运行数据落在仓库外**：`%LOCALAPPDATA%\GPTRegisterTool\config` 里的
+- **运行数据落在仓库外**：`%LOCALAPPDATA%\chongelRegisterTool\config` 里的
   `proxy.json` / `runtime.json` / `payment.json` / `mailbox_tokens.txt` 是你的本机文件，
   被 `.gitignore` 与发布载荷扫描双重排除。它们**不在**仓库里，也不随安装包发布。
 - **安装包内含 CPython**：`runtime/python` 是 `scripts/stage_python_runtime.ps1` 按

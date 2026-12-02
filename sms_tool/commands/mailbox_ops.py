@@ -146,8 +146,8 @@ def gmail_send(args: Any) -> None:
     recipients = args.gmail_send_to or ""
     if args.gmail_send_self or not str(recipients or "").strip():
         recipients = mailbox.email
-    subject = args.gmail_send_subject or "GPT-Register-Tool Gmail test"
-    body = args.gmail_send_body or "This is a Gmail test message sent by GPT-Register-Tool."
+    subject = args.gmail_send_subject or "chongel-Register-Tool Gmail test"
+    body = args.gmail_send_body or "This is a Gmail test message sent by chongel-Register-Tool."
     try:
         with contextlib.redirect_stdout(sys.stderr):
             result = send_gmail_message(

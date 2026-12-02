@@ -95,9 +95,9 @@ def _prime_and_fetch_csrf(workflow):
                     s.session,
                     "get",
                     f"{s.chat_base}/",
-                    label="ChatGPT prime",
+                    label="chongle prime",
                     headers={
-                        **r.chatgpt_headers(
+                        **r.chongle_headers(
                             s.device_id,
                             session_id=s.session_logging_id,
                             flow_invocation_id=s.flow_invocation_id,
@@ -196,6 +196,6 @@ def auth_flow(workflow) -> None:
         workflow._abort(f"registration_rate_limited:retry_after={retry_after:.0f}s")
     if not s.signup_state.get("ok"):
         workflow._abort(f"signup_auth_state:{json.dumps(s.signup_state, ensure_ascii=False)[:300]}")
-    if r._is_chatgpt_auth_login_landing(s.signup_state.get("url", "")):
-        workflow._abort("signup_auth_state:redirected_to_chatgpt_login")
+    if r._is_chongle_auth_login_landing(s.signup_state.get("url", "")):
+        workflow._abort("signup_auth_state:redirected_to_chongle_login")
     workflow._persist_checkpoint("auth_flow")

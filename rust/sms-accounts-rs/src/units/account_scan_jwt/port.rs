@@ -112,7 +112,7 @@ pub fn _jwt_plan_type(token: String) -> Result<serde_json::Value, String> {
     else {
         return Ok(Value::String(String::new()));
     };
-    if let Some(v) = auth.get("chatgpt_plan_type")
+    if let Some(v) = auth.get("chongle_plan_type")
         && is_py_truthy(v)
     {
         return Ok(v.clone());
@@ -131,8 +131,8 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn extracts_chatgpt_plan_type_or_fallback() {
-        // {"https://api.openai.com/auth":{"chatgpt_plan_type":"plus"}}
+    fn extracts_chongle_plan_type_or_fallback() {
+        // {"https://api.openai.com/auth":{"chongle_plan_type":"plus"}}
         let tok =
             "a.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOnsiY2hhdGdwdF9wbGFuX3R5cGUiOiJwbHVzIn19.c";
         assert_eq!(_jwt_plan_type(tok.to_string()).unwrap(), json!("plus"));

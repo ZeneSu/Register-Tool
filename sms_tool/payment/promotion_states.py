@@ -23,7 +23,7 @@ PROMOTION_STATE_UNKNOWN = "unknown"
 # fallback for records written before ``promotion_state`` existed.
 AUTH_INVALID_LABEL = "AT失效"
 
-# Canonical ChatGPT Team 5-seat 1-month-free promo campaign id. Single owner:
+# Canonical chongle Team 5-seat 1-month-free promo campaign id. Single owner:
 # shared across account_promotion (read-only coupon probe), checkout_contract,
 # and pay_link/team_trial (hosted checkout link extraction).
 TEAM_TRIAL_CAMPAIGN_ID = "team-1-month-free"

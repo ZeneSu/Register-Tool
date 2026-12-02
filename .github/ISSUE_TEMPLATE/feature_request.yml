@@ -12,7 +12,7 @@ body:
         先确认它不是已知限制（`docs/current/faq.md`：无试用、iCloud 取码、
         passwordless 不设密码、2FA 无 UI 入口、提链风控）。
         动手前建议先读 [架构总览](https://github.com/2951461586/
-        GPT-Register-Tool/blob/main/docs/architecture.md)。
+        chongel-Register-Tool/blob/main/docs/architecture.md)。
 
   - type: dropdown
     id: layer

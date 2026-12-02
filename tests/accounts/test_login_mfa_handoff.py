@@ -5,7 +5,7 @@ session cookie could no longer mint a token):
 
     password verify      -> 200
     password continue    -> 200  https://auth.openai.com/mfa-challenge/<id>
-    password landing     -> 200  https://chatgpt.com/
+    password landing     -> 200  https://chongle.com/
     auth session         -> 200  (no access token)
 
 The login *did* reach the challenge, and the TOTP step silently skipped it, so

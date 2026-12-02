@@ -13,7 +13,7 @@ from sms_tool.desktop import read as desktop_read
 
 def _make_jwt(plan_type: str) -> str:
     header = base64.urlsafe_b64encode(b'{"alg":"none"}').rstrip(b"=").decode("ascii")
-    payload_bytes = json.dumps({"https://api.openai.com/auth": {"chatgpt_plan_type": plan_type}}).encode("utf-8")
+    payload_bytes = json.dumps({"https://api.openai.com/auth": {"chongle_plan_type": plan_type}}).encode("utf-8")
     payload = base64.urlsafe_b64encode(payload_bytes).rstrip(b"=").decode("ascii")
     return f"{header}.{payload}.sig"
 

@@ -1,6 +1,6 @@
 {
   "//": [
-    "Pyright configuration for GPT-Register-Tool.",
+    "Pyright configuration for chongel-Register-Tool.",
     "",
     "Pyright has no per-directory rule overrides (an `overrides` block is not a",
     "recognised setting), so the split this repo actually relies on is:",

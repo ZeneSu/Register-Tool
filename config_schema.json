@@ -12,7 +12,7 @@
     "output": "runtime",
     "account_health": "runtime",
     "registration": "runtime",
-    "chatgpt": "runtime",
+    "chongle": "runtime",
     "payment_qualification": "runtime",
     "email_registration": "runtime",
     "codex_oauth": "runtime",

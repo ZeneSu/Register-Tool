@@ -34,7 +34,7 @@ def test_existing_login_totp_issues_and_verifies_challenge():
     with (
         patch("pyotp.TOTP") as totp,
         patch.object(auth_flow.deps, "request_with_retry", side_effect=[issue, verify]) as request,
-        patch.object(auth_flow.deps, "_json_or_raw", return_value={"continue_url": "https://chatgpt.com/"}),
+        patch.object(auth_flow.deps, "_json_or_raw", return_value={"continue_url": "https://chongle.com/"}),
     ):
         totp.return_value.now.return_value = "123456"
         result = registration._complete_existing_login_totp(
@@ -67,9 +67,9 @@ def test_existing_login_uses_fresh_authorize_sentinel_for_otp_steps():
     # patched to return the authorize URL for every call, so the csrf read
     # yields no token and the lane falls back to the ``csrf_token`` argument --
     # which is what this test has always exercised.
-    prime = Mock(status_code=200, headers={}, url="https://chatgpt.com/")
-    csrf = Mock(status_code=200, headers={}, url="https://chatgpt.com/api/auth/csrf")
-    signin = Mock(status_code=200, headers={}, url="https://chatgpt.com/api/auth/signin/openai")
+    prime = Mock(status_code=200, headers={}, url="https://chongle.com/")
+    csrf = Mock(status_code=200, headers={}, url="https://chongle.com/api/auth/csrf")
+    signin = Mock(status_code=200, headers={}, url="https://chongle.com/api/auth/signin/openai")
     authorize = Mock(status_code=200, headers={}, url="https://auth.openai.com/email-verification")
     continued = Mock(status_code=200, headers={}, url="https://auth.openai.com/email-verification")
     follow = Mock(status_code=200, headers={}, url="https://auth.openai.com/email-verification")
@@ -106,7 +106,7 @@ def test_existing_login_uses_fresh_authorize_sentinel_for_otp_steps():
             did="device-id",
             session_logging_id="logging-id",
             auth_base="https://auth.openai.com",
-            chat_base="https://chatgpt.com",
+            chat_base="https://chongle.com",
             base_headers={"User-Agent": "test"},
             csrf_token="csrf",
             sentinel_token="stale-token",

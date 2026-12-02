@@ -22,7 +22,7 @@ public sealed class UpdateCheckerTests
     private const string NewerReleaseJson = """
         {
           "tag_name": "v2099.01.01",
-          "html_url": "https://github.com/2951461586/GPT-Register-Tool/releases/tag/v2099.01.01",
+          "html_url": "https://github.com/2951461586/chongel-Register-Tool/releases/tag/v2099.01.01",
           "published_at": "2099-01-01T10:00:00Z",
           "name": "v2099.01.01"
         }
@@ -56,7 +56,7 @@ public sealed class UpdateCheckerTests
 
         Assert.True(result.Succeeded, result.Error);
         Assert.Equal("2099.01.01", result.LatestVersion);
-        Assert.Equal("https://github.com/2951461586/GPT-Register-Tool/releases/tag/v2099.01.01", result.ReleaseUrl);
+        Assert.Equal("https://github.com/2951461586/chongel-Register-Tool/releases/tag/v2099.01.01", result.ReleaseUrl);
         Assert.Equal("2099-01-01T10:00:00Z", result.PublishedAt);
         // Compared against whatever this build stamps, so the assertion stays
         // true for a dev build (0.0.0) and for a stamped release.
@@ -498,7 +498,7 @@ public sealed class ReleaseFeedTests
             // survive a shared egress address.
             Assert.Equal("W/\"v1\"", handler.RequestHeaders["If-None-Match"]);
             Assert.Equal("Bearer fixture-token", handler.RequestHeaders["Authorization"]);
-            Assert.Contains("GPT-Register-Tool/", handler.RequestHeaders["User-Agent"], StringComparison.Ordinal);
+            Assert.Contains("chongel-Register-Tool/", handler.RequestHeaders["User-Agent"], StringComparison.Ordinal);
             Assert.Contains("application/vnd.github+json", handler.RequestHeaders["Accept"], StringComparison.Ordinal);
         }
         finally

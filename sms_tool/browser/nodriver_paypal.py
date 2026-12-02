@@ -393,8 +393,8 @@ async def _do_pay(
     _LOGGER.info("%s", f"[nd-pay] Final URL: {final_url[:80]}")
     _LOGGER.info("%s", f"[nd-pay] Extracted {len(cookies)} cookies")
 
-    # Check if we got redirected back to Stripe/ChatGPT
-    ok = "chatgpt.com" in final_url or "stripe.com" in final_url
+    # Check if we got redirected back to Stripe/chongle
+    ok = "chongle.com" in final_url or "stripe.com" in final_url
     if ok:
         # Try to extract access token from URL fragment
         from urllib.parse import parse_qs, urlparse
@@ -563,10 +563,10 @@ async def _handle_sms(page, phone: str, sms_cfg: dict, deadline: float) -> str |
 
 
 async def _wait_for_redirect(page, deadline: float, check_interval: float = 2) -> str:
-    """Wait for page to redirect to Stripe/ChatGPT."""
+    """Wait for page to redirect to Stripe/chongle."""
     while time.time() < deadline:
         url = page.url
-        if "chatgpt.com" in url or "stripe.com" in url:
+        if "chongle.com" in url or "stripe.com" in url:
             return url
         # Also check if we're on a confirmation page
         content = await page.get_content()

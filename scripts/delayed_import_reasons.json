@@ -254,7 +254,7 @@
     },
     "sms_tool/registration/protocol_helpers.py -> sms_tool.proxy.bridge": {
       "reason": "deferred",
-      "why": "Two-hop proxy chaining (2026-11-24): the local asyncio SOCKS5 bridge is imported only when GPT_PROXY_CHAIN_HOP / PROXY_CHAIN_HOP is explicitly configured, keeping normal registration runs free of the bridge stack."
+      "why": "Two-hop proxy chaining (2026-11-24): the local asyncio SOCKS5 bridge is imported only when chongle_PROXY_CHAIN_HOP / PROXY_CHAIN_HOP is explicitly configured, keeping normal registration runs free of the bridge stack."
     },
     "sms_tool/registration/protocol_helpers.py -> sms_tool.transport": {
       "reason": "deferred",

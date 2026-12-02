@@ -22,7 +22,7 @@ Limitations (reported, not guessed)
 * A network/transport failure is ``unknown`` with an ``error`` field: "not
   probed" and "registered" are different answers and are never conflated.
 
-The reference implementation (``gpt-reg-review`` ``registration/probe.py``)
+The reference implementation (``chongle-reg-review`` ``registration/probe.py``)
 posts the continue step and accepts the possible OTP; this project keeps the
 read-only boundary and reports the ambiguous landing instead.
 """
@@ -79,18 +79,18 @@ def classify_registration_landing(
         if normalized_mode:
             return STATUS_REGISTERED, normalized_mode
         return STATUS_UNKNOWN, "email_verification_without_mode"
-    if steps._is_chatgpt_auth_login_landing(url):
-        return STATUS_UNKNOWN, "chatgpt_auth_login_landing"
+    if steps._is_chongle_auth_login_landing(url):
+        return STATUS_UNKNOWN, "chongle_auth_login_landing"
     if normalized_page_type:
         return STATUS_UNKNOWN, f"unclassified_page_type:{normalized_page_type}"
     return STATUS_UNKNOWN, "unclassified_landing"
 
 
 def _seed_device_cookie(session: Any, device_id: str) -> None:
-    """Bind ``oai-did`` on the probe session (both ChatGPT and OpenAI domains)."""
+    """Bind ``oai-did`` on the probe session (both chongle and OpenAI domains)."""
     if not device_id:
         return
-    for domain in (".openai.com", "chatgpt.com"):
+    for domain in (".openai.com", "chongle.com"):
         try:
             session.cookies.set("oai-did", device_id, domain=domain, path="/")
         except Exception:  # broad-except: compat
@@ -236,13 +236,13 @@ def probe_registration(
     # ``Mapping``, not ``dict``: the default branch returns
     # ``current_config_data()``, whose tree is frozen into ``mappingproxy``
     # (``config._freeze``) -- a ``dict`` check silently dropped the configured
-    # ``chatgpt.auth_base_url`` / ``chat_base_url`` and used the hard-coded
+    # ``chongle.auth_base_url`` / ``chat_base_url`` and used the hard-coded
     # endpoints instead (2026-10-07 P1-D class).
     merged = config if isinstance(config, Mapping) else config_module.current_config_data()
-    _raw_chatgpt_cfg: object = merged.get("chatgpt") if isinstance(merged, Mapping) else {}
-    chatgpt_cfg = _raw_chatgpt_cfg if isinstance(_raw_chatgpt_cfg, Mapping) else {}
-    chat_base = str(chatgpt_cfg.get("chat_base_url") or endpoints.CHATGPT_BASE).rstrip("/")
-    auth_base = str(chatgpt_cfg.get("auth_base_url") or endpoints.AUTH_BASE).rstrip("/")
+    _raw_chongle_cfg: object = merged.get("chongle") if isinstance(merged, Mapping) else {}
+    chongle_cfg = _raw_chongle_cfg if isinstance(_raw_chongle_cfg, Mapping) else {}
+    chat_base = str(chongle_cfg.get("chat_base_url") or endpoints.chongle_BASE).rstrip("/")
+    auth_base = str(chongle_cfg.get("auth_base_url") or endpoints.AUTH_BASE).rstrip("/")
 
     resolved_device_id = str(device_id or "").strip() or str(uuid.uuid4())
     session_logging_id = str(uuid.uuid4())

@@ -339,7 +339,7 @@ Rule 19 说「同名不构成重复，直到 AST 证明」；本轮补了一句 
 | 文件 | 行的执行证据 | 判据 |
 |---|---|---|
 | `scripts/cmp_index_wt.py` | 26 行，`hashlib.md5` 比对 index vs 工作树，`FILES` 是硬编码的 5 个文件 | 已被 `git diff` 完全取代 |
-| `scripts/extract_history_secrets.py` | `OUT = r'F:\epsoft\GPT-Register-Tool\runtime\_filter_repo_work\replacements.txt'` | 硬编码本机绝对路径 + 输入目录不存在 |
+| `scripts/extract_history_secrets.py` | `OUT = r'F:\epsoft\chongel-Register-Tool\runtime\_filter_repo_work\replacements.txt'` | 硬编码本机绝对路径 + 输入目录不存在 |
 | `scripts/filter_replacements.py` | `SRC` / `DST` 同样是硬编码绝对路径 | 同上，且被删的前者是其上游 |
 | `scripts/fix_hardcoded_token.py` | `TARGET = r'F:\epsoft\...\scripts\_diag_roxy_egress.py'` | **一次性修复已生效**：目标文件现在已是 `os.environ.get("ROXY_API_TOKEN", "")` |
 

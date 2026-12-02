@@ -73,20 +73,20 @@ def test_agent_identity_jwt_rust_matches_python_fallback(monkeypatch: pytest.Mon
         pytest.skip("agent-identity-jwt-rs native extension not built in this environment")
 
     samples = [
-        _make_jwt({"https://api.openai.com/auth": {"chatgpt_user_id": "user-111"}, "sub": "auth0|1"}),
+        _make_jwt({"https://api.openai.com/auth": {"chongle_user_id": "user-111"}, "sub": "auth0|1"}),
         _make_jwt({"https://api.openai.com/auth": {"user_id": "  user-222  "}, "sub": "auth0|2"}),
         _make_jwt({"sub": "auth0|333", "exp": 1900000000}),
-        _make_jwt({"https://api.openai.com/auth": {"chatgpt_user_id": ""}, "sub": ""}),
+        _make_jwt({"https://api.openai.com/auth": {"chongle_user_id": ""}, "sub": ""}),
         "not-a-jwt",
         "a.!!!bad!!!.c",
         "",
     ]
     rust_claims = [agent_identity._jwt_claims(t) for t in samples]
-    rust_uid = [agent_identity._chatgpt_user_id(t) for t in samples]
+    rust_uid = [agent_identity._chongle_user_id(t) for t in samples]
     monkeypatch.setattr(agent_identity, "_NATIVE_JWT_CLAIMS", None)
-    monkeypatch.setattr(agent_identity, "_NATIVE_CHATGPT_USER_ID", None)
+    monkeypatch.setattr(agent_identity, "_NATIVE_chongle_USER_ID", None)
     py_claims = [agent_identity._jwt_claims(t) for t in samples]
-    py_uid = [agent_identity._chatgpt_user_id(t) for t in samples]
+    py_uid = [agent_identity._chongle_user_id(t) for t in samples]
     assert rust_claims == py_claims
     assert rust_uid == py_uid
 
@@ -104,7 +104,7 @@ def test_codex_oauth_jwt_and_safe_url_rust_matches_python_fallback(monkeypatch: 
     ]
     url_samples = [
         "https://auth.openai.com/oauth/authorize?client_id=abc&state=secret#frag",
-        "https://chatgpt.com/api/auth/callback/openai;p=1?code=xyz",
+        "https://chongle.com/api/auth/callback/openai;p=1?code=xyz",
         "http://localhost:1455/auth/callback?code=123&state=456",
         "/relative/path?token=abc",
         "https://[invalid-ipv6/path?a=1",

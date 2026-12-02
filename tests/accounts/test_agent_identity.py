@@ -27,9 +27,9 @@ class AgentIdentityTests(unittest.TestCase):
             {
                 "exp": int(time.time()) + 3600,
                 "https://api.openai.com/auth": {
-                    "chatgpt_account_id": "acct-free",
-                    "chatgpt_user_id": "user-free",
-                    "chatgpt_plan_type": "free",
+                    "chongle_account_id": "acct-free",
+                    "chongle_user_id": "user-free",
+                    "chongle_plan_type": "free",
                 },
                 "https://api.openai.com/profile": {"email": "free@example.com"},
             }
@@ -81,7 +81,7 @@ class AgentIdentityTests(unittest.TestCase):
                 "agent_runtime_id": "runtime-free",
                 "agent_private_key": base64.b64encode(private_der).decode("ascii"),
                 "account_id": "acct-free",
-                "chatgpt_user_id": "user-free",
+                "chongle_user_id": "user-free",
                 "email": "free@example.com",
                 "plan_type": "free",
                 "task_id": "must-not-be-exported",
@@ -105,7 +105,7 @@ class AgentIdentityTests(unittest.TestCase):
                 "agent_runtime_id": "runtime-new",
                 "agent_private_key": "private-key",
                 "account_id": "acct-free",
-                "chatgpt_user_id": "user-free",
+                "chongle_user_id": "user-free",
                 "email": "free@example.com",
                 "plan_type": "free",
             },
@@ -145,7 +145,7 @@ class AgentIdentityTests(unittest.TestCase):
                 "agent_runtime_id": "runtime-stale",
                 "agent_private_key": "private-stale",
                 "account_id": "acct-free",
-                "chatgpt_user_id": "user-free",
+                "chongle_user_id": "user-free",
                 "email": "free@example.com",
                 "plan_type": "free",
             },
@@ -189,7 +189,7 @@ class AgentIdentityTests(unittest.TestCase):
                 "agent_runtime_id": "runtime-encrypted",
                 "agent_private_key": base64.b64encode(private_der).decode("ascii"),
                 "account_id": "acct-free",
-                "chatgpt_user_id": "user-free",
+                "chongle_user_id": "user-free",
             },
         }
 
@@ -219,7 +219,7 @@ class AgentIdentityTests(unittest.TestCase):
                 "agent_runtime_id": "runtime-assertion",
                 "agent_private_key": base64.b64encode(private_der).decode("ascii"),
                 "account_id": "acct-free",
-                "chatgpt_user_id": "user-free",
+                "chongle_user_id": "user-free",
                 "task_id": "task-assertion",
             },
         }
@@ -261,7 +261,7 @@ class AgentIdentityTests(unittest.TestCase):
                 "agent_runtime_id": "runtime-probe",
                 "agent_private_key": base64.b64encode(private_der).decode("ascii"),
                 "account_id": "acct-free",
-                "chatgpt_user_id": "user-free",
+                "chongle_user_id": "user-free",
             },
         }
 
@@ -297,7 +297,7 @@ class AgentIdentityTests(unittest.TestCase):
                 "agent_runtime_id": "runtime-probe",
                 "agent_private_key": base64.b64encode(private_der).decode("ascii"),
                 "account_id": "acct-free",
-                "chatgpt_user_id": "user-free",
+                "chongle_user_id": "user-free",
                 "task_id": "task-probe",
             },
         }
@@ -322,10 +322,10 @@ class AgentIdentityTests(unittest.TestCase):
         self.assertEqual(result["error"], "agent_identity_probe_http_400")
         self.assertEqual(result["message"], "invalid reasoning summary")
 
-    def test_rebuild_uses_codex_rt_then_chatgpt_session_before_stored_at(self):
+    def test_rebuild_uses_codex_rt_then_chongle_session_before_stored_at(self):
         source = {"email": "free@example.com", "access_token": "stored.at.token"}
         codex_source = {"email": "free@example.com", "access_token": "codex.rt.token"}
-        session_source = {"email": "free@example.com", "access_token": "chatgpt.session.token"}
+        session_source = {"email": "free@example.com", "access_token": "chongle.session.token"}
         identity = {
             "auth_mode": "agent_identity",
             "agent_identity": {"email": "free@example.com", "agent_runtime_id": "runtime-new"},
@@ -335,7 +335,7 @@ class AgentIdentityTests(unittest.TestCase):
             token = candidate["access_token"]
             if token == "codex.rt.token":
                 return {"ok": False, "error": "agent_registration_http_401"}
-            if token == "chatgpt.session.token":
+            if token == "chongle.session.token":
                 return {"ok": True, "data": identity}
             self.fail("stored AT must not be attempted after session succeeds")
 
@@ -343,7 +343,7 @@ class AgentIdentityTests(unittest.TestCase):
             patch.object(agent_identity, "_refresh_agent_identity_codex_rt", return_value=(codex_source, "")),
             patch.object(
                 agent_identity,
-                "_refresh_agent_identity_chatgpt_session",
+                "_refresh_agent_identity_chongle_session",
                 return_value=(session_source, "session.json", ""),
             ),
             patch.object(agent_identity, "create_agent_identity", side_effect=create) as created,
@@ -356,8 +356,8 @@ class AgentIdentityTests(unittest.TestCase):
             result = agent_identity.rebuild_agent_identity(source_data=source)
 
         self.assertTrue(result["ok"])
-        self.assertEqual(result["token_source"], "chatgpt_session")
-        self.assertEqual([item["source"] for item in result["attempts"]], ["codex_rt", "chatgpt_session"])
+        self.assertEqual(result["token_source"], "chongle_session")
+        self.assertEqual([item["source"] for item in result["attempts"]], ["codex_rt", "chongle_session"])
         self.assertEqual(created.call_count, 2)
 
     def test_auto_mode_prefers_agent_identity_for_free_account(self):
@@ -367,7 +367,7 @@ class AgentIdentityTests(unittest.TestCase):
                 "agent_runtime_id": "runtime-free",
                 "agent_private_key": "private-key",
                 "account_id": "acct-free",
-                "chatgpt_user_id": "user-free",
+                "chongle_user_id": "user-free",
                 "email": "free@example.com",
                 "plan_type": "free",
             },
@@ -459,7 +459,7 @@ class AgentIdentityTests(unittest.TestCase):
                 "agent_runtime_id": "runtime-free",
                 "agent_private_key": "private-key",
                 "account_id": "acct-free",
-                "chatgpt_user_id": "user-free",
+                "chongle_user_id": "user-free",
                 "email": "free@example.com",
             },
         }

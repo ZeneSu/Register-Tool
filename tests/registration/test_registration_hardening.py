@@ -106,7 +106,7 @@ def test_totp_uses_configured_origin_for_both_requests():
     for call in page.evaluate.call_args_list:
         script, args = call.args
         assert args[0].startswith("https://chat.example/backend-api/")
-        assert "https://chatgpt.com" not in script
+        assert "https://chongle.com" not in script
 
 
 def test_totp_requests_carry_an_in_page_deadline():

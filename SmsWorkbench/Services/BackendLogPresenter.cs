@@ -122,7 +122,7 @@ namespace SmsWorkbench.Services
                 return null;
 
             Match batchHeader = Regex.Match(
-                body, @"^ChatGPT Email Batch Registration - (\d+) accounts?$");
+                body, @"^chongle Email Batch Registration - (\d+) accounts?$");
             if (batchHeader.Success)
                 return $"── 批量注册开始 · 共 {batchHeader.Groups[1].Value} 个账号 ──";
 

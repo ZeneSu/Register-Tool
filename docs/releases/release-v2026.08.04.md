@@ -11,11 +11,11 @@ repository cleanup and release boundaries.
 - Moved deterministic WPF payment command planning and backend-result
   presentation into `ProtocolPaymentExecution.cs`; `MainWindow.Payment.cs`
   remains responsible for control state and invocation.
-- Kept ChatGPT Checkout/Stripe-init request and response normalization in
+- Kept chongle Checkout/Stripe-init request and response normalization in
   `payment/checkout_contract.py`, with side-effect-limited capability probing in
   `payment/capability.py`.
 - Kept GoPay, GCash, and GrabPay behind one shared wallet provider/transport
-  adapter. This GoPay implementation is a ChatGPT Checkout wallet adapter and
+  adapter. This GoPay implementation is a chongle Checkout wallet adapter and
   does not restore the retired gRPC, ADB, phone, or balance service.
 - Kept PayPal merchant-return reconciliation in a separate API so link
   extraction retains its existing interface and persistence semantics.
@@ -55,7 +55,7 @@ repository cleanup and release boundaries.
 
 - `python -m pytest -q`
 - `python -m compileall -q sms_tool services/protocol-payment`
-- `dotnet test GPTRegisterTool.slnx -c Release --nologo`
+- `dotnet test chongelRegisterTool.slnx -c Release --nologo`
 - Parse `config.example.json` as JSON and run `git diff --check`.
 - Build all Windows assets once with
   `scripts/build_installer.ps1 -Version v2026.08.04` and verify the generated

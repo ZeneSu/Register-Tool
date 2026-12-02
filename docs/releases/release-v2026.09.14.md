@@ -123,7 +123,7 @@ Python 消费方**，改它是 no-op。
   （170.67s，0 failed）。新增：L1–L4 行为用例 15 条、failure_registry 分类优先序
   5 条、代理池 HTTP 上游与 `proxy_entry` scheme 往返、文档指针刷新与漂移守卫、
   HTTP 重试覆盖 AST 门禁、非 ASCII 脚本 BOM 门禁 4 条、constraints 合法性门禁 3 条。
-- .NET：`dotnet test GPTRegisterTool.slnx -c Release` — 386 passed / 0 failed
+- .NET：`dotnet test chongelRegisterTool.slnx -c Release` — 386 passed / 0 failed
   （本版未改 C#，沿用 v2026.09.13 基线）。
 - 构建：WPF 完整重建 0 error（`dist/net10/SmsWorkbench.exe`，37 个 DLL）；
   安装包 payload 扫描通过（482 文件），复算 SHA-256 与清单逐字节一致。

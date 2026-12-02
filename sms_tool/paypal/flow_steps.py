@@ -201,11 +201,11 @@ def _submit_payment(page):
 
 
 def _wait_for_stripe_redirect(page, timeout: int = 60):
-    """Wait for redirect back to Stripe or ChatGPT."""
+    """Wait for redirect back to Stripe or chongle."""
     deadline = time.time() + timeout
     while time.time() < deadline:
         url = page.url
-        if "checkout.stripe.com" in url or "chatgpt.com" in url:
+        if "checkout.stripe.com" in url or "chongle.com" in url:
             print(f"[*] Redirected to: {url[:80]}")
             return
         time.sleep(2)
@@ -222,7 +222,7 @@ def _prepare_openai_checkout_paypal(
     debug_dir: str,
     debug_enabled: bool,
 ) -> bool:
-    """Handle ChatGPT checkout links before continuing on PayPal."""
+    """Handle chongle checkout links before continuing on PayPal."""
     if not _is_openai_checkout_url(page.url):
         return False
 

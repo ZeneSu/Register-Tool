@@ -125,7 +125,7 @@ PROVIDER_PREFIXES: tuple[str, ...] = (
     "sms_tool.transport.fingerprint_pool",
     "sms_tool.browser.captcha_solver",
     "sms_tool.browser.nodriver_captcha",
-    "sms_tool.registration.chatgpt_bootstrap",
+    "sms_tool.registration.chongle_bootstrap",
     "sms_tool.transport.page_truth",
     "sms_tool.kernel.humanize",
 )

@@ -2,7 +2,7 @@
 
 Covers `tls-fingerprint-rs`, `session-builder-rs`, `account-lifecycle-rs`,
 `nexsms-phone-rs`, `qualification-parse-rs`, and the expanded
-`account-identity-rs` surface (`chatgpt_account_id_from_token`), asserting
+`account-identity-rs` surface (`chongle_account_id_from_token`), asserting
 identical outputs between the compiled PyO3 fast path and the pure-Python
 fallback.
 """
@@ -129,15 +129,15 @@ def test_account_identity_wave9_jwt_matches_python_fallback(monkeypatch: pytest.
         pytest.skip("account-identity-rs native extension not built in this environment")
 
     samples = [
-        _make_jwt({"https://api.openai.com/auth": {"chatgpt_account_id": "acct-111"}, "sub": "u1"}),
-        _make_jwt({"https://api.openai.com/auth": {"chatgptAccountId": "  acct-222  "}}),
-        _make_jwt({"https://api.openai.com/auth": {"chatgpt_account_id": "   "}, "chatgpt_account_id": "acct-333"}),
-        _make_jwt({"chatgptAccountId": "acct-444"}),
+        _make_jwt({"https://api.openai.com/auth": {"chongle_account_id": "acct-111"}, "sub": "u1"}),
+        _make_jwt({"https://api.openai.com/auth": {"chongleAccountId": "  acct-222  "}}),
+        _make_jwt({"https://api.openai.com/auth": {"chongle_account_id": "   "}, "chongle_account_id": "acct-333"}),
+        _make_jwt({"chongleAccountId": "acct-444"}),
         "not-a-jwt",
         "a.!!!bad!!!.c",
         "",
     ]
-    rust_out = [account_identity.chatgpt_account_id_from_token(tok) for tok in samples]
-    monkeypatch.setattr(account_identity, "_NATIVE_CHATGPT_ACCOUNT_ID_FROM_TOKEN", None)
-    py_out = [account_identity.chatgpt_account_id_from_token(tok) for tok in samples]
+    rust_out = [account_identity.chongle_account_id_from_token(tok) for tok in samples]
+    monkeypatch.setattr(account_identity, "_NATIVE_chongle_ACCOUNT_ID_FROM_TOKEN", None)
+    py_out = [account_identity.chongle_account_id_from_token(tok) for tok in samples]
     assert rust_out == py_out

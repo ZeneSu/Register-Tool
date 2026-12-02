@@ -2,7 +2,7 @@
 
 This module is the browser-path counterpart of :mod:`fingerprint_pool`
 (which only serves the protocol / curl_cffi registration path).  It mirrors
-the approach used by ``turb-gpt-free-register`` (``config/browser.py`` +
+the approach used by ``turb-chongle-free-register`` (``config/browser.py`` +
 ``core/session.py``):
 
 1. **Browser profile rotation pool** (``BROWSER_PROFILE_POOL``) — a list of
@@ -410,7 +410,7 @@ def detect_proxy_exit_geo(
 # default (``REJECT_CLOUD_PROXY = False``).
 REJECT_CLOUD_PROXY = False
 
-# Keyword list taken from turb-gpt-free-register ``config/browser.py``.  Kept
+# Keyword list taken from turb-chongle-free-register ``config/browser.py``.  Kept
 # verbatim for traceability.  The generic tails ("hosting", "server", "cloud")
 # can false-positive on some ISP org strings, which is acceptable only because
 # this is diagnostic: enabling it logs a warning, it never blocks a run.
@@ -529,14 +529,14 @@ def build_browser_environment(
 # ---------------------------------------------------------------------------
 # Profile consistency self-check
 # ---------------------------------------------------------------------------
-# Mirrors turb-gpt-free-register's ``validate_browser_profile`` (config/browser.py)
-# and aBaiFreeGPT's ``ProtocolEnvironmentProfile.validate()``.  The browser path
+# Mirrors turb-chongle-free-register's ``validate_browser_profile`` (config/browser.py)
+# and aBaiFreechongle's ``ProtocolEnvironmentProfile.validate()``.  The browser path
 # deliberately does NOT own the UA / client-hints / platform — the anti-detect
 # provider (Roxy, Cloak, Camoufox) does — so turb's UA/Client-Hints cross-checks
 # are intentionally skipped here.  Every field the browser path actually emits is
 # verified instead.
 #
-# Plausible ranges follow aBaiFreeGPT: screen 640..7680 x 480..4320,
+# Plausible ranges follow aBaiFreechongle: screen 640..7680 x 480..4320,
 # hardware_concurrency 1..128.
 _SCREEN_WIDTH_RANGE = (640, 7680)
 _SCREEN_HEIGHT_RANGE = (480, 4320)
@@ -597,7 +597,7 @@ def validate_browser_profile(profile: Any) -> list[str]:
     elif "/" not in timezone:
         issues.append(f"timezone_iana {timezone!r} is not an IANA name (expected Area/City)")
 
-    # aBaiFreeGPT: hardware_concurrency must be a curated constant (never
+    # aBaiFreechongle: hardware_concurrency must be a curated constant (never
     # os.cpu_count()) and must sit inside a plausible range.
     issues.extend(_range_issue(profile, "screen_width", _SCREEN_WIDTH_RANGE))
     issues.extend(_range_issue(profile, "screen_height", _SCREEN_HEIGHT_RANGE))

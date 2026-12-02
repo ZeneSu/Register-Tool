@@ -123,7 +123,7 @@ def acknowledged_lane_overlaps(config: Mapping[str, Any] | None) -> frozenset[st
 
     ``proxy.allow_lane_overlap`` (a list of lane names, or a mapping of lane ->
     reason). Empty by default, because the overlap is a real hazard: a
-    qualification exit that is the ChatGPT signup pool cannot be probed for
+    qualification exit that is the chongle signup pool cannot be probed for
     Stripe reachability, and a reused mailbox exit ties the OTP lane's fate to
     the registration lane's.
 
@@ -224,7 +224,7 @@ def resolve_payment_qualification(config: Mapping[str, Any] | None) -> list[str]
 
     Empty means "no dedicated exit", which is a real state: the batch then falls
     back to the promotion lane and, because such exits are typically
-    ChatGPT-only, aborts with ``stripe_unreachable`` before creating a Checkout.
+    chongle-only, aborts with ``stripe_unreachable`` before creating a Checkout.
     """
     canonical = canonical_lane_pool(config, QUALIFICATION)
     if canonical:

@@ -40,7 +40,7 @@
       "speedup": "2.2×",
       "exports": [
         {
-          "name": "_is_chatgpt_auth_login_landing",
+          "name": "_is_chongle_auth_login_landing",
           "file": "sms_tool/auth_flow/steps.py",
           "line": 52,
           "params": [

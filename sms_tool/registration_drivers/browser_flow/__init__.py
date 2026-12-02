@@ -1,4 +1,4 @@
-r"""ChatGPT 注册浏览器流程实现（Playwright / 反检测浏览器共用编排）。
+r"""chongle 注册浏览器流程实现（Playwright / 反检测浏览器共用编排）。
 
 历史上全部实现都在 ``registration_drivers/playwright.py``（2035 行单文件），
 2026-09-05 按职责分层拆开，由低到高：

@@ -2,7 +2,7 @@
 
 Every ``--desktop-read`` call used to pay a full Python cold start (~0.6-1s of
 imports plus interpreter boot) for a few milliseconds of work. The WPF desktop
-client keeps one ``python chatgpt_phone_reg.py --desktop-serve`` process alive
+client keeps one ``python chongle_phone_reg.py --desktop-serve`` process alive
 and sends requests here instead; long-running tasks (registration, payment
 batches) still use one-shot processes.
 

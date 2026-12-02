@@ -19,7 +19,7 @@ class CheckoutContractTests(unittest.TestCase):
             contract.checkout_payload(),
             {
                 "entry_point": "all_plans_pricing_modal",
-                "plan_name": "chatgptplusplan",
+                "plan_name": "chongleplusplan",
                 "billing_details": {"country": "ID", "currency": "IDR"},
                 "checkout_ui_mode": "custom",
                 "promo_campaign": {

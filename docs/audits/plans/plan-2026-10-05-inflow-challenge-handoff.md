@@ -117,7 +117,7 @@ if status_code in {403, 429}:
      `username_password_create` → `create-account/password`、`password_verify` → 当前页、
      `oauth_create_account` → `about-you`
    - 完整 cookie jar（`name`/`value`/`path`/`secure`/`domain`），
-   - `protocol_email_verified`、`generated_chatgpt_password`、`auth_action`、
+   - `protocol_email_verified`、`generated_chongle_password`、`auth_action`、
      `protocol_traffic`
    交给浏览器闯关，然后**回到协议**继续。
 

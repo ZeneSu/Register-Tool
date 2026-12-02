@@ -146,7 +146,7 @@ def test_session_path_sanitises_plus_and_unsafe_characters(tmp_path):
 
 def test_import_writes_the_session_file_and_upserts_the_row(tmp_path):
     db = tmp_path / "accounts.sqlite3"
-    cfg = {"chatgpt": {}, "storage": {"sqlite_path": str(db)}}
+    cfg = {"chongle": {}, "storage": {"sqlite_path": str(db)}}
     init_database(runtime_config=cfg)
     export = tmp_path / "account-cpa-20261119.json"
     export.write_text(json.dumps([cpa_item(), cpa_item(email="second@icloud.com")]), encoding="utf-8")
@@ -170,7 +170,7 @@ def test_import_writes_the_session_file_and_upserts_the_row(tmp_path):
 
 def test_reimporting_an_older_export_does_not_overwrite_the_newer_token(tmp_path):
     db = tmp_path / "accounts.sqlite3"
-    cfg = {"chatgpt": {}, "storage": {"sqlite_path": str(db)}}
+    cfg = {"chongle": {}, "storage": {"sqlite_path": str(db)}}
     init_database(runtime_config=cfg)
     newer = tmp_path / "newer.json"
     newer.write_text(json.dumps(cpa_item(access_token=jwt(1_900_000_000))), encoding="utf-8")

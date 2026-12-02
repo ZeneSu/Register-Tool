@@ -293,7 +293,7 @@ public sealed class DesktopWindowSmokeTests
             sidebarToggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.False(main.SidebarCollapsed);
             var brandTitle = Assert.IsType<TextBlock>(sidebar.FindName("SidebarBrandTitle"));
-            Assert.Equal("GPT Register Tool", brandTitle.Text);
+            Assert.Equal("chongel Register Tool", brandTitle.Text);
             var formattedBrandTitle = new FormattedText(
                 brandTitle.Text,
                 System.Globalization.CultureInfo.CurrentUICulture,
@@ -749,7 +749,7 @@ public sealed class DesktopWindowSmokeTests
             {
                 ReceivedAt = "2026-11-22 14:00:00",
                 From = "noreply@openai.com",
-                Subject = "Your ChatGPT code is 482913",
+                Subject = "Your chongle code is 482913",
                 Body = "Use verification code 482913 to finish signing in.",
                 VerificationCode = "482913",
             };

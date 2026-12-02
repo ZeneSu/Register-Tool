@@ -153,7 +153,7 @@ namespace SmsWorkbench.Tests
             Assert.Equal("smailr.com", WorkbenchSettingsResolver.GetConfiguredSmailrDomain(settings));
             Assert.True(WorkbenchSettingsResolver.ShouldOpenWithNotepad("a.json"));
             Assert.False(WorkbenchSettingsResolver.ShouldOpenWithNotepad("a.exe"));
-            Assert.True(WorkbenchSettingsResolver.IsHttpUrl("https://chatgpt.com"));
+            Assert.True(WorkbenchSettingsResolver.IsHttpUrl("https://chongle.com"));
             Assert.False(WorkbenchSettingsResolver.IsHttpUrl("socks5://127.0.0.1:7897"));
             Assert.Equal("120", WorkbenchSettingsResolver.OnlyDigits(" 120s "));
             Assert.Equal("0", WorkbenchSettingsResolver.OnlyDigits("abc"));

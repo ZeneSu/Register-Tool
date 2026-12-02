@@ -9,7 +9,7 @@ namespace SmsWorkbench.Services
     /// </summary>
     public sealed class GitHubReleaseFeed : IReleaseFeed
     {
-        public const string DefaultRepository = "2951461586/GPT-Register-Tool";
+        public const string DefaultRepository = "2951461586/chongel-Register-Tool";
         public const string RepositoryEnvironmentVariable = "GRT_UPDATE_REPO";
 
         /// <summary>Optional token: 5000 requests/hour instead of 60.</summary>
@@ -37,7 +37,7 @@ namespace SmsWorkbench.Services
         {
             string url = $"https://api.github.com/repos/{repository}/releases/latest";
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.UserAgent.ParseAdd($"GPT-Register-Tool/{AppVersion.Current}");
+            request.Headers.UserAgent.ParseAdd($"chongel-Register-Tool/{AppVersion.Current}");
             request.Headers.Accept.ParseAdd("application/vnd.github+json");
             if (!string.IsNullOrWhiteSpace(etag))
                 request.Headers.TryAddWithoutValidation("If-None-Match", etag);

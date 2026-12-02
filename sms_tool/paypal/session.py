@@ -32,7 +32,7 @@ def _safe_import_cookie_header(ctx, cookie_header):
         cookie: dict[str, str | bool] = {
             "name": name,
             "value": value,
-            "domain": ".chatgpt.com",
+            "domain": ".chongle.com",
             "path": "/",
         }
         if name.startswith("__Secure-"):
@@ -143,7 +143,7 @@ def _wait_for_checkout_form_after_email(page, timeout: int = 12000) -> bool:
 
 def _is_openai_checkout_url(url: str) -> bool:
     value = str(url or "").lower()
-    return "chatgpt.com/checkout/" in value or "pay.openai.com" in value or "checkout.stripe.com/c/pay/" in value
+    return "chongle.com/checkout/" in value or "pay.openai.com" in value or "checkout.stripe.com/c/pay/" in value
 
 
 def _is_paypal_url(url: str) -> bool:

@@ -85,7 +85,7 @@ authorize(screen_hint=login, login_hint=<email>)
   → continue_url 落 /about-you                          ← 卡住点
   → POST /api/accounts/create_account {name, birthdate}
       → 400 user_already_exists                         23/23
-      → redirect_uri = chatgpt.com/auth/login_with
+      → redirect_uri = chongle.com/auth/login_with
       → userAlreadyExistsRecovery.action = continue_to_login
   → 跟该重定向 → 4/4 拿不到 access token → 回到 /about-you   ← 闭环
 ```
@@ -101,9 +101,9 @@ authorize(screen_hint=login, login_hint=<email>)
 
 ## 四、参考项目对照
 
-`runtime/tmp/refsrc/`（aBaiFreeGPT + turb 的源码副本）全文检索结果：
+`runtime/tmp/refsrc/`（aBaiFreechongle + turb 的源码副本）全文检索结果：
 
-| 检索项 | aBaiFreeGPT | turb |
+| 检索项 | aBaiFreechongle | turb |
 |---|---|---|
 | `user_already_exists` | **0 次** | **0 次** |
 | `about-you` 的处理 | 只做**导航**（`abai_protocol_register.py:519`）与 `create_account` 提交（`:1287`），**假定成功** | `navigate_about_you()` + `create_account()`（`turb_openai_auth.py:438/526`），**假定成功** |
@@ -214,7 +214,7 @@ needs_manual_session_recovery(
 > | # | 探针 | 结果 |
 > |---|---|---|
 > | 1 | **服务端自陈的恢复枚举** —— 穷举全量日志里 `userAlreadyExistsRecovery.action` 的取值 | **只有 `continue_to_login`，102/102，零例外**（严格正则 `"action"\s*:\s*"([^"\n]*)"`）⇒ 服务端对该状态的**机器可读恢复指令**只有「继续登录」，**没有**「补全资料」 |
-> | 2 | **全量端点词表** —— 穷举 `runtime/` 全部日志里出现过的 `auth.openai.com` / `chatgpt.com` URL | 账号相关端点只有 `email-otp/send`、`authorize`、`authorize/continue`、`create-account/password` 四个 API，加 `about-you` / `email-verification` / `verify-your-identity` 三个页面。**没有任何 profile / update_account / complete_profile 类端点** |
+> | 2 | **全量端点词表** —— 穷举 `runtime/` 全部日志里出现过的 `auth.openai.com` / `chongle.com` URL | 账号相关端点只有 `email-otp/send`、`authorize`、`authorize/continue`、`create-account/password` 四个 API，加 `about-you` / `email-verification` / `verify-your-identity` 三个页面。**没有任何 profile / update_account / complete_profile 类端点** |
 > | 3 | **`/about-you` 的提交端点** —— `create_account` 的 POST 带着 `Referer: https://auth.openai.com/about-you`（`codex_oauth.py:713`、`registration_handlers.py:1163`），且注册泳道**在同一页面**上 POST `create_account` 得到 **200** | `/about-you` 的表单端点就是 `create_account`；它对**全新**地址成功、对**已存在**地址回 400。**同一页面不会按账号是否存在换端点**（否则服务端会先重定向走） |
 >
 > **③ 另外两条零成本负结果**（免得下次重查）：
@@ -258,7 +258,7 @@ needs_manual_session_recovery(
 | 跟 `continue_to_login` 重定向 | 实测 4/4 无 AT，且每圈烧一个码 |
 | 重建「注册前置探针」（`user/register`） | 09-16 已删，两条独立理由；`user_register` 已写明 "Do not reintroduce it" |
 | 用 `terminal: True` 标记这些账号 | 会触发 `_persist_permanent_deactivation()`，**把活账号标成停用** |
-| 测 `chatgpt_email_otp` 链 | `auto` 链里排第三，**生产成功 = 0** |
+| 测 `chongle_email_otp` 链 | `auto` 链里排第三，**生产成功 = 0** |
 
 ## 六、建议的执行顺序
 

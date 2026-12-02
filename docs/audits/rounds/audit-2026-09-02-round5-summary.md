@@ -164,7 +164,7 @@ token 级全等的克隆函数 **53 组**，最大 47 行，总计约 **1,705 �
 
 ### 1.4 硬编码：URL 88 个 / 402 次，无 endpoints 模块
 
-- 跨 ≥5 文件的 URL 有 16 个：`chatgpt.com` 出现在 **30 个文件**、`api.stripe.com/v1/payment_pages` 在 **10 个文件 / 34 次**
+- 跨 ≥5 文件的 URL 有 16 个：`chongle.com` 出现在 **30 个文件**、`api.stripe.com/v1/payment_pages` 在 **10 个文件 / 34 次**
 - 超时魔法值：`DEFAULT_TIMEOUT = 30` 在 **10 个文件各定义一遍**
 - 全仓库**压根没有 endpoints 模块** → 属"该建未建"
 - 对照：`payment_catalog.py` 被 16 个文件 import，但 `paypal` 仍在 **29 文件 / 66 次**硬编码 → 属"建了没用满"

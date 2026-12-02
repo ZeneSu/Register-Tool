@@ -58,7 +58,7 @@
           "uses_instanceof": false
         },
         {
-          "name": "chatgpt_account_id_from_token",
+          "name": "chongle_account_id_from_token",
           "file": "sms_tool/accounts/account_identity.py",
           "line": 319,
           "params": [
@@ -284,7 +284,7 @@
           "uses_instanceof": false
         },
         {
-          "name": "_chatgpt_user_id",
+          "name": "_chongle_user_id",
           "file": "sms_tool/importers/agent_identity.py",
           "line": 621,
           "params": [

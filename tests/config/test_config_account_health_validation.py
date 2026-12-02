@@ -32,7 +32,7 @@ from sms_tool.config import (
 
 
 def _config(**account_health):
-    return {"chatgpt": {}, "account_health": dict(account_health)}
+    return {"chongle": {}, "account_health": dict(account_health)}
 
 
 # --------------------------------------------------------------------------
@@ -158,7 +158,7 @@ def test_non_numeric_max_pending_is_an_error():
 
 def test_absent_scalars_are_accepted():
     """A minimal config stays valid -- these keys are optional overrides."""
-    validate_config({"chatgpt": {}, "account_health": {"relogin_cooldown_seconds": 300}})
+    validate_config({"chongle": {}, "account_health": {"relogin_cooldown_seconds": 300}})
 
 
 def test_zero_is_allowed_where_zero_means_disabled():

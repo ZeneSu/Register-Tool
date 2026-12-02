@@ -578,7 +578,7 @@ def test_cli_payment_method_choices_follow_catalog_and_accept_alias_and_th(monke
     monkeypatch.setattr(
         "sys.argv",
         [
-            "chatgpt_phone_reg.py",
+            "chongle_phone_reg.py",
             "--extract-payment-link",
             "--at",
             "test-at",
@@ -604,7 +604,7 @@ def test_cli_payment_method_choices_follow_catalog_and_accept_alias_and_th(monke
 def test_cli_rejects_removed_regenerate_paypal_link_option(monkeypatch):
     monkeypatch.setattr(
         "sys.argv",
-        ["chatgpt_phone_reg.py", "--regenerate-paypal-link"],
+        ["chongle_phone_reg.py", "--regenerate-paypal-link"],
     )
 
     with pytest.raises(SystemExit) as exc:

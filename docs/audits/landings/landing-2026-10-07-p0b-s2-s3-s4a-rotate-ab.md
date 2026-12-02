@@ -109,7 +109,7 @@ hook 签名因此从 `(session, rotate_allowed)` 变成 `(session, verdict, rota
 
 ## 6. 附带发现（本轮未改）
 
-- `scripts/batch_enable_2fa.py` 用 `isinstance(CFG.get("chatgpt"), dict)` 判配置段
+- `scripts/batch_enable_2fa.py` 用 `isinstance(CFG.get("chongle"), dict)` 判配置段
   —— 与 P1-D 是**同一类缺陷**（生产段是 `mappingproxy`，`dict` 判据恒假 ⇒ 静默回落）。
   该文件本轮未触碰，未纳入本次改动；建议单独一轮按 P1-D 的收尾建议做一次全仓
   `isinstance(..., dict)` 扫描 + 冻结配置回归测试。

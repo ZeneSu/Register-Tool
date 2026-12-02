@@ -5,7 +5,7 @@ is a ``Mapping`` but **not** a ``dict``. A ``dict`` guard therefore reads as
 "section missing" in production while plain-``dict`` test fixtures keep it green
 -- the 2026-10-07 P1-D class (three registration toggles silently disabled, then
 the smailr section silently empty, ``email_registration.sentinel_version``
-ignored, and the probe's ``chatgpt`` base URLs ignored).
+ignored, and the probe's ``chongle`` base URLs ignored).
 
 These tests pass the section the way production does -- **frozen** -- so the
 class cannot come back through a patch that hands the function a plain dict.
@@ -83,7 +83,7 @@ def test_sentinel_version_reads_a_frozen_email_section():
         assert bundle.sentinel_version() == "20990101frozen"
 
 
-def test_probe_reads_frozen_chatgpt_base_urls():
+def test_probe_reads_frozen_chongle_base_urls():
     """The default (``config=None``) branch of ``probe_registration`` is frozen.
 
     A ``dict`` guard dropped the configured base URLs and used the hard-coded
@@ -92,7 +92,7 @@ def test_probe_reads_frozen_chatgpt_base_urls():
     """
     config = MappingProxyType(
         {
-            "chatgpt": MappingProxyType(
+            "chongle": MappingProxyType(
                 {
                     "auth_base_url": "https://auth.example.test",
                     "chat_base_url": "https://chat.example.test",

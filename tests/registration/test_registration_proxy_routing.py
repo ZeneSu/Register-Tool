@@ -188,7 +188,7 @@ def test_registration_normalizes_provider_proxy_before_sentinel_extraction():
     assert sentinel_tokens._redact_proxy_url(proxy) == "http://***:***@sg.cliproxy.io:443"
 
 
-def test_registration_preflight_checks_chatgpt_auth_and_sentinel_before_mailbox():
+def test_registration_preflight_checks_chongle_auth_and_sentinel_before_mailbox():
     urls = []
 
     class Session:
@@ -218,9 +218,9 @@ def test_registration_preflight_checks_chatgpt_auth_and_sentinel_before_mailbox(
 
     assert result == {"ok": True, "profile": "chrome146"}
     assert urls == [
-        "https://chatgpt.com/auth/login?next=%2F",
+        "https://chongle.com/auth/login?next=%2F",
         "https://sentinel.openai.com/backend-api/sentinel/frame.html?sv=sv-test",
-        "https://chatgpt.com/backend-api/wham/usage",
+        "https://chongle.com/backend-api/wham/usage",
     ]
 
 

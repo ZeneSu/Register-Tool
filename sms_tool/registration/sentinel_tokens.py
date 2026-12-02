@@ -236,7 +236,7 @@ def assert_sentinel_device_id(sentinel_data, device_id: str) -> str:
 
 def set_oai_did_cookie(session, did):
     if did:
-        for domain in (".openai.com", "chatgpt.com"):
+        for domain in (".openai.com", "chongle.com"):
             try:
                 session.cookies.set("oai-did", did, domain=domain, path="/")
             except Exception:
@@ -398,7 +398,7 @@ def extract_sentinel_http(proxy=None, persist=True, device_id=None):
 
     # Get auth cookies via HTTP (prime the session)
     try:
-        auth_base = CFG["chatgpt"].get("auth_base_url", endpoints.AUTH_BASE)
+        auth_base = CFG["chongle"].get("auth_base_url", endpoints.AUTH_BASE)
         session.cookies.set("oai-did", did, domain=".openai.com", path="/")
         prime_resp = session.get(
             f"{auth_base}/create-account",
@@ -686,7 +686,7 @@ def _extract_sentinel_cloakbrowser(browser_proxy, persist=True, headless=True, d
     page = ctx.new_page()
 
     # Use create-account page (lighter, fewer redirects)
-    auth_base = CFG["chatgpt"].get("auth_base_url", endpoints.AUTH_BASE)
+    auth_base = CFG["chongle"].get("auth_base_url", endpoints.AUTH_BASE)
     page_url = f"{auth_base}/create-account"
 
     try:

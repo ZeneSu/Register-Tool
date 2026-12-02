@@ -1,6 +1,6 @@
 """Randomized operation pacing for browser registrations.
 
-Mirrors ``turb-gpt-free-register``'s ``core/humanize.py``.  Rationale: every
+Mirrors ``turb-chongle-free-register``'s ``core/humanize.py``.  Rationale: every
 account in a batch that sleeps ``time.sleep(0.25)`` at the same five places
 shares one identical timing signature, which is a cheap clustering signal for
 bot detection.  Randomizing the intervals breaks that signature.

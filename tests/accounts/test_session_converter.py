@@ -22,14 +22,14 @@ class SessionConverterTests(unittest.TestCase):
         access = _jwt(
             {
                 "exp": 1782973350,
-                "https://api.openai.com/auth": {"chatgpt_account_id": "acct-1", "chatgpt_plan_type": "plus"},
+                "https://api.openai.com/auth": {"chongle_account_id": "acct-1", "chongle_plan_type": "plus"},
                 "https://api.openai.com/profile": {"email": "a@example.com", "user_id": "user-1"},
             }
         )
         document = {
             "outer": {
                 "items": [
-                    {"credentials": {"access_token": access, "chatgpt_account_id": "acct-1", "email": "a@example.com"}}
+                    {"credentials": {"access_token": access, "chongle_account_id": "acct-1", "email": "a@example.com"}}
                 ]
             }
         }
@@ -43,7 +43,7 @@ class SessionConverterTests(unittest.TestCase):
         access = _jwt(
             {
                 "exp": 1782973350,
-                "https://api.openai.com/auth": {"chatgpt_account_id": "acct-1", "chatgpt_plan_type": "plus"},
+                "https://api.openai.com/auth": {"chongle_account_id": "acct-1", "chongle_plan_type": "plus"},
                 "https://api.openai.com/profile": {"email": "a@example.com", "user_id": "user-1"},
             }
         )
@@ -57,7 +57,7 @@ class SessionConverterTests(unittest.TestCase):
         result = conv.convert_json_value({"sessions": [record]}, fmt="sub2api")
 
         self.assertEqual(len(result["converted"]), 1)
-        self.assertEqual(result["output"]["accounts"][0]["credentials"]["chatgpt_account_id"], "acct-1")
+        self.assertEqual(result["output"]["accounts"][0]["credentials"]["chongle_account_id"], "acct-1")
         cpa = conv.build_output_document("cpa", result["converted"])
         self.assertEqual(cpa["account_id"], "acct-1")
         self.assertEqual(cpa["email"], "a@example.com")
@@ -71,7 +71,7 @@ class SessionConverterTests(unittest.TestCase):
         access = _jwt(
             {
                 "exp": 1782973350,
-                "https://api.openai.com/auth": {"chatgpt_account_id": "acct-2"},
+                "https://api.openai.com/auth": {"chongle_account_id": "acct-2"},
                 "https://api.openai.com/profile": {"email": "b@example.com", "user_id": "user-2"},
             }
         )
@@ -82,7 +82,7 @@ class SessionConverterTests(unittest.TestCase):
                 json.dumps({"nested": {"accessToken": access, "user": {"email": "b@example.com"}}}), encoding="utf-8"
             )
             argv = [
-                "chatgpt_phone_reg.py",
+                "chongle_phone_reg.py",
                 "--convert-session-json",
                 str(src),
                 "--convert-format",

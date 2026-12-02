@@ -34,7 +34,7 @@ namespace SmsWorkbench.Services
             ["output"] = RuntimeShard,
             ["account_health"] = RuntimeShard,
             ["registration"] = RuntimeShard,
-            ["chatgpt"] = RuntimeShard,
+            ["chongle"] = RuntimeShard,
             ["email_registration"] = RuntimeShard,
             ["codex_oauth"] = RuntimeShard,
             ["payment_qualification"] = RuntimeShard,

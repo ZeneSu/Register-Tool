@@ -49,6 +49,6 @@ the two copies (see `tests/governance/test_sentinel_version_pin.py`).
 ## Secrets and runtime data
 
 `config/proxy.json`, `runtime.json`, `payment.json`, sessions, mailboxes and
-logs live outside the checkout (`%LOCALAPPDATA%\GPTRegisterTool\config`,
+logs live outside the checkout (`%LOCALAPPDATA%\chongelRegisterTool\config`,
 `runtime/`, `sessions/`) and are git-ignored. Never paste real proxy
 credentials, API keys or session tokens into a commit, a test fixture or a doc.

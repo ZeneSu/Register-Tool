@@ -64,9 +64,9 @@ def test_auth_flow_steps_rust_matches_python_fallback(monkeypatch: pytest.Monkey
     url_samples = [
         None,
         "",
-        "https://chatgpt.com/auth/login",
-        "https://chatgpt.com/auth/log-in/?next=/",
-        "https://sub.chatgpt.com/auth/login/",
+        "https://chongle.com/auth/login",
+        "https://chongle.com/auth/log-in/?next=/",
+        "https://sub.chongle.com/auth/login/",
         "https://auth.openai.com/create-account/password?state=1",
         "https://auth.openai.com/create-account/password;jsessionid=1",
         "https://auth.openai.com/create-account/",
@@ -85,7 +85,7 @@ def test_auth_flow_steps_rust_matches_python_fallback(monkeypatch: pytest.Monkey
         json.dumps({"p": "payload"}),
     ]
 
-    rust_login = [auth_steps._is_chatgpt_auth_login_landing(u) for u in url_samples]
+    rust_login = [auth_steps._is_chongle_auth_login_landing(u) for u in url_samples]
     rust_pw_page = [auth_steps._is_signup_password_page(u) for u in url_samples]
     rust_pw_step = [auth_steps._is_signup_password_step(u) for u in url_samples]
     rust_ev_step = [auth_steps._is_email_verification_step(u) for u in url_samples]
@@ -94,14 +94,14 @@ def test_auth_flow_steps_rust_matches_python_fallback(monkeypatch: pytest.Monkey
         auth_steps.same_flow_so_token(t, exp) for t in so_samples for exp in ("authorize_continue", "other", "")
     ]
 
-    monkeypatch.setattr(auth_steps, "_NATIVE_IS_CHATGPT_AUTH_LOGIN_LANDING", None)
+    monkeypatch.setattr(auth_steps, "_NATIVE_IS_chongle_AUTH_LOGIN_LANDING", None)
     monkeypatch.setattr(auth_steps, "_NATIVE_IS_SIGNUP_PASSWORD_PAGE", None)
     monkeypatch.setattr(auth_steps, "_NATIVE_IS_SIGNUP_PASSWORD_STEP", None)
     monkeypatch.setattr(auth_steps, "_NATIVE_IS_EMAIL_VERIFICATION_STEP", None)
     monkeypatch.setattr(auth_steps, "_NATIVE_SO_TOKEN_FLOW", None)
     monkeypatch.setattr(auth_steps, "_NATIVE_SAME_FLOW_SO_TOKEN", None)
 
-    py_login = [auth_steps._is_chatgpt_auth_login_landing(u) for u in url_samples]
+    py_login = [auth_steps._is_chongle_auth_login_landing(u) for u in url_samples]
     py_pw_page = [auth_steps._is_signup_password_page(u) for u in url_samples]
     py_pw_step = [auth_steps._is_signup_password_step(u) for u in url_samples]
     py_ev_step = [auth_steps._is_email_verification_step(u) for u in url_samples]
@@ -129,7 +129,7 @@ def test_auth_wire_rust_matches_python_fallback(monkeypatch: pytest.MonkeyPatch)
         "https://sub.auth.openai.com/login/callback",
         "https://auth.openai.com/log-in;p=1",
         "https://auth.openai.com/log-in-extra",
-        "https://chatgpt.com/log-in",
+        "https://chongle.com/log-in",
         "/log-in",
         "/login/step",
         "/create-account",

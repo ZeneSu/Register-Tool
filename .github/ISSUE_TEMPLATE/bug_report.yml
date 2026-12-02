@@ -11,7 +11,7 @@ body:
         - `docs/current/faq.md`（FAQ / 已知限制）：无试用、iCloud 收不到码、
           passwordless 不设密码、2FA 无 UI 入口、提链 `unusual activity`、
           导出文件导入 —— 都已经给过结论。
-        - [文档索引](https://github.com/2951461586/GPT-Register-Tool/tree/main/docs)
+        - [文档索引](https://github.com/2951461586/chongel-Register-Tool/tree/main/docs)
           （排障手册 / 当前模块契约 / 边界规则）
 
         **不要贴凭据**：代理口令、API key、邮箱密码、refresh token、access/session token、

@@ -147,7 +147,7 @@ class ReloginPanelNoteTests(unittest.TestCase):
         self.assertIn("mailbox-pool-repaired", note)
 
     def test_terminal_deactivation_reports_the_drop(self):
-        note = self._note({"ok": False, "mode": "chatgpt_email_otp", "error": "account_deactivated", "terminal": True})
+        note = self._note({"ok": False, "mode": "chongle_email_otp", "error": "account_deactivated", "terminal": True})
         self.assertIn("已注销", note)
         self.assertIn("掉号", note)
 
@@ -158,7 +158,7 @@ class ReloginPanelNoteTests(unittest.TestCase):
         )
 
     def test_generic_failure_includes_the_error(self):
-        note = self._note({"ok": False, "mode": "chatgpt_email_otp", "error": "email_otp_timeout"})
+        note = self._note({"ok": False, "mode": "chongle_email_otp", "error": "email_otp_timeout"})
         self.assertIn("重登失败", note)
         self.assertIn("email_otp_timeout", note)
 

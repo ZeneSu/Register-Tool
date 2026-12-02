@@ -26,7 +26,7 @@ Two invariants make the sampling safe
    Chrome navigator exposes *and* that the vendored shim exposes, with the exact
    rendering the shim produces; document and window candidates are the
    intersection of the shim's own keys with a real-browser capture
-   (``turb-gpt-free-register``'s ``sentinel/env-surface.json``, captured
+   (``turb-chongle-free-register``'s ``sentinel/env-surface.json``, captured
    2026-11-12).  Sampling a key the VM does not have would produce a value no
    browser can produce, which is worse than a constant.
 2. **Values are byte-exact.**  ``[10]`` embeds ``String(navigator[key])``, so the

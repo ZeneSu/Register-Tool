@@ -43,10 +43,10 @@ def test_data_saver_rust_matches_python_fallback(monkeypatch: pytest.MonkeyPatch
     cases = [
         ("https://cdn.oaistatic.com/assets/app-9a8b7c.js?v=2", "script", "GET"),
         ("https://cdn.oaistatic.com/assets/main.css", "stylesheet", "GET"),
-        ("https://chatgpt.com/_next/static/chunks/main.js", "script", "GET"),
+        ("https://chongle.com/_next/static/chunks/main.js", "script", "GET"),
         ("https://cdn.openai.com/images/logo.webp", "image", "GET"),
         ("https://cdn.oaistatic.com/assets/app.js", "script", "POST"),
-        ("https://chatgpt.com/backend-api/sentinel/req.js", "script", "GET"),
+        ("https://chongle.com/backend-api/sentinel/req.js", "script", "GET"),
         ("https://challenges.cloudflare.com/turnstile/v0/api.js", "script", "GET"),
         ("https://cdn.oaistatic.com/.js", "script", "GET"),
         ("https://cdn.oaistatic.com/a.js/", "script", "GET"),
@@ -66,17 +66,17 @@ def test_http_utils_rust_matches_python_fallback(monkeypatch: pytest.MonkeyPatch
         pytest.skip("http-utils-rs native extension not built in this environment")
 
     auth_base = "https://auth.openai.com"
-    chat_base = "https://chatgpt.com"
+    chat_base = "https://chongle.com"
     url_cases = [
-        "https://chatgpt.com/api/auth/callback/openai?code=abc",
+        "https://chongle.com/api/auth/callback/openai?code=abc",
         "https://auth.openai.com:443/authorize?state=1",
-        "http://chatgpt.com:80/callback",
-        "https://chatgpt.com:8443/callback",
-        "https://user:pass@chatgpt.com/callback",
-        "https://@chatgpt.com/ok",
+        "http://chongle.com:80/callback",
+        "https://chongle.com:8443/callback",
+        "https://user:pass@chongle.com/callback",
+        "https://@chongle.com/ok",
         "https://evil.example.com/callback",
-        "https://chatgpt.com/cb\r\nX-Injected: 1",
-        "https://chatgpt.com\\@evil.com/",
+        "https://chongle.com/cb\r\nX-Injected: 1",
+        "https://chongle.com\\@evil.com/",
         "javascript:alert(1)",
         "",
     ]
@@ -84,17 +84,17 @@ def test_http_utils_rust_matches_python_fallback(monkeypatch: pytest.MonkeyPatch
         None,
         "",
         "a=1; __Host-next-auth.csrf-token=tok1; __Secure-next-auth.session-token.0=p0; __Secure-next-auth.session-token.1=p1; empty=; badtoken",
-        "__Secure-next-auth.callback-url=https%3A%2F%2Fchatgpt.com; __Host-next-auth.csrf-token=   ",
+        "__Secure-next-auth.callback-url=https%3A%2F%2Fchongle.com; __Host-next-auth.csrf-token=   ",
     ]
 
     rust_urls = [http_utils._is_allowed_callback_url(u, auth_base, chat_base) for u in url_cases]
-    rust_cookies = [http_utils._minimal_chatgpt_cookie_header(c) for c in cookie_cases]
+    rust_cookies = [http_utils._minimal_chongle_cookie_header(c) for c in cookie_cases]
 
     monkeypatch.setattr(http_utils, "_NATIVE_IS_ALLOWED_CALLBACK_URL", None)
-    monkeypatch.setattr(http_utils, "_NATIVE_MINIMAL_CHATGPT_COOKIE_HEADER", None)
+    monkeypatch.setattr(http_utils, "_NATIVE_MINIMAL_chongle_COOKIE_HEADER", None)
 
     py_urls = [http_utils._is_allowed_callback_url(u, auth_base, chat_base) for u in url_cases]
-    py_cookies = [http_utils._minimal_chatgpt_cookie_header(c) for c in cookie_cases]
+    py_cookies = [http_utils._minimal_chongle_cookie_header(c) for c in cookie_cases]
 
     assert rust_urls == py_urls
     assert rust_cookies == py_cookies

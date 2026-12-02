@@ -178,7 +178,7 @@ Wpf.Ui.xaml -> Wpf.Ui Theme/Light.xaml -> Themes/Tokens.xaml -> Themes/Glyphs.xa
 | 版本号来源 | `Directory.Build.props` 的 `Version`（默认 `0.0.0`），发布时由 `build_dotnet.ps1 -Version` 盖戳；运行时读 `AssemblyInformationalVersion` → `Services/AppVersion.cs` |
 | 昵称 | 未盖戳的构建显示 `dev` 而不是 `v0.0.0`：没人盖的号不是发布 |
 | 比较 | `Services/VersionComparer.cs`，按段数值比较（日历版本 `2026.10.28` 用 `System.Version` 会抛或错序） |
-| 数据源 | `Services/UpdateChecker.cs`，GitHub Releases API；仓库默认 `2951461586/GPT-Register-Tool`，可用 `GRT_UPDATE_REPO` 覆盖（fork 或测试夹具）；`GRT_UPDATE_TOKEN` 可选，把未认证的 60 次/时提到 5000 次/时 |
+| 数据源 | `Services/UpdateChecker.cs`，GitHub Releases API；仓库默认 `2951461586/chongel-Register-Tool`，可用 `GRT_UPDATE_REPO` 覆盖（fork 或测试夹具）；`GRT_UPDATE_TOKEN` 可选，把未认证的 60 次/时提到 5000 次/时 |
 | 节流 | 6 小时，缓存写在 `runtime/update_check.json`（含 `etag`）；请求带 `If-None-Match`，`304` 不计配额，只把 `checked_at` 前移 |
 | 限流窗口 | `403` 且 `X-RateLimit-Remaining: 0`（或 `429`）→ 读 `X-RateLimit-Reset` / `Retry-After` 写 `retry_after_unix`；窗口内启动和手动点击都**不再发请求**，直接返回 `FromCache` + `rate_limited` + 剩余分钟。单次上限 65 分钟，防时钟偏差把检查钉死 |
 | `403` 的两种含义 | `X-RateLimit-Remaining` 仍 > 0（或缺失）记 `forbidden`——secondary limit 或出口地址被封，**等待治不了它**，所以文案是「请求被 GitHub 拒绝」而不是「稍后再试」 |
@@ -342,7 +342,7 @@ Wpf.Ui.xaml -> Wpf.Ui Theme/Light.xaml -> Themes/Tokens.xaml -> Themes/Glyphs.xa
 | `tests/workbench/test_localization_catalog.py` | 每个 `{loc:Tr}` / `Loc.T` / `Loc.F` 键都有英文；XAML 文本属性不得留中文；**`MessageBox.Show`、`Notify*`、`DialogFactory.Show*Async`、`Content`/`Text`/`Title` 等属性直接写字面中文即失败**（2026-10-25 新增，此前这类字符串静默漏了 25 条） |
 | `tests/SmsWorkbench.Tests/BackendCommandPlannerSurfaceTests.cs` | `BackendCommandPlanner` 中「无生产调用方」的 builder 集合被冻结：新增死代码、接线、删除都要显式改白名单，且每个条目必须在 doc comment 里写明。**白名单自 2026-11-20 起为空白**——最后 6 个 test-only builder 已删除（它们声称唯一记录着 CLI 契约，但 `docs/current/cli-reference.md` 由 parser 生成，已单一权威） |
 | `scripts/dotnet_warning_ratchet.py` | C# 构建告警零基线（见 [`dotnet-gates.md`](dotnet-gates.md)） |
-| `dotnet test GPTRegisterTool.slnx -c Release` | 839 个测试（CI 必跑；含 `DesktopWindowSmokeTests`、`ModuleSizeTests` / `PartialSizeTests`） |
+| `dotnet test chongelRegisterTool.slnx -c Release` | 839 个测试（CI 必跑；含 `DesktopWindowSmokeTests`、`ModuleSizeTests` / `PartialSizeTests`） |
 
 `SmsWorkbench.Tests` 里没有 UI 自动化：所有窗口级断言都在真实布局对象上做
 （`ActualWidth`、`Template.FindName`、`FindVisualChildren`），不做像素比较。

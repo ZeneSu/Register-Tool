@@ -103,7 +103,7 @@
 |---|---|
 | 23:47:10 | 批次抽中 `sample-380069+oai02@icloud.com`（`account_ref=d87dcd49fdc9c7a5`，host `api798.com`） |
 | 23:48:03 | `email_otp_send` → OpenAI 发码（日志 `issued_after=1789573546`） |
-| 23:48:03 | api798 页面显示**同一秒**的接收时间 + 越南语主题 `Mã xác minh tạm thời của bạn cho ChatGPT` |
+| 23:48:03 | api798 页面显示**同一秒**的接收时间 + 越南语主题 `Mã xác minh tạm thời của bạn cho chongle` |
 | 23:52:35 | `Email OTP poll end provider=icloud_url matched=False elapsed_ms=303610` |
 | 23:52:35 | `stage=failed, failure_class=mailbox, detail=email_otp_poll_timeout:mailbox_side_no_code` |
 
@@ -126,7 +126,7 @@
 | | 修复前 | 修复后 |
 |---|---|---|
 | `fetch_icloud_url_messages` | **0 封** | **1 封** |
-| `subject` | — | `Mã xác minh tạm thời của bạn cho ChatGPT login code` |
+| `subject` | — | `Mã xác minh tạm thời của bạn cho chongle login code` |
 | `receivedDateTime` | — | `2026-09-16T23:48:03+08:00` |
 | 下游 `_email_otp_candidate` | `None` | `{'otp': '494652', 'received_ts': 1789573683}` |
 

@@ -16,7 +16,7 @@ class _FakeImap:
         self.logged_in = False
         self.selected = None
         self.message = EmailMessage()
-        self.message["Subject"] = Header("你的临时 ChatGPT 登录代码", "utf-8").encode()
+        self.message["Subject"] = Header("你的临时 chongle 登录代码", "utf-8").encode()
         self.message["From"] = str(Header("OpenAI 团队", "utf-8")) + " <noreply@tm.openai.com>"
         self.message["To"] = "target@gmail.com"
         self.message["Date"] = "Sun, 05 Jul 2026 10:00:00 +0800"
@@ -106,7 +106,7 @@ class GmailMailboxTests(unittest.TestCase):
 
         self.assertEqual(len(messages), 1)
         self.assertEqual(messages[0]["_source"], "outlook_imap")
-        self.assertEqual(messages[0]["subject"], "你的临时 ChatGPT 登录代码")
+        self.assertEqual(messages[0]["subject"], "你的临时 chongle 登录代码")
         self.assertIn("noreply@tm.openai.com", messages[0]["from"])
         self.assertIn("654321", messages[0]["body"]["content"])
 

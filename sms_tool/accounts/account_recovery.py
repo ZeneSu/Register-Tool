@@ -3,7 +3,7 @@
 The liveness probe itself is side-effect free and lives in
 ``account_liveness``. This module owns verified persistence, deactivation
 handling, and the protocol recovery chain (OAuth refresh token, existing
-ChatGPT cookie session, protocol email-OTP login, then Codex OAuth PKCE).
+chongle cookie session, protocol email-OTP login, then Codex OAuth PKCE).
 """
 
 from __future__ import annotations
@@ -89,7 +89,7 @@ _NATIVE_SCALAR_TYPES = (str, type(None), bool, int, float)
 def relogin_web_session_account(
     account: dict[str, Any], proxy: str | None = None, timeout: int = 180
 ) -> dict[str, Any]:
-    """Refresh a web access token from an existing ChatGPT session cookie."""
+    """Refresh a web access token from an existing chongle session cookie."""
     if not isinstance(account, dict):
         return {"ok": False, "mode": "web_session", "error": "invalid_account"}
     email = str(account.get("email") or "").strip().lower()
@@ -191,19 +191,19 @@ def _passwordless_registration(account: object) -> bool:
     return bool(account.get("password_unknown"))
 
 
-def relogin_chatgpt_email_account(
+def relogin_chongle_email_account(
     account: object,
     proxy: str | None = None,
     timeout: int = 300,
     *,
     persist: bool = True,
 ) -> dict[str, Any]:
-    """Acquire a ChatGPT web AT through the passwordless email-OTP protocol."""
+    """Acquire a chongle web AT through the passwordless email-OTP protocol."""
     if not isinstance(account, dict):
-        return {"ok": False, "mode": "chatgpt_email_otp", "error": "invalid_account"}
+        return {"ok": False, "mode": "chongle_email_otp", "error": "invalid_account"}
     email = str(account.get("email") or "").strip().lower()
     if not email:
-        return {"ok": False, "mode": "chatgpt_email_otp", "error": "missing_email"}
+        return {"ok": False, "mode": "chongle_email_otp", "error": "missing_email"}
     try:
         import uuid
 
@@ -220,13 +220,13 @@ def relogin_chatgpt_email_account(
 
         mailbox = _mailbox_from_data(account)
         if mailbox is None:
-            return {"ok": False, "mode": "chatgpt_email_otp", "error": "missing_mailbox"}
+            return {"ok": False, "mode": "chongle_email_otp", "error": "missing_mailbox"}
 
         select_auth_fingerprint(rotate=True)
-        _chat_raw: object = CFG.get("chatgpt")
+        _chat_raw: object = CFG.get("chongle")
         chat_cfg: dict[str, Any] = _chat_raw if isinstance(_chat_raw, dict) else {}
         auth_base = str(chat_cfg.get("auth_base_url") or endpoints.AUTH_BASE).rstrip("/")
-        chat_base = str(chat_cfg.get("chat_base_url") or endpoints.CHATGPT_BASE).rstrip("/")
+        chat_base = str(chat_cfg.get("chat_base_url") or endpoints.chongle_BASE).rstrip("/")
         device_id = str(account.get("device_id") or uuid.uuid4())
         logging_id = str(uuid.uuid4()).replace("-", "")
         session = curl_requests.Session()
@@ -239,7 +239,7 @@ def relogin_chatgpt_email_account(
             session,
             "get",
             f"{chat_base}/",
-            label="ChatGPT email relogin prime",
+            label="chongle email relogin prime",
             headers={**base_headers, "Accept": "text/html,application/xhtml+xml"},
             impersonate=auth_impersonate(),
         )
@@ -247,13 +247,13 @@ def relogin_chatgpt_email_account(
             session,
             "get",
             f"{chat_base}/api/auth/csrf",
-            label="ChatGPT email relogin csrf",
+            label="chongle email relogin csrf",
             headers={**base_headers, "Accept": "application/json", "Referer": f"{chat_base}/"},
             impersonate=auth_impersonate(),
         )
         csrf_token = str(_json_or_raw(csrf_response).get("csrfToken") or "").strip()
         if not csrf_token:
-            return {"ok": False, "mode": "chatgpt_email_otp", "error": "missing_csrf_token"}
+            return {"ok": False, "mode": "chongle_email_otp", "error": "missing_csrf_token"}
 
         login = _login_existing_account_with_email_otp(
             session=session,
@@ -287,7 +287,7 @@ def relogin_chatgpt_email_account(
         if not login.get("ok"):
             return {
                 "ok": False,
-                "mode": "chatgpt_email_otp",
+                "mode": "chongle_email_otp",
                 "error": _redact_recovery_error(login.get("error") or "email_login_failed"),
             }
 
@@ -296,12 +296,12 @@ def relogin_chatgpt_email_account(
         auth_session: dict = _raw_auth_session if isinstance(_raw_auth_session, dict) else {}
         access_token = str(_auth_session_access_token(auth_session) or "").strip()
         if not access_token:
-            return {"ok": False, "mode": "chatgpt_email_otp", "error": "auth_session_missing_access_token"}
+            return {"ok": False, "mode": "chongle_email_otp", "error": "auth_session_missing_access_token"}
         authenticated_email = auth_session_email(auth_session)
         if not authenticated_email:
-            return {"ok": False, "mode": "chatgpt_email_otp", "error": "auth_session_missing_email"}
+            return {"ok": False, "mode": "chongle_email_otp", "error": "auth_session_missing_email"}
         if authenticated_email != email:
-            return {"ok": False, "mode": "chatgpt_email_otp", "error": "auth_session_email_mismatch"}
+            return {"ok": False, "mode": "chongle_email_otp", "error": "auth_session_email_mismatch"}
 
         candidate = dict(account)
         candidate.update(
@@ -317,7 +317,7 @@ def relogin_chatgpt_email_account(
         return _verify_and_persist_candidate(
             account,
             candidate,
-            mode="chatgpt_email_otp",
+            mode="chongle_email_otp",
             proxy=proxy,
             timeout=timeout,
             persist=persist,
@@ -325,14 +325,14 @@ def relogin_chatgpt_email_account(
     except MailboxAuthInvalidError:
         return {
             "ok": False,
-            "mode": "chatgpt_email_otp",
+            "mode": "chongle_email_otp",
             "error": "mailbox_auth_invalid",
             "mailbox_auth_invalid": True,
         }
     except Exception as exc:
         return {
             "ok": False,
-            "mode": "chatgpt_email_otp",
+            "mode": "chongle_email_otp",
             "error": _redact_recovery_error(exc),
         }
 
@@ -347,13 +347,13 @@ def _needs_passwordless_email_fallback(account: dict[str, Any], result: Any) -> 
     return "existing_login_password_verify_failed" in error or error == "auth_session_missing_access_token"
 
 
-def _run_chatgpt_email_recovery(
+def _run_chongle_email_recovery(
     account: dict[str, Any],
     *,
     candidates: list[str | None],
     timeout: int,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], int]:
-    """Run ``chatgpt_email_otp`` with pre-OTP exit rotation and passwordless fallback.
+    """Run ``chongle_email_otp`` with pre-OTP exit rotation and passwordless fallback.
 
     Field measurements (2026-11-25, 286-account recovery):
     - Legacy accounts without ``registration_mode`` (139/286) bounce 401 on
@@ -372,31 +372,31 @@ def _run_chatgpt_email_recovery(
     result: dict[str, Any] = {}
     while cursor < len(pool):
         candidate = pool[cursor]
-        result = dict(relogin_chatgpt_email_account(account, proxy=candidate, timeout=timeout) or {})
+        result = dict(relogin_chongle_email_account(account, proxy=candidate, timeout=timeout) or {})
         if result.get("ok"):
             return result, attempts, cursor
         if _needs_passwordless_email_fallback(account, result):
             attempt = _safe_relogin_result(result)
-            attempt.setdefault("mode", "chatgpt_email_otp")
+            attempt.setdefault("mode", "chongle_email_otp")
             if cursor:
                 attempt["proxy_index"] = cursor
             attempts.append(attempt)
             next_index = (cursor + 1) % len(pool) if len(pool) > 1 else cursor
             fallback_account = {**account, "password_unknown": True}
             result = dict(
-                relogin_chatgpt_email_account(fallback_account, proxy=pool[next_index], timeout=timeout) or {}
+                relogin_chongle_email_account(fallback_account, proxy=pool[next_index], timeout=timeout) or {}
             )
             if result.get("ok"):
                 return result, attempts, next_index
             attempt2 = _safe_relogin_result(result)
-            attempt2.setdefault("mode", "chatgpt_email_otp")
+            attempt2.setdefault("mode", "chongle_email_otp")
             attempt2["fallback"] = "passwordless_email_otp"
             if next_index:
                 attempt2["proxy_index"] = next_index
             attempts.append(attempt2)
             return result, attempts, next_index
         attempt = _safe_relogin_result(result)
-        attempt.setdefault("mode", "chatgpt_email_otp")
+        attempt.setdefault("mode", "chongle_email_otp")
         if cursor:
             attempt["proxy_index"] = cursor
         attempts.append(attempt)
@@ -425,10 +425,10 @@ def relogin_codex_account(
     normalized_mode = _normalize_relogin_mode(mode)
     if normalized_mode == "web_session":
         return relogin_web_session_account(account, proxy=resolved_proxy, timeout=timeout)
-    if normalized_mode == "chatgpt_email_otp":
+    if normalized_mode == "chongle_email_otp":
         recovery_proxy, _ = _select_recovery_proxy(account, resolved_proxy)
         candidates = _recovery_proxy_candidates(resolved_proxy, recovery_proxy)
-        result, attempts, proxy_index = _run_chatgpt_email_recovery(account, candidates=candidates, timeout=timeout)
+        result, attempts, proxy_index = _run_chongle_email_recovery(account, candidates=candidates, timeout=timeout)
         if result.get("ok"):
             success = _safe_relogin_result(result)
             if attempts:
@@ -452,7 +452,7 @@ def relogin_codex_account(
         # ``web_session`` replays a session cookie and costs nothing, so it keeps
         # a bounded window (45..60s) and rotates across exits on 403/429.
         ("web_session", relogin_web_session_account, min(max(45, int(timeout or 180)), 60)),
-        ("chatgpt_email_otp", relogin_chatgpt_email_account, timeout),
+        ("chongle_email_otp", relogin_chongle_email_account, timeout),
         ("codex_oauth_pkce", relogin_local_codex_account, timeout),
         ("browser_session", relogin_browser_session_account, timeout),
     )
@@ -471,8 +471,8 @@ def relogin_codex_account(
             )
             continue
         result: dict[str, Any] = {}
-        if strategy == "chatgpt_email_otp":
-            result, strategy_attempts, proxy_index = _run_chatgpt_email_recovery(
+        if strategy == "chongle_email_otp":
+            result, strategy_attempts, proxy_index = _run_chongle_email_recovery(
                 account, candidates=proxy_candidates, timeout=strategy_timeout
             )
             attempts.extend(strategy_attempts)
@@ -505,7 +505,7 @@ def relogin_codex_account(
                     return {**attempt, "attempts": attempts}
                 if not _recoverable_on_other_proxy(result):
                     break
-        if strategy == "chatgpt_email_otp" and "otp_poll_timeout" in str(result.get("error") or ""):
+        if strategy == "chongle_email_otp" and "otp_poll_timeout" in str(result.get("error") or ""):
             skip_strategies.add("codex_oauth_pkce")
         if str(result.get("error") or "") == "mailbox_auth_invalid":
             return {
@@ -627,7 +627,7 @@ def relogin_browser_session_account(
 ) -> dict[str, Any]:
     """Recover an invalid AT through a Camoufox browser session.
 
-    Launches a headless Camoufox browser, navigates to ChatGPT, waits for
+    Launches a headless Camoufox browser, navigates to chongle, waits for
     Cloudflare to clear, and extracts the access token from the browser's
     session endpoint.  This bypasses Cloudflare 401 blocks that affect
     protocol-only requests.
@@ -651,9 +651,9 @@ def relogin_browser_session_account(
 
         _raw_config: object = getattr(CFG, "data", None)
         config = _raw_config if isinstance(_raw_config, dict) else {}
-        _chat_raw: object = config.get("chatgpt")
+        _chat_raw: object = config.get("chongle")
         chat_cfg: dict[str, Any] = _chat_raw if isinstance(_chat_raw, dict) else {}
-        chat_base = str(chat_cfg.get("chat_base_url") or endpoints.CHATGPT_BASE).rstrip("/")
+        chat_base = str(chat_cfg.get("chat_base_url") or endpoints.chongle_BASE).rstrip("/")
         auth_base = str(chat_cfg.get("auth_base_url") or endpoints.AUTH_BASE).rstrip("/")
         device_id = str(account.get("device_id") or uuid.uuid4())
 

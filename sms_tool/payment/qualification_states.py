@@ -107,7 +107,7 @@ def is_risk_blocked(*texts: Any) -> bool:
 
 
 #: The proxy refused the *target host* (not the method, not the token). The pool
-#: answered ``chatgpt.com`` but the tunnel denied ``api.stripe.com``:
+#: answered ``chongle.com`` but the tunnel denied ``api.stripe.com``:
 #: measured 2026-10-27, every proxylane exit returned
 #: ``Tunnel connection failed: 503 Target host denied``. Kept distinct from
 #: ``probe_failed`` because the operator's action is "change the exit", not

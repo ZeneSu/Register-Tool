@@ -1,6 +1,6 @@
-"""2FA (TOTP) auto-enrollment for freshly registered ChatGPT accounts.
+"""2FA (TOTP) auto-enrollment for freshly registered chongle accounts.
 
-Ported & adapted from gpt-free-register (core/account_export.py).
+Ported & adapted from chongle-free-register (core/account_export.py).
 
 Flow (7 steps, all protocol-level):
   1. Re-auth (reauth=password via email OTP)
@@ -26,7 +26,7 @@ from ..kernel.native_loader import load_native_module
 from ..transport import endpoints
 from ..transport.auth_headers import (
     auth_impersonate,
-    chatgpt_headers,
+    chongle_headers,
     nextauth_headers,
     openai_auth_headers,
 )
@@ -45,15 +45,15 @@ def _impersonate() -> str:
     return auth_impersonate() or "chrome146"
 
 
-def _mfa_chatgpt_headers(
+def _mfa_chongle_headers(
     access_token: str,
     did: str,
     base_headers: dict | None,
     *,
     include_content_type: bool = False,
 ) -> dict[str, str]:
-    """Build ChatGPT backend headers with GeoIP/account-matched ``oai-language``."""
-    headers = chatgpt_headers(did, referer=endpoints.CHATGPT_ORIGIN, include_trace=False)
+    """Build chongle backend headers with GeoIP/account-matched ``oai-language``."""
+    headers = chongle_headers(did, referer=endpoints.chongle_ORIGIN, include_trace=False)
     for key, value in (base_headers or {}).items():
         if value is None:
             continue
@@ -62,15 +62,15 @@ def _mfa_chatgpt_headers(
     headers["Authorization"] = f"Bearer {access_token}"
     if did:
         headers["oai-device-id"] = did
-    headers["Referer"] = endpoints.CHATGPT_ORIGIN
+    headers["Referer"] = endpoints.chongle_ORIGIN
     if include_content_type:
         headers["Content-Type"] = "application/json"
     return headers
 
 
 def _trigger_password_reauth(session, csrf_token: str, email: str, did: str, base_headers: dict) -> str:
-    """POST chatgpt.com/api/auth/signin/openai?reauth=password → triggers email OTP dispatch."""
-    chat_base = endpoints.CHATGPT_BASE
+    """POST chongle.com/api/auth/signin/openai?reauth=password → triggers email OTP dispatch."""
+    chat_base = endpoints.chongle_BASE
     query = {
         "connection": "password",
         "login_hint": email,
@@ -109,7 +109,7 @@ def _trigger_password_reauth(session, csrf_token: str, email: str, did: str, bas
 def _follow_reauth_authorize(session, auth_url: str, base_headers: dict) -> None:
     headers = dict(base_headers)
     headers["Accept"] = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-    headers["Referer"] = endpoints.CHATGPT_ORIGIN
+    headers["Referer"] = endpoints.chongle_ORIGIN
     headers["sec-fetch-mode"] = "navigate"
     headers["sec-fetch-dest"] = "document"
     r = request_with_retry(
@@ -125,8 +125,8 @@ def _follow_reauth_authorize(session, auth_url: str, base_headers: dict) -> None
 
 
 def _fetch_csrf_token(session, base_headers: dict) -> str:
-    url = endpoints.CHATGPT_BASE + "/api/auth/csrf"
-    headers = {**(base_headers or {}), **nextauth_headers(referer=endpoints.CHATGPT_ORIGIN, accept="application/json")}
+    url = endpoints.chongle_BASE + "/api/auth/csrf"
+    headers = {**(base_headers or {}), **nextauth_headers(referer=endpoints.chongle_ORIGIN, accept="application/json")}
     r = request_with_retry(session, "get", url, headers=headers, impersonate=_impersonate(), label="2FA csrf")
     r.raise_for_status()
     return r.json()["csrfToken"]
@@ -179,7 +179,7 @@ def _exchange_token_after_reauth(session, continue_url: str, base_headers: dict)
     )
 
     # Fetch fresh session
-    chat_base = endpoints.CHATGPT_BASE
+    chat_base = endpoints.chongle_BASE
     url = f"{chat_base}/api/auth/session"
     headers2 = {**(base_headers or {}), **nextauth_headers(referer=f"{chat_base}/", accept="application/json")}
     r = request_with_retry(session, "get", url, headers=headers2, impersonate=_impersonate(), label="2FA auth session")
@@ -193,8 +193,8 @@ def _exchange_token_after_reauth(session, continue_url: str, base_headers: dict)
 
 def _enroll_totp(session, access_token: str, did: str, base_headers: dict) -> tuple[str, str]:
     """POST /backend-api/accounts/mfa/enroll → {secret, session_id}"""
-    url = endpoints.CHATGPT_BASE + "/backend-api/accounts/mfa/enroll"
-    headers = _mfa_chatgpt_headers(access_token, did, base_headers, include_content_type=True)
+    url = endpoints.chongle_BASE + "/backend-api/accounts/mfa/enroll"
+    headers = _mfa_chongle_headers(access_token, did, base_headers, include_content_type=True)
     r = request_with_retry(
         session,
         "post",
@@ -221,8 +221,8 @@ def _activate_totp(session, access_token: str, did: str, secret: str, session_id
     except ImportError as e:
         raise ImportError("pyotp is required for TOTP activation. Install: pip install pyotp") from e
 
-    url = endpoints.CHATGPT_BASE + "/backend-api/accounts/mfa/user/activate_enrollment"
-    headers = _mfa_chatgpt_headers(access_token, did, base_headers, include_content_type=True)
+    url = endpoints.chongle_BASE + "/backend-api/accounts/mfa/user/activate_enrollment"
+    headers = _mfa_chongle_headers(access_token, did, base_headers, include_content_type=True)
     # PyOTP 2.12+ ships py.typed without listing TOTP in __all__; lookup via
     # getattr keeps pyright clean and preserves patch("pyotp.TOTP") test seams.
     totp_code = getattr(pyotp, "TOTP")(secret).now()
@@ -244,8 +244,8 @@ def _activate_totp(session, access_token: str, did: str, secret: str, session_id
 
 def _mfa_info(session, access_token: str, did: str, base_headers: dict) -> dict[str, Any] | None:
     """Return the account MFA state, when the endpoint is available."""
-    url = endpoints.CHATGPT_BASE + "/backend-api/accounts/mfa_info"
-    headers = _mfa_chatgpt_headers(access_token, did, base_headers, include_content_type=False)
+    url = endpoints.chongle_BASE + "/backend-api/accounts/mfa_info"
+    headers = _mfa_chongle_headers(access_token, did, base_headers, include_content_type=False)
     try:
         response = request_with_retry(
             session, "get", url, headers=headers, impersonate=_impersonate(), label="2FA mfa info"
@@ -321,7 +321,7 @@ def setup_totp_2fa(
         email:    account email
         access_token:  fresh account access token
         did:      device id (oai-did)
-        base_headers:  headers template for chatgpt.com
+        base_headers:  headers template for chongle.com
         poll_otp_fn(email, issued_after_unix, timeout, excluded_otps) -> OTP str
             Callback to poll email OTP. Re-uses existing mailbox polling.
 

@@ -19,13 +19,13 @@
 | --- | --- | --- |
 | `sms_tool/providers/mailbox_smailr.py` `_smailr_cfg` / `_smailr_domain_id` | **生产可达**：`_smailr_cfg()` 恒 `{}` ⇒ `api_key` / `base_url` / `default_domain` / `domain_ids` 全被忽略（`default_domain` 回落 `smailr.com` 而配置写的是 `nodeloc.cc`） | `dict` → `Mapping`（与 `_remail_cfg` 对齐） |
 | `sms_tool/sentinel/bundle.py` `sentinel_version` | `email_registration.sentinel_version` 被忽略（当前配置为空，潜伏） | `dict` → `Mapping` |
-| `sms_tool/registration_probe.py` `probe_registration` | `chatgpt.auth_base_url` / `chat_base_url` 被忽略（该函数无生产调用者，潜伏） | `dict` → `Mapping` |
+| `sms_tool/registration_probe.py` `probe_registration` | `chongle.auth_base_url` / `chat_base_url` 被忽略（该函数无生产调用者，潜伏） | `dict` → `Mapping` |
 
 `tests/test_smailr_provider.py` 用 `patch.object(_smailr_cfg, return_value={...})` 传普通 dict，
 所以 **28 passed 而生产坏** —— 正是这类缺陷的盲区。
 
 **更正**：上一份落地记录把 `scripts/batch_enable_2fa.py:423` 归入同一类，那是**误报** ——
-它用 `CFG.get("chatgpt")`，`CFG` 会 thaw 成普通 dict，判据为真。适用范围已写进
+它用 `CFG.get("chongle")`，`CFG` 会 thaw 成普通 dict，判据为真。适用范围已写进
 `sms_tool/config.py::_freeze` 的 docstring。
 
 **回归测试**：`tests/test_frozen_config_guards.py`（新增）—— 前提钉（冻结段是 `Mapping` 非

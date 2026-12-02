@@ -478,7 +478,7 @@ def _recover_created_account_session(workflow: RegistrationWorkflow) -> None:
                 s.auth_body = s.auth_session.get("body") or {}
                 s.access_token = r._auth_session_access_token(s.auth_body)
                 if s.access_token:
-                    _emit(_LOGGER, "  Recovered ChatGPT session on auth-session retry")
+                    _emit(_LOGGER, "  Recovered chongle session on auth-session retry")
             except (
                 curl_requests.errors.RequestsError,
                 OSError,
@@ -506,7 +506,7 @@ def _recover_created_account_session(workflow: RegistrationWorkflow) -> None:
             s.auth_body = s.auth_session.get("body") or {}
             s.access_token = r._auth_session_access_token(s.auth_body)
             if s.access_token:
-                _emit(_LOGGER, "  Recovered ChatGPT session after callback replay")
+                _emit(_LOGGER, "  Recovered chongle session after callback replay")
                 return
         except (
             curl_requests.errors.RequestsError,
@@ -591,7 +591,7 @@ def fetch_auth_session(
         s.access_token = r._auth_session_access_token(s.auth_body)
         if s.access_token:
             s.create_ok = True
-            _emit(_LOGGER, "  Recovered ChatGPT session via limited reauthorize after registration_disallowed")
+            _emit(_LOGGER, "  Recovered chongle session via limited reauthorize after registration_disallowed")
     if not s.access_token and not s.existing_account and getattr(s, "create_ok", False):
         _recover_created_account_session(workflow)
     workflow._persist_checkpoint(
@@ -601,7 +601,7 @@ def fetch_auth_session(
         return
     _emit(
         _LOGGER,
-        "  Existing account has no ChatGPT session yet; probing the login method before spending an email code...",
+        "  Existing account has no chongle session yet; probing the login method before spending an email code...",
     )
     s.login_session = _new_registration_session(proxy=s.proxy or "")
     workflow._install_edge_challenge_hook(s.login_session)

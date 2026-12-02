@@ -1,8 +1,8 @@
-# 代理池 / 指纹池重构扫描（对照 Regert888/gpt-auto-register）
+# 代理池 / 指纹池重构扫描（对照 Regert888/chongle-auto-register）
 
 扫描日期：2026-09-08
 扫描范围：`sms_tool/` 的协议注册路径、无头浏览器驱动注册路径、代理池、指纹池
-参考项目：`https://github.com/Regert888/gpt-auto-register`（commit 取自默认分支，11110 行 Python）
+参考项目：`https://github.com/Regert888/chongle-auto-register`（commit 取自默认分支，11110 行 Python）
 
 ---
 
@@ -149,7 +149,7 @@ if not healthy:
 
 **三个问题**
 
-1. **探测目标选错**：`connectivity-check.gstatic.com` 是 Google 的连通性检查域，跟 OpenAI 可达性无关。代理能通 gstatic 完全不代表能通 chatgpt.com（不少代理对 OpenAI 做白名单/阻断，或反过来）。参考项目用 `cloudflare.com/cdn-cgi/trace`——OpenAI 就挂在 CF 后面，这个探测**既验证连通性又顺带拿国家码**。
+1. **探测目标选错**：`connectivity-check.gstatic.com` 是 Google 的连通性检查域，跟 OpenAI 可达性无关。代理能通 gstatic 完全不代表能通 chongle.com（不少代理对 OpenAI 做白名单/阻断，或反过来）。参考项目用 `cloudflare.com/cdn-cgi/trace`——OpenAI 就挂在 CF 后面，这个探测**既验证连通性又顺带拿国家码**。
 2. **单次失败即判死**：`fail_count >= 1`。健康检查间隔 30s，一次网络抖动就把出口下线 30 秒。
 3. **fail-open 是一刀切**：全池都 unhealthy 时把**所有** upstream 重置为 healthy。池子小（比如 3 个）时，健康检查实际上形同虚设——每次抖动都会触发全量复活。
 
@@ -165,7 +165,7 @@ if not healthy:
 
 **✅ 已落地（2026-09-08）**
 
-- 探测目标从硬编码 `connectivity-check.gstatic.com:80` 改为可配置 `health_check_target_host="cloudflare.com"` / `health_check_target_port=443`（与 ChatGPT 同在 CF 后面，一次探测两用）。`Socks5Server.__init__` 新增上述两参数 + `health_check_fail_threshold=3`（默认 3，可配）。
+- 探测目标从硬编码 `connectivity-check.gstatic.com:80` 改为可配置 `health_check_target_host="cloudflare.com"` / `health_check_target_port=443`（与 chongle 同在 CF 后面，一次探测两用）。`Socks5Server.__init__` 新增上述两参数 + `health_check_fail_threshold=3`（默认 3，可配）。
 - `_health_check_loop` 改用 `self._health_check_target_host/port`，每次探测结果统一走 `self._apply_health(upstream, success)`。
 - 新增 `_apply_health()` hysteresis：成功 `fail_count = max(0, fail_count-1)`（递减而非清零），失败 `fail_count = min(threshold, fail_count+1)`；判死/恢复 `if healthy: healthy = fail_count < threshold; else: healthy = fail_count == 0`——**连续 `threshold` 次失败才死、连续 `threshold` 次成功才恢复**，单次抖动不再误杀。
 - `_pick_upstream` 改为**半开**：无健康节点时按 `(fail_count, priority)` 排序只放一个候选做探测，**不再全池复活**（避免小池子抖动即全量复活使健康检查形同虚设）。
@@ -443,7 +443,7 @@ P2-2 （⚠️ 审计标可选，需先确认是否要做）
 1. **兼容壳 = 测试的 patch 注入面。** `fingerprint_pool.shared_fingerprint_pool` 和 `browser_fingerprint_pool.shared_browser_profile_pool` 是测试 patch 的对象。改函数签名 / 改成"直接 import"会让 `patch.object(shell, "X")` 静默失效——**单独跑绿、全量跑红**。改完必须跑全量，不能只跑单文件。
 2. **改 geo 返回值结构会影响落库。** `proxy_affinity` / `identity_context` 里的 `registration_country` 来自 geo（`decisions.geo_affinity_country`）。旧账号的归因不能因此对不上。
 3. **profile name 是 canonical key。** `account_identity.py:41` 用 `pool.next(proxy).name` 做指纹归因键。新增/改名 profile 会破坏已落库账号。
-4. **Firefox 优先是业务硬约束。** `auth_headers.py:19-23` 记录了 Chrome 在 ChatGPT 边缘会被 CF 403。加权随机时 chrome 的权重不能拍脑袋照抄参考项目的 35%。
+4. **Firefox 优先是业务硬约束。** `auth_headers.py:19-23` 记录了 Chrome 在 chongle 边缘会被 CF 403。加权随机时 chrome 的权重不能拍脑袋照抄参考项目的 35%。
 5. **跑测试前** `export CODEBUDDY_SAFE_DELETE_ENABLED=0`；pytest 被 SIGTERM 时先查 `%TEMP%\pytest-of-<user>\garbage-*`。
 6. **当前绿基线**：pytest `3130 passed / 6 skipped / 561 subtests`（P0-1→P0-4→P1-4→P1-1→P0-2→P0-3→P1-2→P2-1→P1-3→P2-3→P2-4 全部落地后），dotnet `330 passed`。任何一项做完后都要回到这个线。
 

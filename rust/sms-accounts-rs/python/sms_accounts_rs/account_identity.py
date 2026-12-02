@@ -5,6 +5,6 @@ from . import _native as _root_native
 _native = _root_native.account_identity
 
 proxy_egress_key = _native.proxy_egress_key
-chatgpt_account_id_from_token = _native.chatgpt_account_id_from_token
+chongle_account_id_from_token = _native.chongle_account_id_from_token
 
-__all__ = ['proxy_egress_key', 'chatgpt_account_id_from_token']
+__all__ = ['proxy_egress_key', 'chongle_account_id_from_token']

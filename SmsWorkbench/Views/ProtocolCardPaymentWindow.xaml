@@ -24,8 +24,8 @@
         WindowCornerPreference="Round">
   <!--
     Non-CAPTCHA protocol card quote & payment window (Stripe Hosted cs_* and
-    ChatGPT Custom oaics_*). Raw card credentials stay in memory only and pass
-    to the backend via GPT_CARD_JSON; any 3DS/challenge aborts cleanly and
+    chongle Custom oaics_*). Raw card credentials stay in memory only and pass
+    to the backend via chongle_CARD_JSON; any 3DS/challenge aborts cleanly and
     hands off the checkout URL to the operator's browser.
   -->
   <Grid Background="{DynamicResource Surface.Chrome}">

@@ -121,7 +121,7 @@ payment.json: 148 条  as.ipwo.net×48, eu.ipwo.net×38, us.ipwo.net×62
 ## 五、轮换后验证
 
 1. 重启桌面端（常驻 Python 进程会缓存配置，改完必须重启）
-2. `python chatgpt_phone_reg.py --doctor` 检查环境
+2. `python chongle_phone_reg.py --doctor` 检查环境
 3. 单个账号跑一次注册，确认 Roxy 能拉起浏览器
 4. 单封邮件确认 smailr 新 key 与 domain_id 有效
 5. 单笔协议支付确认代理出口正常

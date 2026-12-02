@@ -6,12 +6,12 @@ Observed 2026-09-12 in ``runtime/_verify_wave2_run.log`` (line 602)::
 
 Read alone, that name says "the protocol code lost a session it should have
 had". The log says otherwise -- the account already existed, so there was never
-a ChatGPT session to fetch:
+a chongle session to fetch:
 
     523  Status: 400  ... "code": "user_already_exists"
-    526  Create account continue: 200 https://chatgpt.com/auth/login_with?...
+    526  Create account continue: 200 https://chongle.com/auth/login_with?...
     528-531  Auth session: 200 (x4, no access token -- expected for existing)
-    532  Existing account has no ChatGPT session yet; retrying with passwordless...
+    532  Existing account has no chongle session yet; retrying with passwordless...
     566  Existing account continue: 409
     579  Existing account login failed: existing_login_otp_validate: ... 409 ... invalid_state
 
@@ -303,7 +303,7 @@ class ExistingLoginProbeTests(unittest.TestCase):
     def test_an_unregistered_address_never_enters_the_existing_login_lane(self):
         """The inverse guard: this lane is only for addresses the server called registered.
 
-        The recovery lane (``account_recovery.relogin_chatgpt_email_account``)
+        The recovery lane (``account_recovery.relogin_chongle_email_account``)
         calls the same function directly and relies on its default
         ``allow_passwordless=True``; that side is pinned in
         ``tests/registration/test_existing_login_password_probe.py``.
@@ -488,7 +488,7 @@ class CreateAccountPasswordKnownTests(unittest.TestCase):
             "message": "An account already exists for this email address, please login instead.",
             "type": "invalid_request_error",
             "code": "user_already_exists",
-            "redirect_uri": "https://chatgpt.com/auth/login_with?callback_path=/",
+            "redirect_uri": "https://chongle.com/auth/login_with?callback_path=/",
             "userAlreadyExistsRecovery": {"action": "continue_to_login"},
         }
     }

@@ -1,7 +1,7 @@
 # 落地记录：turb 协议差异 D1–D4 离线落地（2026-10-10）
 
 > 落地来源：`docs/audits/scans/scan-2026-10-10-protocol-registration.md` §D1–D4，来自对
-> `myfanhua/turb-gpt-free-register@ffcda12`（2026-09-29，无新提交）协议泳道的逐函数对比。
+> `myfanhua/turb-chongle-free-register@ffcda12`（2026-09-29，无新提交）协议泳道的逐函数对比。
 >
 > **全部新开关默认 `false`，本次不改变任何生产行为。**
 
@@ -16,7 +16,7 @@
 
 | # | 差异 | turb 侧证据 |
 |---|---|---|
-| D1 | signin/authorize 上下文五参数（`device_id` / passkey capabilities / `ccaps` / `auth_return_target_category` / `ui_locales`） | `core/chatgpt_auth.py:17,33`："signin 不再主动携带 passkey capabilities；authorize 使用两个 ccaps，并明确返回 ChatGPT 首页" |
+| D1 | signin/authorize 上下文五参数（`device_id` / passkey capabilities / `ccaps` / `auth_return_target_category` / `ui_locales`） | `core/chongle_auth.py:17,33`："signin 不再主动携带 passkey capabilities；authorize 使用两个 ccaps，并明确返回 chongle 首页" |
 | D2 | 密码页落点**致命** | `navigate_create_account_password` 落点错即 `raise` |
 | D3 | `email-otp/send` 导航头 + `email-otp/validate` 的 Sentinel | `navigate_email_otp_send`；`config/openai_protocol.py::SEND_SENTINEL_ON_EMAIL_OTP_VALIDATE=True` |
 | D4 | OTP 后 `external_url` 分支（跳过 `create_account`） | `main.py::run_registration` 的 `direct_oauth_after_otp` |
@@ -29,7 +29,7 @@
 
 | 开关 | 实验 | 行为（开启时） |
 | --- | --- | --- |
-| `registration.turb_signin_authorize_context` | `p1-13` | signin 查询串只留 `ext-oai-did` / `auth_session_logging_id` / `login_hint`（+ 形状字段）；authorize 去掉 `ext-passkey-client-capabilities`、`ccaps` 改 `login_methods chatgpt_login_finalizer_v1`、加 `auth_return_target_category=chatgpt_home` 与 `ui_locales`（取 `Accept-Language` 首标签，turb 的 `navigator_language` 等价物） |
+| `registration.turb_signin_authorize_context` | `p1-13` | signin 查询串只留 `ext-oai-did` / `auth_session_logging_id` / `login_hint`（+ 形状字段）；authorize 去掉 `ext-passkey-client-capabilities`、`ccaps` 改 `login_methods chongle_login_finalizer_v1`、加 `auth_return_target_category=chongle_home` 与 `ui_locales`（取 `Accept-Language` 首标签，turb 的 `navigator_language` 等价物） |
 | `registration.prime_password_page_fatal` | `p1-14` | prime 落点不在 `/create-account/password` ⇒ 结果带 `fatal=True` ⇒ `user_register` 以 `password_page_not_reached:<url>` 中止（turb 的 `raise` 语义） |
 | `registration.otp_navigation_headers` | `p1-15` | `email-otp/send` 导航带 `sec-fetch-site: same-origin` + `sec-fetch-user: ?1` |
 | `registration.otp_validate_sentinel` | `p1-16` | `email-otp/validate` 前新铸 `authorize_continue` Sentinel 并带 `sentinel_token` + `sentinel_so_token` |

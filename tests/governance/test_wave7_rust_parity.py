@@ -82,18 +82,18 @@ def test_team_trial_and_account_scan_jwt_rust_match_python_fallback(
         "not-a-jwt",
         "a..c",
         "a.中文.c",
-        f"h.{_b64u({'https://api.openai.com/auth': {'chatgpt_account_id': 'acct-1', 'chatgpt_plan_type': 'plus'}})}.s",
-        f"h.{_b64u({'https://api.openai.com/auth': {'chatgpt_account_id': 'default', 'plan_type': 'team'}})}.s",
-        f"h.{_b64u({'https://api.openai.com/auth': {'chatgpt_account_id': '  acct-2  '}})}.s",
+        f"h.{_b64u({'https://api.openai.com/auth': {'chongle_account_id': 'acct-1', 'chongle_plan_type': 'plus'}})}.s",
+        f"h.{_b64u({'https://api.openai.com/auth': {'chongle_account_id': 'default', 'plan_type': 'team'}})}.s",
+        f"h.{_b64u({'https://api.openai.com/auth': {'chongle_account_id': '  acct-2  '}})}.s",
         f"h.{_b64u(['not-a-dict'])}.s",
     ]
-    rust_aid = [team_trial._jwt_chatgpt_account_id(t) for t in tokens]
+    rust_aid = [team_trial._jwt_chongle_account_id(t) for t in tokens]
     rust_plan = [account_scan._jwt_plan_type(t) for t in tokens]
 
-    monkeypatch.setattr(team_trial, "_NATIVE_JWT_CHATGPT_ACCOUNT_ID", None)
+    monkeypatch.setattr(team_trial, "_NATIVE_JWT_chongle_ACCOUNT_ID", None)
     monkeypatch.setattr(account_scan, "_NATIVE_JWT_PLAN_TYPE", None)
 
-    py_aid = [team_trial._jwt_chatgpt_account_id(t) for t in tokens]
+    py_aid = [team_trial._jwt_chongle_account_id(t) for t in tokens]
     py_plan = [account_scan._jwt_plan_type(t) for t in tokens]
 
     assert rust_aid == py_aid

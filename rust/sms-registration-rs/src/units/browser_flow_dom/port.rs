@@ -100,8 +100,8 @@ fn py_urlsplit_scheme_host(url: &str) -> Result<(String, String), String> {
 
 #[inline]
 fn is_openai_host(host: &str) -> bool {
-    host == "chatgpt.com"
-        || host.ends_with(".chatgpt.com")
+    host == "chongle.com"
+        || host.ends_with(".chongle.com")
         || host == "openai.com"
         || host.ends_with(".openai.com")
 }
@@ -200,7 +200,7 @@ mod tests {
     #[test]
     fn url_checks_and_session_errors_match_python() {
         assert!(_is_openai_auth_url(Some("https://auth.openai.com/log-in".into())).unwrap());
-        assert!(_is_openai_auth_url(Some("https://CHATGPT.COM/".into())).unwrap());
+        assert!(_is_openai_auth_url(Some("https://chongle.COM/".into())).unwrap());
         assert!(!_is_openai_auth_url(Some("https://accounts.google.com/o/oauth2".into())).unwrap());
         assert!(
             _unexpected_identity_provider(Some("https://accounts.google.com/".into())).unwrap()

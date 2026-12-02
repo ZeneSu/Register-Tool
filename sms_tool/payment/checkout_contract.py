@@ -1,4 +1,4 @@
-"""Shared request and response contracts for ChatGPT Checkout and Stripe init."""
+"""Shared request and response contracts for chongle Checkout and Stripe init."""
 
 from __future__ import annotations
 
@@ -14,14 +14,14 @@ from ..transport import endpoints
 
 
 CHECKOUT_PATH = "/backend-api/payments/checkout"
-CHECKOUT_URL = f"{endpoints.CHATGPT_BASE}{CHECKOUT_PATH}"
-CHATGPT_BASE = endpoints.CHATGPT_BASE
-CHATGPT_CHECKOUT_API = endpoints.CHATGPT_CHECKOUT_API
-CHATGPT_CHECKOUT_CONFIRM = endpoints.CHATGPT_CHECKOUT_CONFIRM
-CHATGPT_CHECKOUT_SESSION_ACK = endpoints.CHATGPT_CHECKOUT_SESSION_ACK
-CHATGPT_CHECKOUT_TAXES = endpoints.CHATGPT_CHECKOUT_TAXES
-CHATGPT_CHECKOUT_UPDATE_TAX_ID = endpoints.CHATGPT_CHECKOUT_UPDATE_TAX_ID
-CHATGPT_SUBSCRIPTIONS = endpoints.CHATGPT_SUBSCRIPTIONS
+CHECKOUT_URL = f"{endpoints.chongle_BASE}{CHECKOUT_PATH}"
+chongle_BASE = endpoints.chongle_BASE
+chongle_CHECKOUT_API = endpoints.chongle_CHECKOUT_API
+chongle_CHECKOUT_CONFIRM = endpoints.chongle_CHECKOUT_CONFIRM
+chongle_CHECKOUT_SESSION_ACK = endpoints.chongle_CHECKOUT_SESSION_ACK
+chongle_CHECKOUT_TAXES = endpoints.chongle_CHECKOUT_TAXES
+chongle_CHECKOUT_UPDATE_TAX_ID = endpoints.chongle_CHECKOUT_UPDATE_TAX_ID
+chongle_SUBSCRIPTIONS = endpoints.chongle_SUBSCRIPTIONS
 OPENAI_PAY_BASE = endpoints.OPENAI_PAY_BASE
 STRIPE_API_BASE = endpoints.STRIPE_API_BASE
 STRIPE_CONFIRMATION_TOKENS = endpoints.STRIPE_CONFIRMATION_TOKENS
@@ -124,7 +124,7 @@ class CheckoutRequestContract:
     browser_locale: str
     browser_timezone: str
     entry_point: str = "all_plans_pricing_modal"
-    plan_name: str = "chatgptplusplan"
+    plan_name: str = "chongleplusplan"
     promo_campaign_id: str = PLUS_TRIAL_CAMPAIGN_ID
     checkout_ui_mode: str = "custom"
 
@@ -207,7 +207,7 @@ class CheckoutRequestContract:
             "elements_session_client[client_betas][0]": "custom_checkout_server_updates_1",
             "elements_session_client[client_betas][1]": "custom_checkout_manual_approval_1",
             "elements_session_client[elements_init_source]": "custom_checkout",
-            "elements_session_client[referrer_host]": "chatgpt.com",
+            "elements_session_client[referrer_host]": "chongle.com",
             "elements_session_client[stripe_js_id]": stripe_js_id or str(uuid.uuid4()),
             "elements_session_client[locale]": self.payment_locale,
             "elements_session_client[is_aggregation_expected]": "false",

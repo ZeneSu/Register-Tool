@@ -32,7 +32,7 @@ _SCHEME_FALLBACK_MODES = ("auto", "off")
 logger = logging.getLogger(__name__)
 
 # ``browser`` uses the entry page a real browser navigates to
-# (``chatgpt.com/auth/login?next=%2F``).  ``legacy`` restores the historical
+# (``chongle.com/auth/login?next=%2F``).  ``legacy`` restores the historical
 # probe of ``auth.openai.com/log-in``, which packet captures show a browser
 # never requests outside an in-flow authorize redirect -- i.e. a pure protocol
 # fingerprint (see ``wangshen233/core/openai_auth.py:154``).  Kept switchable so
@@ -49,7 +49,7 @@ def _sentinel_frame_version() -> str:
 
 
 def _chat_base() -> str:
-    return str((CFG.get("chatgpt") or {}).get("chat_base_url") or endpoints.CHATGPT_BASE).rstrip("/")
+    return str((CFG.get("chongle") or {}).get("chat_base_url") or endpoints.chongle_BASE).rstrip("/")
 
 
 def _proxy_scheme_fallback_mode(cfg=None) -> str:
@@ -262,7 +262,7 @@ _ORIG_REQUEST_WITH_RETRY = request_with_retry
 def registration_network_preflight(proxy=None, *, proxy_attempts: int = 2, use_cache: bool | None = None):
     """Validate the auth edge nodes before claiming a mailbox.
 
-    Probes the browser entry page, the Sentinel frame and the ChatGPT backend.
+    Probes the browser entry page, the Sentinel frame and the chongle backend.
     A Cloudflare refusal on any mandatory check is raised with the
     :data:`CLOUDFLARE_CHALLENGE_MARKER` suffix so the caller can drop the exit
     instead of treating it as a transient failure.
@@ -278,8 +278,8 @@ def registration_network_preflight(proxy=None, *, proxy_attempts: int = 2, use_c
         )
     if profile_capabilities["missing"]:
         raise RuntimeError("auth_fingerprint_unavailable:" + ",".join(profile_capabilities["missing"]))
-    chat_base = str((CFG.get("chatgpt") or {}).get("chat_base_url") or endpoints.CHATGPT_BASE).rstrip("/")
-    auth_base = str((CFG.get("chatgpt") or {}).get("auth_base_url") or endpoints.AUTH_BASE).rstrip("/")
+    chat_base = str((CFG.get("chongle") or {}).get("chat_base_url") or endpoints.chongle_BASE).rstrip("/")
+    auth_base = str((CFG.get("chongle") or {}).get("auth_base_url") or endpoints.AUTH_BASE).rstrip("/")
     sentinel_url = "https://sentinel.openai.com/backend-api/sentinel/frame.html?sv=" + _sentinel_frame_version()
     login_page = _preflight_login_page()
     if login_page == "legacy":
@@ -292,12 +292,12 @@ def registration_network_preflight(proxy=None, *, proxy_attempts: int = 2, use_c
         login_url = f"{chat_base}/auth/login?next=%2F"
         login_referer = f"{chat_base}/"
     checks = (
-        ("chatgpt-login", login_url, login_referer, False),
+        ("chongle-login", login_url, login_referer, False),
         ("sentinel-frame", sentinel_url, login_url, False),
         # The endpoint requires an AT, so an HTTP 401/403 is expected here.  A
         # transport failure is not: it would discard an already-created account
         # later when the registration AT is validated.
-        ("chatgpt-backend", CODEX_USAGE_URL, f"{chat_base}/", True),
+        ("chongle-backend", CODEX_USAGE_URL, f"{chat_base}/", True),
     )
     candidate = normalize_proxy_url(proxy or "") or None
     cache_ttl = _preflight_cache_ttl()

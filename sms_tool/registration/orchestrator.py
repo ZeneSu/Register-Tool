@@ -45,7 +45,7 @@ __all__ = [
     "auth_fingerprint_capabilities",
     "auth_impersonate",
     "build_session_file",
-    "chatgpt_headers",
+    "chongle_headers",
     "classify_error",
     "curl_cffi_capabilities",
     "current_auth_fingerprint",
@@ -229,7 +229,7 @@ from sms_tool.accounts import account_liveness
 from sms_tool.auth_flow import (
     LOGIN_EMAIL_OTP_SUBJECT_KEYWORD,
     _auth_request_headers,
-    _is_chatgpt_auth_login_landing,
+    _is_chongle_auth_login_landing,
     _is_existing_login_redirect,
     _is_signup_password_step,
     _json_or_raw,
@@ -242,7 +242,7 @@ from sms_tool.auth_flow import (
 )
 from sms_tool.transport.auth_headers import (
     auth_impersonate,
-    chatgpt_headers,
+    chongle_headers,
     nextauth_headers,
     openai_auth_headers,
     select_auth_fingerprint,
@@ -261,10 +261,10 @@ from sms_tool.config import (
 from sms_tool.transport.http_client import request_with_retry
 from sms_tool.transport.http_utils import (
     follow_continue_url as _follow_continue_url,
-    minimal_chatgpt_cookie_header,
+    minimal_chongle_cookie_header,
 )
 
-_minimal_chatgpt_cookie_header = minimal_chatgpt_cookie_header
+_minimal_chongle_cookie_header = minimal_chongle_cookie_header
 from sms_tool.kernel.sanitizer import sanitize_text as _sanitize_text
 from sms_tool.mailbox.router import (
     ensure_mailbox_account,
@@ -359,7 +359,7 @@ def _email_registration_operations() -> RegistrationOperations:
             "_auth_request_headers": _auth_request_headers,
             "_json_or_raw": _json_or_raw,
             "_resolve_proxy_scheme": _resolve_proxy_scheme,
-            "chatgpt_headers": chatgpt_headers,
+            "chongle_headers": chongle_headers,
             "nextauth_headers": nextauth_headers,
             "openai_auth_headers": openai_auth_headers,
             "registration_network_preflight": registration_network_preflight,
@@ -381,7 +381,7 @@ def _email_registration_operations() -> RegistrationOperations:
             "_probe_registration_access_token": _probe_registration_access_token,
             "_create_account_continue_url": _create_account_continue_url,
             "_follow_continue_url": _follow_continue_url,
-            "_is_chatgpt_auth_login_landing": _is_chatgpt_auth_login_landing,
+            "_is_chongle_auth_login_landing": _is_chongle_auth_login_landing,
             "_is_existing_login_redirect": _is_existing_login_redirect,
             "_is_signup_password_step": _is_signup_password_step,
             "_prime_create_account_password_page": _prime_create_account_password_page,
@@ -500,7 +500,7 @@ def run_phone_register(
     smsbower_api_key=None,
     bind_email=None,
 ):
-    """Register a ChatGPT account via phone number (SMS OTP), then optionally bind email."""
+    """Register a chongle account via phone number (SMS OTP), then optionally bind email."""
     return _run_phone_register_impl(
         proxy=proxy,
         password=password,

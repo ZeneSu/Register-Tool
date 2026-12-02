@@ -153,7 +153,7 @@ class RefreshTokenExchangeTests(unittest.TestCase):
 
     def test_only_the_refresh_token_is_taken(self):
         """The Codex access token is scoped to the Codex client -- it is not a
-        substitute for this run's ChatGPT web AT, which was just probed."""
+        substitute for this run's chongle web AT, which was just probed."""
         workflow = self._enabled()
         with patch("sms_tool.registration.finalize.collect_codex_oauth_tokens", return_value=dict(_OAUTH_OK)):
             workflow.obtain_oauth_refresh_token()

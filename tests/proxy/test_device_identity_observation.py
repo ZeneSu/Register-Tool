@@ -39,7 +39,7 @@ def _workflow(email: str, stored: dict, fresh_did: str, registration: dict | Non
         RegistrationStateMachine(lambda *_: None),
         proxy="http://proxy.invalid:8080",
         mailbox=mailbox,
-        config={"email_registration": {}, "chatgpt": {}, "registration": dict(registration or {})},
+        config={"email_registration": {}, "chongle": {}, "registration": dict(registration or {})},
         operations=ops,
         persistence=persistence,
     )

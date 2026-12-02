@@ -30,7 +30,7 @@ from unittest.mock import Mock, patch
 from sms_tool.transport import auth_state
 from sms_tool.registration import handlers as registration_handlers
 
-_CALLBACK = "https://chatgpt.com/api/auth/callback/openai"
+_CALLBACK = "https://chongle.com/api/auth/callback/openai"
 #: A single-use OAuth code, verbatim shape from the 15:13 run.
 _CODE = "ac_qW1CQSpGsHDLlM9oQ56ZqgeNB0oCGqufE-i6b9xNX9I.HiXCT9zcq65gTfUn98ejw7PHRnek-6ISeRrxUBZAipQ"
 _QUERY = f"code={_CODE}&scope=openid+email+profile+offline_access+model.request+model.read"

@@ -12,5 +12,5 @@ module removal, and inbox plain-text rendering changes.
 ## Validation
 
 - `python -m pytest -q`: 545 passed, 1 skipped, 7 subtests passed.
-- `.dotnet/dotnet.exe test GPTRegisterTool.slnx --no-restore`: 20 passed.
+- `.dotnet/dotnet.exe test chongelRegisterTool.slnx --no-restore`: 20 passed.
 - Clean release worktree installer and portable-package build: passed.

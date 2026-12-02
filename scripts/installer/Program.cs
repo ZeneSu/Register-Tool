@@ -12,7 +12,7 @@ using System.Drawing;
 
 internal static class Program
 {
-    private const string AppName = "GPT-Register-Tool";
+    private const string AppName = "chongel-Register-Tool";
 
     [STAThread]
     private static int Main(string[] args)
@@ -34,7 +34,7 @@ internal static class Program
     private sealed record EnvironmentCheck(bool PythonFound, string PythonDetail, int Failed, int Warned, List<string> FailItems);
 
     /// <summary>
-    /// Runs `python chatgpt_phone_reg.py --doctor --json` in the install dir so the
+    /// Runs `python chongle_phone_reg.py --doctor --json` in the install dir so the
     /// installer and the desktop first-launch probe share one health view.
     /// </summary>
     private static EnvironmentCheck RunDoctor(string installDir)
@@ -45,7 +45,7 @@ internal static class Program
             {
                 FileName = "python",
                 WorkingDirectory = installDir,
-                Arguments = "chatgpt_phone_reg.py --doctor --json",
+                Arguments = "chongle_phone_reg.py --doctor --json",
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
@@ -146,12 +146,12 @@ internal static class Program
     // outside the install tree so an upgrade or uninstall never touches them.
     private static string ConfigDirectory()
     {
-        string? configured = Environment.GetEnvironmentVariable("GPT_REGISTER_CONFIG_DIR");
+        string? configured = Environment.GetEnvironmentVariable("chongle_REGISTER_CONFIG_DIR");
         if (!string.IsNullOrWhiteSpace(configured))
             return Path.GetFullPath(Environment.ExpandEnvironmentVariables(configured.Trim()));
         return Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "GPTRegisterTool",
+            "chongelRegisterTool",
             "config");
     }
 
@@ -190,7 +190,7 @@ internal static class Program
             string startMenuDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.StartMenu), "Programs", AppName);
             Directory.CreateDirectory(startMenuDir);
             CreateShortcut(Path.Combine(startMenuDir, "SmsWorkbench.lnk"), exePath, installDir);
-            CreateShortcut(Path.Combine(startMenuDir, "Uninstall GPT-Register-Tool.lnk"), Path.Combine(installDir, "Uninstall.cmd"), installDir);
+            CreateShortcut(Path.Combine(startMenuDir, "Uninstall chongel-Register-Tool.lnk"), Path.Combine(installDir, "Uninstall.cmd"), installDir);
         }
 
         progress?.Report("Install complete.");
@@ -331,7 +331,7 @@ internal static class Program
 
         private void InitializeComponent()
         {
-            Text = "GPT-Register-Tool Setup";
+            Text = "chongel-Register-Tool Setup";
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -348,7 +348,7 @@ internal static class Program
 
             var titleLabel = new Label
             {
-                Text = "Install GPT-Register-Tool",
+                Text = "Install chongel-Register-Tool",
                 AutoSize = true,
                 Font = new Font(Font.FontFamily, 15F, FontStyle.Bold),
                 Location = new Point(110, 26),
@@ -446,7 +446,7 @@ internal static class Program
         {
             using var dialog = new FolderBrowserDialog
             {
-                Description = "Choose where GPT-Register-Tool should be installed.",
+                Description = "Choose where chongel-Register-Tool should be installed.",
                 SelectedPath = installPathBox.Text,
                 UseDescriptionForTitle = true,
             };
@@ -503,7 +503,7 @@ internal static class Program
                 {
                     statusLabel.Text = "Install complete (Python missing).";
                     MessageBox.Show(this,
-                        "GPT-Register-Tool 已安装到:\n" + result.InstallDir + "\n\n" +
+                        "chongel-Register-Tool 已安装到:\n" + result.InstallDir + "\n\n" +
                         "⚠ 未检测到可用的 Python 解释器。\n" +
                         "桌面端依赖 Python 3.12+:请从 python.org 安装(勾选 Add to PATH),\n" +
                         "再运行 python -m pip install -r requirements.txt -c constraints.txt,然后重新打开 SmsWorkbench。\n\n" +
@@ -537,14 +537,14 @@ internal static class Program
                             MessageBox.Show(this,
                                 "依赖安装后仍有 " + check.Failed + " 项缺失:\n  - " + string.Join("\n  - ", check.FailItems) +
                                 "\n\npip 输出末尾:\n" + TruncateLines(pipOutput, 800) +
-                                "\n\n可稍后运行 python chatgpt_phone_reg.py --doctor 查看完整报告。",
+                                "\n\n可稍后运行 python chongle_phone_reg.py --doctor 查看完整报告。",
                                 Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         }
                     }
                     else
                     {
                         MessageBox.Show(this,
-                            "已安装。稍后可手动安装依赖并自检:\n  python -m pip install -r requirements.txt -c constraints.txt\n  python chatgpt_phone_reg.py --doctor\n\n" + configNote,
+                            "已安装。稍后可手动安装依赖并自检:\n  python -m pip install -r requirements.txt -c constraints.txt\n  python chongle_phone_reg.py --doctor\n\n" + configNote,
                             Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                 }
@@ -552,7 +552,7 @@ internal static class Program
                 {
                     statusLabel.Text = "Install complete.";
                     MessageBox.Show(this,
-                        "GPT-Register-Tool 已安装到:\n" + result.InstallDir + "\n\n环境自检通过" +
+                        "chongel-Register-Tool 已安装到:\n" + result.InstallDir + "\n\n环境自检通过" +
                         (check.Warned > 0 ? $"({check.Warned} 项警告,可运行 --doctor 查看)" : "") + "。\n\n" + configNote,
                         Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }

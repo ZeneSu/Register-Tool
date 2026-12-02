@@ -10,8 +10,8 @@
 > `external_sessions.py` 和 `browser_flow/flow_steps.py` 为运行时真相。
 参考项目：
 
-- <https://github.com/asz798838958/aBaiFreeGPT>（Camoufox 有头 VNC / 无头批量、OOM 恢复、脉冲调度、account-proxy slot、邮箱租约、TOTP 自动绑定）
-- <https://github.com/myfanhua/turb-gpt-free-register>（同源参考：驱动集 protocol/roxy/cloak/browser_use/skyvern、一号一环境、`BROWSER_USE_SESSION_TIMEOUT=240`、humanize、DOM 技术属性定位）
+- <https://github.com/asz798838958/aBaiFreechongle>（Camoufox 有头 VNC / 无头批量、OOM 恢复、脉冲调度、account-proxy slot、邮箱租约、TOTP 自动绑定）
+- <https://github.com/myfanhua/turb-chongle-free-register>（同源参考：驱动集 protocol/roxy/cloak/browser_use/skyvern、一号一环境、`BROWSER_USE_SESSION_TIMEOUT=240`、humanize、DOM 技术属性定位）
 
 本机部署：`F:\software\Browser\`（AdsPower-cwd 1.1G / RoxyBrowser 462M / RoxyBrowser-data 601M / camoufox 953M / `.cloakbrowser`）
 

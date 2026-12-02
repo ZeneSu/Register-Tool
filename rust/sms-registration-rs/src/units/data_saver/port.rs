@@ -14,7 +14,7 @@ const PROTECTED_KEYWORDS: &[&str] = &[
 ];
 
 const CACHEABLE_HOST_SUFFIXES: &[&str] = &[
-    "chatgpt.com",
+    "chongle.com",
     "auth.openai.com",
     "oaistatic.com",
     "cdn.openai.com",
@@ -333,7 +333,7 @@ mod tests {
     fn rejects_protected_and_api_paths() {
         assert!(
             !is_cacheable_static_asset(
-                json!("https://chatgpt.com/backend-api/sentinel/chat.js"),
+                json!("https://chongle.com/backend-api/sentinel/chat.js"),
                 Some(json!("script")),
                 None,
             )

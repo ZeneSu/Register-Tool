@@ -1,6 +1,6 @@
 """Unit tests for the browser fingerprint pool (headless-registration path).
 
-Mirrors turb-gpt-free-register's BROWSER_PROFILE_POOL + _detect_exit_geo:
+Mirrors turb-chongle-free-register's BROWSER_PROFILE_POOL + _detect_exit_geo:
 profile rotation, exit-geo locale/timezone alignment, and graceful fallback.
 """
 

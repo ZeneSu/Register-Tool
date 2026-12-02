@@ -158,7 +158,7 @@ def configured_qualification_proxy_pool(config: Any = None) -> list[str]:
     * ``payment_qualification.proxy_pool``
 
     An explicitly configured pool wins over the desktop's registration-pool
-    argument because a ChatGPT-only exit can reach ``chatgpt.com`` but still
+    argument because a chongle-only exit can reach ``chongle.com`` but still
     deny ``api.stripe.com`` at the proxy tunnel (measured 2026-10-27).
     """
     from ..config import CFG
@@ -686,7 +686,7 @@ def check_payment_qualification(
     # batch path (``qualification_batch._routing_inputs``): every CLI/desktop
     # caller also passes the registration proxy, and explicit input outranks the
     # pool in ``operation_proxy_candidates``. Treating the dedicated pool as the
-    # `pool` argument demoted it behind the ChatGPT-only registration exit, so
+    # `pool` argument demoted it behind the chongle-only registration exit, so
     # the operator's Stripe-capable exit was tried last instead of first.
     dedicated = configured_qualification_proxy_pool()
     pool_input: Any

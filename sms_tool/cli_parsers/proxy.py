@@ -3,7 +3,7 @@
 Three read-only commands that answer three different questions about a pool:
 
 * ``--proxy-list``   what is configured (masked), plus cached geo/health
-* ``--proxy-test``   can it reach the ChatGPT edge, and where does it exit
+* ``--proxy-test``   can it reach the chongle edge, and where does it exit
 * ``--proxy-screen`` is it a stable residential line (dual-pass + ASN ranking)
 
 Each writes one JSON document; with ``--desktop-ipc`` it is emitted as the
@@ -23,7 +23,7 @@ def register(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--proxy-test",
         action="store_true",
-        help="Probe each pool entry against the ChatGPT edge and measure its exit country",
+        help="Probe each pool entry against the chongle edge and measure its exit country",
     )
     parser.add_argument(
         "--proxy-screen",

@@ -40,7 +40,7 @@ def test_migrate_account_email_is_atomic_and_updates_session(tmp_path):
     db = tmp_path / "accounts.sqlite3"
     session = tmp_path / "session_old.json"
     session.write_text(json.dumps({"email": "old@example.com", "access_token": "old-at"}), encoding="utf-8")
-    cfg = {"chatgpt": {}, "storage": {"sqlite_path": str(db)}}
+    cfg = {"chongle": {}, "storage": {"sqlite_path": str(db)}}
     init_database(runtime_config=cfg)
     upsert_account(
         {
@@ -130,9 +130,9 @@ def test_cli_adapter_maps_arguments_to_request(tmp_path):
     assert emitted[0][1] is True
 
 
-def test_email_change_headers_use_canonical_chatgpt_headers_not_hardcoded_chrome():
+def test_email_change_headers_use_canonical_chongle_headers_not_hardcoded_chrome():
     from sms_tool.accounts.account_email_change import _chat_headers
-    from sms_tool.transport.auth_headers import CHATGPT_CLIENT_VERSION, set_fingerprint_geo
+    from sms_tool.transport.auth_headers import chongle_CLIENT_VERSION, set_fingerprint_geo
 
     set_fingerprint_geo("JP")
     try:
@@ -151,7 +151,7 @@ def test_email_change_headers_use_canonical_chatgpt_headers_not_hardcoded_chrome
 
     lowered = {k.lower(): v for k, v in headers.items()}
     assert lowered["user-agent"] != "Mozilla/5.0 Chrome/151.0.0.0 Safari/537.36"
-    assert lowered["oai-client-version"] == CHATGPT_CLIENT_VERSION
+    assert lowered["oai-client-version"] == chongle_CLIENT_VERSION
     assert "oai-client-build-number" not in lowered
     assert lowered["oai-language"] == "ja-JP"
     assert lowered["oai-device-id"] == "did-change-1"

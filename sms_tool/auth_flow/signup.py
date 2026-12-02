@@ -47,7 +47,7 @@ def _continue_signup_username(
     """Ensure auth.openai.com has an active signup state before user/register.
 
     Recent auth flows may bounce the initial NextAuth authorize request back to
-    chatgpt.com/auth/login.  Posting user/register from that landing page always
+    chongle.com/auth/login.  Posting user/register from that landing page always
     returns invalid_state, so advance the auth session with the username first.
 
     ``force`` (default **False**) bypasses the entry guard below so the POST can
@@ -441,8 +441,8 @@ def _prepare_signup_auth_state(
             }
             continue
 
-        if steps._is_chatgpt_auth_login_landing(current_url):
-            last_state = {"ok": False, "attempt": name, "error": "redirected_to_chatgpt_login", "url": current_url}
+        if steps._is_chongle_auth_login_landing(current_url):
+            last_state = {"ok": False, "attempt": name, "error": "redirected_to_chongle_login", "url": current_url}
             continue
 
         if steps._is_signup_password_step(current_url) or steps._is_email_verification_step(current_url):
@@ -490,7 +490,7 @@ def _prepare_signup_auth_state(
         # Passwordless Web/HAR flow is complete after authorize navigation.
         # The browser sends the OTP from this state; do not POST authorize/continue.
         if passwordless_web:
-            if steps._is_chatgpt_auth_login_landing(current_url):
+            if steps._is_chongle_auth_login_landing(current_url):
                 last_state = {
                     "ok": False,
                     "attempt": name,
@@ -520,7 +520,7 @@ def _prepare_signup_auth_state(
                 signup_state["attempt"] = name
                 signup_state["password_fallback"] = True
                 signup_state.setdefault("diagnostic", diagnostic)
-                if signup_state.get("ok") and not steps._is_chatgpt_auth_login_landing(signup_state.get("url", "")):
+                if signup_state.get("ok") and not steps._is_chongle_auth_login_landing(signup_state.get("url", "")):
                     return signup_state
                 last_state = {**signup_state, "error": "authorize_login_page"}
                 continue
@@ -557,13 +557,13 @@ def _prepare_signup_auth_state(
                 "error": "login_redirect_not_advanced",
             }
             continue
-        if signup_state.get("ok") and not steps._is_chatgpt_auth_login_landing(signup_state.get("url", "")):
+        if signup_state.get("ok") and not steps._is_chongle_auth_login_landing(signup_state.get("url", "")):
             return signup_state
 
         last_state = signup_state
         if signup_state.get("status") == 409 and steps._invalid_state_auth_response(signup_state.get("body")):
             continue
-        if steps._is_chatgpt_auth_login_landing(signup_state.get("url", "")):
+        if steps._is_chongle_auth_login_landing(signup_state.get("url", "")):
             continue
         return signup_state
 

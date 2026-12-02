@@ -27,7 +27,7 @@ OPERATION_GROUPS: dict[str, tuple[str, ...]] = {
         "_auth_request_headers",
         "_json_or_raw",
         "_resolve_proxy_scheme",
-        "chatgpt_headers",
+        "chongle_headers",
         "nextauth_headers",
         "openai_auth_headers",
         "registration_network_preflight",
@@ -55,7 +55,7 @@ OPERATION_GROUPS: dict[str, tuple[str, ...]] = {
     "signup_navigation": (
         "_create_account_continue_url",
         "_follow_continue_url",
-        "_is_chatgpt_auth_login_landing",
+        "_is_chongle_auth_login_landing",
         "_is_existing_login_redirect",
         "_is_signup_password_step",
         "_is_user_already_exists",
@@ -116,7 +116,7 @@ class RegistrationOperations:
     _auth_request_headers: Callable[..., Any]
     _json_or_raw: Callable[..., Any]
     _resolve_proxy_scheme: Callable[..., Any]
-    chatgpt_headers: Callable[..., Any]
+    chongle_headers: Callable[..., Any]
     nextauth_headers: Callable[..., Any]
     openai_auth_headers: Callable[..., Any]
     registration_network_preflight: Callable[..., Any]
@@ -144,7 +144,7 @@ class RegistrationOperations:
     # --- signup navigation -------------------------------------------------
     _create_account_continue_url: Callable[..., Any]
     _follow_continue_url: Callable[..., Any]
-    _is_chatgpt_auth_login_landing: Callable[..., Any]
+    _is_chongle_auth_login_landing: Callable[..., Any]
     _is_existing_login_redirect: Callable[..., Any]
     _is_signup_password_step: Callable[..., Any]
     _is_user_already_exists: Callable[..., Any]

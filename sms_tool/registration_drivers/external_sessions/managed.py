@@ -162,7 +162,7 @@ class CloakBrowserSession(ConnectedPlaywrightSession):
         raw_proxy = normalize_proxy_url(self.proxy) if bool(self.driver_config.get("use_proxy", True)) else ""
         hop_proxy = str(self.driver_config.get("hop_proxy") or "").strip() or None
         proxy = raw_proxy
-        if raw_proxy and (hop_proxy or os.environ.get("GPT_PROXY_CHAIN_HOP") or os.environ.get("PROXY_CHAIN_HOP")):
+        if raw_proxy and (hop_proxy or os.environ.get("chongle_PROXY_CHAIN_HOP") or os.environ.get("PROXY_CHAIN_HOP")):
             proxy, self._proxy_closer, _bridge = open_browser_proxy_bridge(raw_proxy, hop_proxy=hop_proxy)
         geoip = bool(self.driver_config.get("geoip", True))
         options: dict[str, Any] = {
@@ -629,7 +629,7 @@ class RoxyBrowserSession(ConnectedPlaywrightSession):
         if not self.profile_id:
             payload: dict[str, Any] = {
                 "workspaceId": int(workspace_id) if workspace_id.isdigit() else workspace_id,
-                "name": f"gpt-register-{int(time.time() * 1000)}-{random.randrange(0x10000):04x}",
+                "name": f"chongle-register-{int(time.time() * 1000)}-{random.randrange(0x10000):04x}",
                 "os": random.choice(["Windows", "macOS"]),
             }
             project_id = str(self.driver_config.get("project_id") or "").strip()

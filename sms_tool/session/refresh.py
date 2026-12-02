@@ -9,7 +9,7 @@ from ..config import CFG
 from ..kernel.paths import output_dir
 from ..storage import get_account_record, list_paypal_accounts, upsert_account
 from ..transport.http_client import _retry_after_seconds
-from ..transport.http_utils import load_native_module, minimal_chatgpt_cookie_header
+from ..transport.http_utils import load_native_module, minimal_chongle_cookie_header
 from ..transport import endpoints
 
 _NATIVE_SESSION_REFRESH_PARSE = load_native_module(
@@ -28,7 +28,7 @@ def refresh_session(
     *,
     persist=True,
 ):
-    """Refresh a ChatGPT session through the cookie-based protocol path.
+    """Refresh a chongle session through the cookie-based protocol path.
 
     Browser-based re-login has been removed; recovery is protocol-only. Callers
     that need a full login when the cookie is dead should use the
@@ -78,7 +78,7 @@ def _jwt_is_expired(token, *, skew_seconds: float = 60.0) -> bool:
 
 
 def refresh_session_protocol(data, json_path, target_email, timeout, proxy=None, persist=True):
-    cookie_header = minimal_chatgpt_cookie_header(data.get("cookie_header") or "")
+    cookie_header = minimal_chongle_cookie_header(data.get("cookie_header") or "")
     cookie_header = _ensure_session_cookie(cookie_header, data)
     if not _has_session_cookie(cookie_header):
         return {"ok": False, "email": target_email, "mode": "protocol", "error": "missing_session_cookie"}
@@ -259,7 +259,7 @@ def _fetch_protocol_auth_session(cookie_header, timeout=300, proxy=None, detail=
     chain moved to another exit -- while an HTTP-level failure such as a 403 is
     allowed to keep retrying, because those are observed to clear.
     """
-    chat_base = CFG["chatgpt"].get("chat_base_url", endpoints.CHATGPT_BASE).rstrip("/")
+    chat_base = CFG["chongle"].get("chat_base_url", endpoints.chongle_BASE).rstrip("/")
     deadline = time.time() + max(5, int(timeout or 30))
     session = curl_requests.Session()
     if proxy:
@@ -367,7 +367,7 @@ def _read_json(path):
 
 
 def _request_auth_session(ctx):
-    chat_base = CFG["chatgpt"].get("chat_base_url", endpoints.CHATGPT_BASE).rstrip("/")
+    chat_base = CFG["chongle"].get("chat_base_url", endpoints.chongle_BASE).rstrip("/")
     try:
         response = ctx.request.get(f"{chat_base}/api/auth/session", timeout=30000)
         if response.status == 200:
@@ -418,7 +418,7 @@ def poll_auth_session(ctx, timeout):
             last_status = str(e)
         print(f"[*] Waiting for auth session... {last_status}")
         time.sleep(3)
-    raise RuntimeError("timed out waiting for ChatGPT auth session")
+    raise RuntimeError("timed out waiting for chongle auth session")
 
 
 def session_token(data, *keys):

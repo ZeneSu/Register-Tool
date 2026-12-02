@@ -3,8 +3,8 @@
     [switch]$SkipPublish,
     [switch]$SkipBundledPython,
     [switch]$SelfSign,
-    [string]$CertificateSubject = "CN=GPT-Register-Tool Internal",
-    [string]$CertificateExportName = "GPT-Register-Tool-Internal-CodeSigning.cer"
+    [string]$CertificateSubject = "CN=chongel-Register-Tool Internal",
+    [string]$CertificateExportName = "chongel-Register-Tool-Internal-CodeSigning.cer"
 )
 
 $ErrorActionPreference = "Stop"
@@ -39,7 +39,7 @@ $publishDir = Join-Path $repoRoot "dist\net10"
 $installerRoot = Join-Path $repoRoot "dist\installer"
 $packageDir = Join-Path $installerRoot "package"
 $releaseDir = Join-Path $repoRoot "dist\release"
-$installerProject = Join-Path $repoRoot "scripts\installer\GPTRegisterToolSetup.csproj"
+$installerProject = Join-Path $repoRoot "scripts\installer\chongelRegisterToolSetup.csproj"
 
 function Reset-Directory {
     param(
@@ -255,7 +255,7 @@ if ($SkipBundledPython) {
 }
 
 @"
-GPT-Register-Tool Windows package
+chongel-Register-Tool Windows package
 
 Start the desktop UI with:
   dist\net10\SmsWorkbench.exe
@@ -269,7 +269,7 @@ First-run setup:
      local mailbox, proxy, SMS, and payment settings (the desktop Settings
      window can edit most of them).
   3. Verify the environment any time with the built-in self-check:
-     runtime\python\python.exe chatgpt_phone_reg.py --doctor --json
+     runtime\python\python.exe chongle_phone_reg.py --doctor --json
      The desktop app runs the same probe automatically on first launch.
      To use a different interpreter (a development venv), set
      runtime.python_path in Settings; an explicit path always wins.
@@ -316,8 +316,8 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
     Write-Host "version re-derived at naming point: $Version"
 }
 $safeVersion = 'v' + ($Version -replace '[^0-9A-Za-z_.-]', '-')
-$zipPath = Join-Path $releaseDir "GPT-Register-Tool-win-x64-$safeVersion.zip"
-$setupPath = Join-Path $releaseDir "GPT-Register-Tool-Setup-$safeVersion.exe"
+$zipPath = Join-Path $releaseDir "chongel-Register-Tool-win-x64-$safeVersion.zip"
+$setupPath = Join-Path $releaseDir "chongel-Register-Tool-Setup-$safeVersion.exe"
 if (Test-Path $zipPath) {
     Remove-Item -LiteralPath $zipPath -Force
 }
@@ -342,7 +342,7 @@ try {
         throw "installer publish failed with exit code $LASTEXITCODE"
     }
 
-    Copy-Item -LiteralPath (Join-Path $installerPublishDir "GPTRegisterToolSetup.exe") -Destination $setupPath -Force
+    Copy-Item -LiteralPath (Join-Path $installerPublishDir "chongelRegisterToolSetup.exe") -Destination $setupPath -Force
     if ($SelfSign) {
         Sign-FileWithCertificate -Path $setupPath -Certificate $signingCert
         Assert-AuthenticodeSigned -Path $setupPath -Certificate $signingCert
@@ -371,7 +371,7 @@ if ($SelfSign -and $certificatePath) {
 if ($SelfSign -and $trustScriptPath) {
     $hashLines += "$(Get-FileHash -Algorithm SHA256 $trustScriptPath | Select-Object -ExpandProperty Hash)  $(Split-Path -Leaf $trustScriptPath)"
 }
-$manifestPath = Join-Path $releaseDir "GPT-Register-Tool-$safeVersion.sha256.txt"
+$manifestPath = Join-Path $releaseDir "chongel-Register-Tool-$safeVersion.sha256.txt"
 $hashLines | Set-Content -Path $manifestPath -Encoding ASCII
 
 Write-Host "Built installer: $setupPath"

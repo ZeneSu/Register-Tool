@@ -18,7 +18,7 @@ def test_parse_plus_trial_eligible():
         "accounts": {
             "default": {
                 "account": {"plan_type": "free", "account_id": "acc"},
-                "entitlement": {"subscription_plan": "chatgptfreeplan", "has_active_subscription": False},
+                "entitlement": {"subscription_plan": "chonglefreeplan", "has_active_subscription": False},
                 "eligible_promo_campaigns": {
                     "plus": {
                         "id": "camp",
@@ -44,7 +44,7 @@ def test_parse_paid_subscription():
         "accounts": {
             "default": {
                 "account": {"plan_type": "plus"},
-                "entitlement": {"has_active_subscription": True, "subscription_plan": "chatgptplusplan"},
+                "entitlement": {"has_active_subscription": True, "subscription_plan": "chongleplusplan"},
             }
         }
     }
@@ -76,7 +76,7 @@ def test_promotion_uses_dedicated_health_proxy_with_account_fingerprint_and_devi
     }
     account = {
         "access_token": "at",
-        "chatgpt_account_id": "acc",
+        "chongle_account_id": "acc",
         "identity_context": create_registration_identity(
             registration_proxy,
             pool_index=0,
@@ -388,7 +388,7 @@ def test_promotion_uses_browser_fetch_when_browser_identity_present():
     config = {"proxy": {"registration": registration_proxy, "pool": [registration_proxy]}}
     account = {
         "access_token": "at",
-        "chatgpt_account_id": "acc",
+        "chongle_account_id": "acc",
         "identity_context": create_registration_identity(
             registration_proxy,
             pool_index=0,
@@ -436,7 +436,7 @@ def _browser_identity_account(driver="cloak"):
     registration_proxy = "http://proxy.example:8080"
     return {
         "access_token": "at",
-        "chatgpt_account_id": "acc",
+        "chongle_account_id": "acc",
         "identity_context": create_registration_identity(
             registration_proxy,
             pool_index=0,
@@ -498,7 +498,7 @@ def test_promotion_surfaces_real_browser_http_errors_not_zero():
 
 def test_promotion_401_stays_in_promotion_namespace(tmp_path):
     config = {
-        "chatgpt": {},
+        "chongle": {},
         "storage": {"sqlite_path": str(tmp_path / "accounts.sqlite3")},
         "runtime": {"directory": str(tmp_path)},
     }
@@ -528,7 +528,7 @@ def test_promotion_401_stays_in_promotion_namespace(tmp_path):
 
 def test_liveness_200_restores_shared_at_status_after_promotion_401(tmp_path):
     config = {
-        "chatgpt": {},
+        "chongle": {},
         "storage": {"sqlite_path": str(tmp_path / "accounts.sqlite3")},
         "runtime": {"directory": str(tmp_path)},
     }
@@ -588,7 +588,7 @@ def test_promotion_state_is_persisted_next_to_the_label(tmp_path):
     import sms_tool.store.markers as markers
 
     config = {
-        "chatgpt": {},
+        "chongle": {},
         "storage": {"sqlite_path": str(tmp_path / "accounts.sqlite3")},
         "runtime": {"directory": str(tmp_path)},
     }

@@ -44,7 +44,7 @@ sha256 `4067fa31d40cf34d…`），**核对通过后才删**。回滚：把归档
 
 ```
 修复前 cli 会传的值: …\sms_tool      -> config_source: …\sms_tool   (status: ok)
-修复后 cli 传的值:   …\GPT-Register-Tool -> config_source: …\GPT-Register-Tool (status: ok)
+修复后 cli 传的值:   …\chongel-Register-Tool -> config_source: …\chongel-Register-Tool (status: ok)
 ```
 
 🔴 **注意这条不翻转任何状态位** —— `_probe_config` 比的是 bundled **文件**路径，
@@ -157,7 +157,7 @@ sha256 `4067fa31d40cf34d…`），**核对通过后才删**。回滚：把归档
 | ① 删退役产物（WebView2 一族 8 个） | 逐个 `Test-Path` | 均不存在，无需删 |
 | ② 强制完整重建 | 删 `SmsWorkbench/obj`(4.5 M) + `SmsWorkbench.Contracts/obj`(337 K) | `--no-incremental` 不存在、清 `bin/` 无效，**只有删 `obj/` 有效** |
 | ③ publish | `inject_dotnet_env.py ".dotnet/dotnet.exe" publish SmsWorkbench/SmsWorkbench.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=false -o dist/net10` | **exit=0 · 0 error · 106 warning**（全是既有 CA2016/CA1001）· 20 s |
-| ④ 跑测试 | `dotnet test GPTRegisterTool.slnx -c Release` | **453 / 0 / 0**（与发布前一致） |
+| ④ 跑测试 | `dotnet test chongelRegisterTool.slnx -c Release` | **453 / 0 / 0**（与发布前一致） |
 | ⑤ 清 `bin`（**必须最后**） | `clean_dotnet_workspaces.ps1` | `SmsWorkbench/bin` 已消失 |
 
 ### 产物核验（三条独立判据）

@@ -1,4 +1,4 @@
-"""Non-CAPTCHA ChatGPT Custom Checkout (oaics_...) protocol client."""
+"""Non-CAPTCHA chongle Custom Checkout (oaics_...) protocol client."""
 
 from __future__ import annotations
 
@@ -9,12 +9,12 @@ from typing import Any
 from urllib.parse import urlencode, urlsplit
 
 from .checkout_contract import (
-    CHATGPT_CHECKOUT_API,
-    CHATGPT_CHECKOUT_CONFIRM,
-    CHATGPT_CHECKOUT_SESSION_ACK,
-    CHATGPT_CHECKOUT_TAXES,
-    CHATGPT_CHECKOUT_UPDATE_TAX_ID,
-    CHATGPT_SUBSCRIPTIONS,
+    chongle_CHECKOUT_API,
+    chongle_CHECKOUT_CONFIRM,
+    chongle_CHECKOUT_SESSION_ACK,
+    chongle_CHECKOUT_TAXES,
+    chongle_CHECKOUT_UPDATE_TAX_ID,
+    chongle_SUBSCRIPTIONS,
     DEFAULT_STRIPE_VERSION,
     STRIPE_CONFIRMATION_TOKENS,
     STRIPE_ELEMENTS_SESSIONS,
@@ -34,7 +34,7 @@ from .protocol_codec import (
 from .protocol_pay_common import (
     ProtocolPaymentError,
     _CARD_SECRET_KEYS,
-    _CHATGPT_HOST,
+    _chongle_HOST,
     _billing_email,
     _custom_outcome,
     _obj_id,
@@ -47,10 +47,10 @@ from .wire import _checkout_get, _checkout_post, _new_session
 
 
 class CustomCheckoutProtocolClient:
-    """Non-CAPTCHA ChatGPT Custom Checkout (``oaics_...``) protocol client.
+    """Non-CAPTCHA chongle Custom Checkout (``oaics_...``) protocol client.
 
     Uses ``sms_tool.payment.wire`` (``_checkout_get`` / ``_checkout_post``) for
-    ChatGPT endpoints so native Sentinel & attestation headers apply automatically,
+    chongle endpoints so native Sentinel & attestation headers apply automatically,
     and ``_new_session`` for Stripe API calls.
     """
 
@@ -113,7 +113,7 @@ class CustomCheckoutProtocolClient:
             "x-openai-target-route": route,
         }
         if self.account_id:
-            headers["Chatgpt-Account-Id"] = self.account_id
+            headers["chongle-Account-Id"] = self.account_id
         if self.device_id:
             headers["OAI-Device-Id"] = self.device_id
         return headers
@@ -122,9 +122,9 @@ class CustomCheckoutProtocolClient:
     def _validated_page_url(context: Mapping[str, Any]) -> str:
         url = str(context.get("checkout_url") or "")
         parts = urlsplit(url)
-        if parts.scheme != "https" or parts.hostname != _CHATGPT_HOST:
+        if parts.scheme != "https" or parts.hostname != _chongle_HOST:
             raise ProtocolPaymentError(
-                "checkout_url does not belong to ChatGPT",
+                "checkout_url does not belong to chongle",
                 error_code="checkout_origin_invalid",
                 error_stage="validation",
             )
@@ -133,7 +133,7 @@ class CustomCheckoutProtocolClient:
     def _read_checkout(self, context: dict[str, Any]) -> dict[str, Any]:
         page_url = self._validated_page_url(context)
         route = f"/backend-api/payments/checkout/{context['processor']}/{context['checkout_id']}"
-        url = f"{CHATGPT_CHECKOUT_API}/{context['processor']}/{context['checkout_id']}"
+        url = f"{chongle_CHECKOUT_API}/{context['processor']}/{context['checkout_id']}"
         resp = self._checkout_get(
             url,
             self.access_token,
@@ -219,7 +219,7 @@ class CustomCheckoutProtocolClient:
             },
         }
         resp = self._checkout_post(
-            CHATGPT_CHECKOUT_TAXES,
+            chongle_CHECKOUT_TAXES,
             taxes_body,
             self.access_token,
             self.cookie_header,
@@ -242,7 +242,7 @@ class CustomCheckoutProtocolClient:
         context["currency"] = currency
         context["quoted"] = True
         tax_id_resp = self._checkout_post(
-            CHATGPT_CHECKOUT_UPDATE_TAX_ID,
+            chongle_CHECKOUT_UPDATE_TAX_ID,
             {"checkout_session_id": context["checkout_id"], "tax_id_info": None},
             self.access_token,
             self.cookie_header,
@@ -342,7 +342,7 @@ class CustomCheckoutProtocolClient:
         if self._on_confirm_start is not None:
             self._on_confirm_start()
         resp = self._checkout_post(
-            CHATGPT_CHECKOUT_CONFIRM,
+            chongle_CHECKOUT_CONFIRM,
             {
                 "checkout_session_id": context["checkout_id"],
                 "confirm_token": context["confirmation_token"],
@@ -383,7 +383,7 @@ class CustomCheckoutProtocolClient:
             return self._outcome(context, "unknown", "payment", "checkout/confirm missing verifiable intent")
         ret = return_url or str(context.get("confirm_return_url") or "")
         parts = urlsplit(ret)
-        if parts.scheme != "https" or parts.hostname != _CHATGPT_HOST or parts.username or parts.password:
+        if parts.scheme != "https" or parts.hostname != _chongle_HOST or parts.username or parts.password:
             raise ProtocolPaymentError(
                 "untrusted confirm_return_url", error_code="untrusted_return_url", error_stage="payment"
             )
@@ -409,12 +409,12 @@ class CustomCheckoutProtocolClient:
     def _subscription_active(self) -> bool:
         try:
             resp = self._checkout_get(
-                CHATGPT_SUBSCRIPTIONS,
+                chongle_SUBSCRIPTIONS,
                 self.access_token,
                 self.cookie_header,
                 self.proxy,
                 self.timeout,
-                {"Chatgpt-Account-Id": self.account_id} if self.account_id else None,
+                {"chongle-Account-Id": self.account_id} if self.account_id else None,
             )
         except (OSError, RuntimeError, ValueError):
             return False
@@ -466,7 +466,7 @@ class CustomCheckoutProtocolClient:
             page_url = self._validated_page_url(context)
             try:
                 resp = self._checkout_post(
-                    CHATGPT_CHECKOUT_SESSION_ACK,
+                    chongle_CHECKOUT_SESSION_ACK,
                     {"processor_entity": context["processor"], "stripe_checkout_session_id": context["checkout_id"]},
                     self.access_token,
                     self.cookie_header,
@@ -607,7 +607,7 @@ class CustomCheckoutProtocolClient:
         billing: Mapping[str, str] | None = None,
         read_only: bool = False,
     ) -> dict[str, Any]:
-        """Execute or reconcile a ChatGPT ``oaics_`` Custom Checkout session."""
+        """Execute or reconcile a chongle ``oaics_`` Custom Checkout session."""
         stage = "checkout"
         if isinstance(context.get("terminal_result"), Mapping):
             return dict(context["terminal_result"])

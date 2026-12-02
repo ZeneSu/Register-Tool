@@ -11,7 +11,7 @@ depends-on:
 
 # Account liveness probing has a single owner
 
-`sms_tool/accounts/account_liveness.py` is the sole authority for side-effect-free ChatGPT access-token liveness probes. Recovery, batch health checks, and payment auth gates delegate probing here instead of re-implementing HTTP probe logic.
+`sms_tool/accounts/account_liveness.py` is the sole authority for side-effect-free chongle access-token liveness probes. Recovery, batch health checks, and payment auth gates delegate probing here instead of re-implementing HTTP probe logic.
 
 ## Enforced by
 

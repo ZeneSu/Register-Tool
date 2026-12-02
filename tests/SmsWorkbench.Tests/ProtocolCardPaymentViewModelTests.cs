@@ -205,7 +205,7 @@ namespace SmsWorkbench.Tests
             var stub = new StubProtocolCardPaymentService(_ => throw new InvalidOperationException("should not call backend"));
             var vm = new ProtocolCardPaymentViewModel(stub)
             {
-                CheckoutUrl = "https://chatgpt.com/checkout/openai_llc/oaics_test_999",
+                CheckoutUrl = "https://chongle.com/checkout/openai_llc/oaics_test_999",
                 PublishableKey = "pk_test_123456",
                 PaymentMethodId = "pm_existing_123",
             };
@@ -236,7 +236,7 @@ namespace SmsWorkbench.Tests
 
             var vm = new ProtocolCardPaymentViewModel(stub)
             {
-                CheckoutUrl = "https://chatgpt.com/checkout/openai_llc/oaics_test_quote",
+                CheckoutUrl = "https://chongle.com/checkout/openai_llc/oaics_test_quote",
                 PublishableKey = "pk_test_123456",
             };
 
@@ -281,7 +281,7 @@ namespace SmsWorkbench.Tests
             Assert.Contains("--proxy", captured.Arguments);
             Assert.DoesNotContain(captured.Arguments, arg => arg.Contains("4242424242424242", StringComparison.Ordinal));
             Assert.DoesNotContain(captured.Arguments, arg => arg.Contains("999", StringComparison.Ordinal));
-            Assert.True(captured.EnvironmentVariables.TryGetValue("GPT_CARD_JSON", out string? cardEnv));
+            Assert.True(captured.EnvironmentVariables.TryGetValue("chongle_CARD_JSON", out string? cardEnv));
             Assert.Contains("\"number\":\"4242424242424242\"", cardEnv, StringComparison.Ordinal);
             Assert.Contains("\"cvc\":\"999\"", cardEnv, StringComparison.Ordinal);
         }

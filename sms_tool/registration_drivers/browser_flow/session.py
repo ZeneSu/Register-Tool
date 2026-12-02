@@ -9,7 +9,7 @@ import time
 
 from . import dom_fields
 
-from ...accounts.account_liveness import CODEX_USAGE_URL, account_chatgpt_id, quota_result_from_payload
+from ...accounts.account_liveness import CODEX_USAGE_URL, account_chongle_id, quota_result_from_payload
 from ..base import BrowserRegistrationError
 from ..browser_session import PlaywrightBrowserSession
 from collections.abc import Mapping
@@ -54,9 +54,9 @@ def _browser_access_token_probe(browser: Any, account: Mapping[str, Any], *, tim
             CODEX_USAGE_URL,
         )
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-    account_id = account_chatgpt_id(account)
+    account_id = account_chongle_id(account)
     if account_id:
-        headers["Chatgpt-Account-Id"] = account_id
+        headers["chongle-Account-Id"] = account_id
     last_exc: Exception | None = None
     for attempt in range(2):
         if attempt:
@@ -233,8 +233,8 @@ def _session_payload(
                 details += ":session_cookie=" + ("present" if state.get("session_cookie_present") else "absent")
         except Exception as exc:
             logger.debug("browser flow session diagnostic ignored: %s", exc)
-    if "chatgpt_context_unavailable" in last_error_marker:
-        code = "browser_chatgpt_context_unavailable"
+    if "chongle_context_unavailable" in last_error_marker:
+        code = "browser_chongle_context_unavailable"
     elif last_status == 429:
         code = "browser_session_rate_limited"
     elif last_status >= 500:
@@ -279,7 +279,7 @@ def _browser_diagnostics(page: Any, driver: str) -> dict[str, Any]:
                     "iframe[src*='challenge'], iframe[src*='turnstile'], [data-testid*='challenge'], .cf-turnstile"
                 ),
                 auth_path: /\\/auth\\//i.test(location.pathname || ''),
-                chat_path: /chatgpt\\.com/i.test(location.host || '') && !/\\/auth\\//i.test(location.pathname || '')
+                chat_path: /chongle\\.com/i.test(location.host || '') && !/\\/auth\\//i.test(location.pathname || '')
             })"""
         )
         if isinstance(state, Mapping):
@@ -360,7 +360,7 @@ def _browser_failure_class(code: str) -> str:
             "session_access_denied",
             "session_oauth_callback_failed",
             "session_token_refresh_failed",
-            "chatgpt_context_unavailable",
+            "chongle_context_unavailable",
             "profile_",
             "passwordless_otp",
             "otp_restart_state",

@@ -77,7 +77,7 @@ def _auth_edge_headers(impersonate: str) -> dict[str, str]:
 
     set_auth_fingerprint(impersonate)
     return openai_auth_headers(
-        referer="https://chatgpt.com/",
+        referer="https://chongle.com/",
         origin="https://auth.openai.com",
         accept="text/html,application/xhtml+xml",
         include_trace=True,

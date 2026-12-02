@@ -19,7 +19,7 @@ internal sealed class TestApplicationPaths : IApplicationPaths
     {
         RootDirectory = rootDirectory;
         ConfigDirectory = rootDirectory;
-        BackendScriptPath = Path.Combine(rootDirectory, "chatgpt_phone_reg.py");
+        BackendScriptPath = Path.Combine(rootDirectory, "chongle_phone_reg.py");
     }
 
     public string RootDirectory { get; }

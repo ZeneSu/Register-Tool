@@ -90,7 +90,7 @@ only in the sid are not.
 
 By default an upstream is "healthy" once the pool can complete a SOCKS5/HTTP
 tunnel to `cloudflare.com:443` — which says nothing about whether Cloudflare
-will *serve* `chatgpt.com` through that exit. Add `--health-edge-probe` to make
+will *serve* `chongle.com` through that exit. Add `--health-edge-probe` to make
 the probe issue a real HTTPS request and apply the same clean/blocked
 classification `scripts/proxy_pool_probe.py` uses, so a 403-challenged exit is
 marked unhealthy and rotated out:
@@ -180,15 +180,15 @@ are redacted in its output:
 python scripts/verify_proxy.py
 ```
 
-Can this exit actually serve ChatGPT?  A proxy can be reachable (ipinfo OK) yet
-be answered with a Cloudflare 403 at the ChatGPT edge.  The tunnel-only health
+Can this exit actually serve chongle?  A proxy can be reachable (ipinfo OK) yet
+be answered with a Cloudflare 403 at the chongle edge.  The tunnel-only health
 check in `scripts/start_proxy_pool.py` cannot see that, so probe the pool **before** a
 run.  Both probes are read-only — one anonymous GET per proxy, no account, no
 mailbox, no checkout — and redact credentials in all stdout:
 
 ```powershell
 # the configured proxies, ipinfo + edge verdict (clean/blocked/degraded/dead)
-python scripts/verify_proxy.py --chatgpt
+python scripts/verify_proxy.py --chongle
 
 # the whole registration pool; write the clean subset as a pool file
 python scripts/proxy_pool_probe.py --workers 8
@@ -216,7 +216,7 @@ prints one JSON document and masks credentials in every line and payload:
 | Command | Question it answers |
 | --- | --- |
 | `--proxy-list [--proxy-read-lane <lane>]` | What is configured, with cached geo/health only (no network) |
-| `--proxy-test --proxy-country PH` | Does each exit reach the ChatGPT edge, and where does it exit from |
+| `--proxy-test --proxy-country PH` | Does each exit reach the chongle edge, and where does it exit from |
 | `--proxy-screen --proxy-country PH --proxy-quality-min 70` | Dual-pass residential screening (stability/country/ASN/quality) plus the ASN ranking |
 
 The same three actions are available in the desktop **代理池** window (read-only).
@@ -240,11 +240,11 @@ It is off by default and fail-open: with no measured ASN the pool order is
 unchanged. The mapping also survives a process restart, unlike the in-memory geo
 cache.
 
-### Stripe reachability is not ChatGPT reachability
+### Stripe reachability is not chongle reachability
 
-A residential pool can return HTTP 200 on `chatgpt.com` and still deny
+A residential pool can return HTTP 200 on `chongle.com` and still deny
 `api.stripe.com` at the proxy tunnel (measured 2026-10-27 on all nine proxylane
-ports). Payment qualification therefore has two gates: the ChatGPT edge probe
+ports). Payment qualification therefore has two gates: the chongle edge probe
 and a Stripe preflight (`payment_qualification.stripe_preflight`).
 
 Since 2026-10-27 the Stripe gate **warns by default instead of aborting**: a
@@ -277,7 +277,7 @@ curl.exe --proxy "http://user:pass@host:port" https://api.stripe.com/
 ```
 
 `503 Target host denied` / `Tunnel connection failed` means the exit is not
-usable for Stripe even though it can reach ChatGPT.
+usable for Stripe even though it can reach chongle.
 
 ### Dynamic generation (`proxy.dynamic_generation`)
 
@@ -312,7 +312,7 @@ rules:
   - DOMAIN-SUFFIX,stripe.com,Selected-Exit
   - DOMAIN-SUFFIX,stripe.network,Selected-Exit
   - DOMAIN-SUFFIX,openai.com,Selected-Exit
-  - DOMAIN-SUFFIX,chatgpt.com,Selected-Exit
+  - DOMAIN-SUFFIX,chongle.com,Selected-Exit
 ```
 
 ## Runtime Boundary
@@ -376,7 +376,7 @@ existing shards keep working byte-for-byte.
 - `mailbox` is honoured by `mailbox._mailbox_proxy_candidates` (the OTP poller).
 - `payment_qualification` is the dedicated pool for the read-only payment
   qualification probe (`payment_qualification.proxy_pool` is accepted as the
-  scalar/list form). It must be Stripe-reachable, not merely ChatGPT-reachable.
+  scalar/list form). It must be Stripe-reachable, not merely chongle-reachable.
   `validate_config` accepts this lane; before 2026-10-27 it did not, so the
   desktop's 支付资格专用代理池 field wrote a lane the backend then rejected at
   load time.

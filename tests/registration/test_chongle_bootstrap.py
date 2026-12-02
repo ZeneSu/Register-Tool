@@ -1,6 +1,6 @@
-"""Unit tests for the ChatGPT first-screen warm-up (bootstrap).
+"""Unit tests for the chongle first-screen warm-up (bootstrap).
 
-Mirrors turb-gpt-free-register's ``core/chatgpt_bootstrap.py`` contract: the
+Mirrors turb-chongle-free-register's ``core/chongle_bootstrap.py`` contract: the
 warm-up is decoration, never a gate — every failure is counted, never raised.
 The config-gated entry points must additionally be strict no-ops while the
 feature is disabled (the shipping default).
@@ -8,7 +8,7 @@ feature is disabled (the shipping default).
 
 import unittest
 
-from sms_tool.registration.chatgpt_bootstrap import (
+from sms_tool.registration.chongle_bootstrap import (
     ANON_BASE,
     API_BASE,
     anonymous_bootstrap,
@@ -56,7 +56,7 @@ class BootstrapConfigTests(unittest.TestCase):
         cfg = bootstrap_config(
             {
                 "registration": {
-                    "chatgpt_bootstrap": {
+                    "chongle_bootstrap": {
                         "enabled": True,
                         "anonymous": False,
                     }
@@ -68,7 +68,7 @@ class BootstrapConfigTests(unittest.TestCase):
         self.assertTrue(cfg["authenticated"])  # default preserved
 
     def test_coerces_truthy_values(self):
-        cfg = bootstrap_config({"registration": {"chatgpt_bootstrap": {"enabled": "yes"}}})
+        cfg = bootstrap_config({"registration": {"chongle_bootstrap": {"enabled": "yes"}}})
         self.assertIs(cfg["enabled"], True)
 
 
@@ -151,7 +151,7 @@ class ConfigGatedEntryPointTests(unittest.TestCase):
 
     def test_enabled_runs_warm_up(self):
         page = _FakePage()
-        result = run_anonymous_bootstrap(page, {"registration": {"chatgpt_bootstrap": {"enabled": True}}})
+        result = run_anonymous_bootstrap(page, {"registration": {"chongle_bootstrap": {"enabled": True}}})
         self.assertFalse(result.get("skipped"))
         self.assertEqual(len(page.urls), 6)
 
@@ -163,13 +163,13 @@ class ConfigGatedEntryPointTests(unittest.TestCase):
 
     def test_anonymous_flag_can_disable_single_phase(self):
         page = _FakePage()
-        cfg = {"registration": {"chatgpt_bootstrap": {"enabled": True, "anonymous": False}}}
+        cfg = {"registration": {"chongle_bootstrap": {"enabled": True, "anonymous": False}}}
         self.assertTrue(run_anonymous_bootstrap(page, cfg)["skipped"])
         self.assertEqual(page.urls, [])
 
     def test_crash_never_propagates(self):
         page = _FakePage(raise_on_evaluate=True)
-        cfg = {"registration": {"chatgpt_bootstrap": {"enabled": True}}}
+        cfg = {"registration": {"chongle_bootstrap": {"enabled": True}}}
         # Must not raise even though every single request fails.
         self.assertFalse(run_anonymous_bootstrap(page, cfg)["ok"])
 

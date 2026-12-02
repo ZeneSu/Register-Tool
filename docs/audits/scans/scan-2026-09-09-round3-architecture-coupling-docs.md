@@ -211,7 +211,7 @@ docstring 说 "Resume only completed success or an explicitly non-retryable fail
 | 代理 | 按 email 哈希轮换 `_promotion_proxy_candidates`（`:460`），lane 与测活分开（`:262` vs `:179`） | 好 |
 | 并发 | `refresh_promotion_statuses`（`:328`）默认 `workers=4`，上限 16 | 好 |
 
-**与测活共用** `browser_fetch_for_account`、`bind_account_identity`、`chatgpt_headers` —— 复用是对的。
+**与测活共用** `browser_fetch_for_account`、`bind_account_identity`、`chongle_headers` —— 复用是对的。
 
 **主要风险**：无限流 + 无 429 重试，批量跑时容易触发风控；中文字面量当状态码，跨语言解析脆弱。
 **2026-09-09 复核**：三条里两条要打折 —— 重试机制其实**存在**只是不认 429；"中文字面量当状态码"
@@ -774,9 +774,9 @@ if not _retryable_promotion_transport(probe) or index >= len(candidates) - 1:
 
 | 类别 | 已有 |
 |---|---|
-| 类型 | `chatgpt`/`proxy`/`account_health`/`registration`/`drivers` 各段的对象/数组/布尔校验 |
+| 类型 | `chongle`/`proxy`/`account_health`/`registration`/`drivers` 各段的对象/数组/布尔校验 |
 | 数值 | `_validate_positive_numbers`（`registration` 的 7 个键） |
-| URL | `chatgpt.*_url`、`registration.drivers.*.{api_base,cdp_base,start_url}` 的 scheme 白名单 |
+| URL | `chongle.*_url`、`registration.drivers.*.{api_base,cdp_base,start_url}` 的 scheme 白名单 |
 | **未知键** | `account_health.proxies` 的 lane（`:423`）、`registration.drivers`（`:457`） |
 
 真缺口比"没有"窄得多：**`account_health` 的标量键**（`workers`/`max_pending`/超时）从未做类型校验，

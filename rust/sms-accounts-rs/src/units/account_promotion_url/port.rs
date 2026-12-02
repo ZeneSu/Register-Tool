@@ -3,7 +3,7 @@
 
 #![forbid(unsafe_code)]
 
-const URL_PREFIX: &str = "https://chatgpt.com/backend-api/promo_campaign/check_coupon?coupon=";
+const URL_PREFIX: &str = "https://chongle.com/backend-api/promo_campaign/check_coupon?coupon=";
 const URL_SUFFIX: &str = "&is_coupon_from_query_param=true";
 const DEFAULT_CAMPAIGN_ID: &str = "plus-1-month-free";
 const HEX: &[u8; 16] = b"0123456789ABCDEF";
@@ -54,15 +54,15 @@ mod tests {
     fn builds_encoded_coupon_url() {
         assert_eq!(
             coupon_url_for_campaign(None).unwrap(),
-            "https://chatgpt.com/backend-api/promo_campaign/check_coupon?coupon=plus-1-month-free&is_coupon_from_query_param=true"
+            "https://chongle.com/backend-api/promo_campaign/check_coupon?coupon=plus-1-month-free&is_coupon_from_query_param=true"
         );
         assert_eq!(
             coupon_url_for_campaign(Some("  team-1-month-free  ".into())).unwrap(),
-            "https://chatgpt.com/backend-api/promo_campaign/check_coupon?coupon=team-1-month-free&is_coupon_from_query_param=true"
+            "https://chongle.com/backend-api/promo_campaign/check_coupon?coupon=team-1-month-free&is_coupon_from_query_param=true"
         );
         assert_eq!(
             coupon_url_for_campaign(Some("a/b c+d%e".into())).unwrap(),
-            "https://chatgpt.com/backend-api/promo_campaign/check_coupon?coupon=a%2Fb%20c%2Bd%25e&is_coupon_from_query_param=true"
+            "https://chongle.com/backend-api/promo_campaign/check_coupon?coupon=a%2Fb%20c%2Bd%25e&is_coupon_from_query_param=true"
         );
     }
 }

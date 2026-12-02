@@ -32,7 +32,7 @@
 - **未映射币种被记成「检测失败」** —— `direct_card` / `paypal` 在 `CURRENCY_MAP` 无该国时
   曾按目录默认币种（PHP）发请求；现跳过并报 `currency_unknown`（徽标「币种未知」）。
 - **出口预检的证据与成本** —— `_stripe_preflight` 先只探队首出口（健康池 1 次请求而非 9 次）；
-  `chatgpt.com` 预检分开报告「抽样的 N 条」与「池内 M 条」，不再让 3 条抽样读成 9 条全挂。
+  `chongle.com` 预检分开报告「抽样的 N 条」与「池内 M 条」，不再让 3 条抽样读成 9 条全挂。
 - **`status_code` 死分支** —— 方法行补 `http_status` / `retryable`，账号结果补 `status_code`，
   「有 HTTP 应答就不轮换」的规则第一次真正可读；`eligible` 账号不再因为一条派生行的说明而带 `error`。
 - **设置页 lane 白名单** —— `sms_tool/config/schema.py` 的 `supported_lanes` 补 `payment_qualification`，
@@ -56,7 +56,7 @@
 
 - `tests/payment` + `tests/proxy`：2761 passed，1 skipped，564 subtests。
 - `tests/registration`：1980 passed，1 skipped；`tests/governance`：703 passed，5 skipped。
-- `dotnet test GPTRegisterTool.slnx -c Release` 全绿；`SmsWorkbench/build_dotnet.ps1` 发布成功，
+- `dotnet test chongelRegisterTool.slnx -c Release` 全绿；`SmsWorkbench/build_dotnet.ps1` 发布成功，
   发布件内嵌图标与 `Assets/app-icon.ico` 逐像素一致。
 - `ruff` / `format_guard` / `line_ending_guard` / `function_length` / `unused_import` /
   `lane_coupling` / `delayed_import` / `kernel_boundary` / `config_key` 全绿。
@@ -65,5 +65,5 @@
 
 ## 资产
 
-- `GPT-Register-Tool-Setup-v2026.10.27.exe` —— 安装包（内置 CPython 运行时）。
-- `GPT-Register-Tool-win-x64-v2026.10.27.zip` —— 免安装包（`dist/net10` 发布产物）。
+- `chongel-Register-Tool-Setup-v2026.10.27.exe` —— 安装包（内置 CPython 运行时）。
+- `chongel-Register-Tool-win-x64-v2026.10.27.zip` —— 免安装包（`dist/net10` 发布产物）。

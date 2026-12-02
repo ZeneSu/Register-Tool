@@ -229,8 +229,8 @@ FlClash 的刻度以 40dp 行高为基准；WPF 控件高 28–40px，等比缩�
 ## 7. 复现
 
 ```powershell
-dotnet build GPTRegisterTool.slnx -c Release      # 0 warning
-dotnet test GPTRegisterTool.slnx -c Release       # 桌面冒烟 + 契约
+dotnet build chongelRegisterTool.slnx -c Release      # 0 warning
+dotnet test chongelRegisterTool.slnx -c Release       # 桌面冒烟 + 契约
 python scripts/dotnet_warning_ratchet.py
 python -m pytest -q tests/workbench               # C#→Python flag 漂移
 ```

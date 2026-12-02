@@ -433,14 +433,14 @@ def _validate_registration_section(config: Mapping[str, Any], errors: list[str])
 def validate_config(config: Mapping[str, Any], *, workflow: str | None = None) -> None:
     """Validate static workflow inputs before network or subprocess execution."""
     errors: list[str] = []
-    chatgpt = config.get("chatgpt")
-    if not isinstance(chatgpt, Mapping):
-        errors.append("chatgpt must be an object")
+    chongle = config.get("chongle")
+    if not isinstance(chongle, Mapping):
+        errors.append("chongle must be an object")
     else:
         for key in ("auth_base_url", "chat_base_url"):
-            value = str(chatgpt.get(key) or "").strip()
+            value = str(chongle.get(key) or "").strip()
             if value and urlsplit(value).scheme not in {"http", "https"}:
-                errors.append(f"chatgpt.{key} must be an http(s) URL")
+                errors.append(f"chongle.{key} must be an http(s) URL")
 
     _validate_proxy_section(config, errors)
     _validate_account_health_section(config, errors)
@@ -524,7 +524,7 @@ def _validate_allow_lane_overlap(proxy: Mapping[str, Any], errors: list[str]) ->
     Validated with the same reasoning as ``proxy.lanes`` above: the reader ignores
     names it does not recognise, so a typo would leave the operator believing an
     overlap was acknowledged while the census kept flagging it — and that warning
-    is the only thing standing between a reused ChatGPT exit and a Stripe
+    is the only thing standing between a reused chongle exit and a Stripe
     preflight that cannot pass. Unknown names are refused here rather than
     silently dropped.
 

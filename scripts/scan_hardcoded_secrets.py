@@ -7,7 +7,7 @@
 1. **凭据字面量**（PAT / PAT2 / PAT3）—— 变量名含 token/key/secret/password 等，
    值是一个足够长的随机串。PAT3 是本次新增的：PAT/PAT2 的值字符集是
    ``[A-Za-z0-9_\\-\\.]``，**不含符号**，所以 `password: 'Zq3Xk9Mv7Rt2Lp5Wb8!'`
-   这种带 ``!`` 的密码整条漏掉（实测于对标项目 `cxqc168-wq/gpt-register-pro`
+   这种带 ``!`` 的密码整条漏掉（实测于对标项目 `cxqc168-wq/chongle-register-pro`
    的 `batch-oauth.js`，那里明文密码就带 ``!``）。
    🔴 上面这个示例值已于 2026-09-23 **脱敏**：原值是那个项目里的**真实密码**。
    记录别人的泄漏时不要把泄漏值一起搬过来 —— 引用时只写「文件:行 + 类型」。
@@ -68,7 +68,7 @@ SKIP_DIRS = {
     "obj",
 }
 # 仓库根目录散落的入口脚本（不属于上面任何一个目录）
-ROOT_SCRIPTS = ["chatgpt_phone_reg.py"]
+ROOT_SCRIPTS = ["chongle_phone_reg.py"]
 
 #: 变量名里的「凭据词」。**按段匹配，不做子串匹配。**
 #:

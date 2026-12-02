@@ -80,7 +80,7 @@ class ICloudUrlMailboxTests(unittest.TestCase):
         <head><meta charset="utf-8"><style>.outer{width:999999px}</style></head>
         <div class="card">
           <div class="fr">OpenAI &lt;noreply@openai.com&gt;</div>
-          <div class="su">你的临时 ChatGPT 登录代码</div>
+          <div class="su">你的临时 chongle 登录代码</div>
           <div class="dt">Mon, 03 Aug 2026 06:32:17 +0000 (UTC)</div>
           <div class="bd"><meta name="x"><style>.x{width:123456px}</style><div>你的临时代码：654321</div></div>
         </div>
@@ -117,7 +117,7 @@ class ICloudUrlMailboxTests(unittest.TestCase):
         page = """
         <div class="card">
           <div class="fr">OpenAI <noreply_at_tm_openai_com@icloud.com></div>
-          <div class="su">Your temporary ChatGPT verification code</div>
+          <div class="su">Your temporary chongle verification code</div>
           <div class="dt">Wed, 05 Aug 2026 08:03:00 +0000</div>
           <div class="bd"><html><body>Your login code is 654321</body></html></div>
         </div>
@@ -139,7 +139,7 @@ class ICloudUrlMailboxTests(unittest.TestCase):
         <article class="mail-card">
           <details open>
             <summary>
-              <span class="subject">Your temporary ChatGPT verification code</span>
+              <span class="subject">Your temporary chongle verification code</span>
               <span class="date">2026-08-04 14:12:35</span>
             </summary>
             <div class="meta">Sender: OpenAI &lt;noreply@openai.com&gt;</div>
@@ -164,13 +164,13 @@ class ICloudUrlMailboxTests(unittest.TestCase):
         page = """
         <div class="card">
           <div class="fr">OpenAI &lt;noreply@openai.com&gt;</div>
-          <div class="su">Your ChatGPT login code</div>
+          <div class="su">Your chongle login code</div>
           <div class="dt">Mon, 03 Aug 2026 06:31:00 +0000</div>
           <div class="bd">Your code is 111111</div>
         </div>
         <div class="card">
           <div class="fr">OpenAI &lt;noreply@openai.com&gt;</div>
-          <div class="su">Your ChatGPT login code</div>
+          <div class="su">Your chongle login code</div>
           <div class="dt">Mon, 03 Aug 2026 06:32:00 +0000</div>
           <div class="bd">Your code is 222222</div>
         </div>
@@ -201,7 +201,7 @@ class ICloudUrlMailboxTests(unittest.TestCase):
                 {
                     "id": 42,
                     "mailbox": "JUNK",
-                    "subject": "你的临时 ChatGPT 登录代码",
+                    "subject": "你的临时 chongle 登录代码",
                     "from_address": "OpenAI",
                     "received_at": "2026-08-03 13:53:09",
                 }
@@ -214,7 +214,7 @@ class ICloudUrlMailboxTests(unittest.TestCase):
             "fromAddress": "OpenAI",
             "html": False,
             "receivedAt": "2026-08-03 13:53:09",
-            "subject": "你的临时 ChatGPT 登录代码",
+            "subject": "你的临时 chongle 登录代码",
         }
         responses = [_Response(text=page), _Response(payload=listing), _Response(payload=detail)]
         mailbox = MailboxAccount(
@@ -343,7 +343,7 @@ class ICloudUrlMailboxTests(unittest.TestCase):
     def _otp_message(message_id, code, received_at):
         return {
             "id": message_id,
-            "subject": "Your ChatGPT login code",
+            "subject": "Your chongle login code",
             "from": "OpenAI <noreply@openai.com>",
             "receivedDateTime": received_at,
             "body": {"content": f"Your verification code is {code}"},
@@ -607,14 +607,14 @@ class LatestMailJsChannelTests(unittest.TestCase):
         '<div class="info"><div class="label">接收时间：</div>'
         '<div class="time">2026年09月16日 23:48:03 (北京时间)</div></div>'
         '<div class="info"><div class="label">邮件主题：</div>'
-        '<div class="subject">Mã xác minh tạm thời của bạn cho ChatGPT</div></div>'
+        '<div class="subject">Mã xác minh tạm thời của bạn cho chongle</div></div>'
         '<div class="info"><div class="label">邮件内容：</div>'
         '<iframe class="email-frame" id="emailFrame"></iframe></div></div>'
         "<script>setTimeout(function(){ location.reload(); }, 30000);\n"
         '(function() { var frame = document.getElementById("emailFrame");'
-        # 正文必须是**完整邮件**：验证码提取器要求验证码附近有 code/verification/chatgpt
+        # 正文必须是**完整邮件**：验证码提取器要求验证码附近有 code/verification/chongle
         # 之类的上下文标记（否则 `_looks_fake_otp_context` 会把它当样式数字丢掉），
-        # 所以这里保留真实邮件里的 "ChatGPT" 标题与 font-size 样式。
+        # 所以这里保留真实邮件里的 "chongle" 标题与 font-size 样式。
         ' var htmlContent = "<html>\\r\\n  <head><title>M\\u00e3 x\\u00e1c minh</title></head>'
         '\\r\\n  <body><p style=\\"font-size: 16px;\\">Your login code</p>'
         '\\r\\n  <p>494652</p></body>\\r\\n</html>";'
@@ -648,7 +648,7 @@ class LatestMailJsChannelTests(unittest.TestCase):
         messages = mailbox_icloud_url._latest_mail_js_message(self.LATEST_PAGE, email=self.EMAIL)
 
         self.assertTrue(_required(messages)[0]["subject"].endswith("login code"))
-        self.assertIn("ChatGPT", _required(messages)[0]["subject"])
+        self.assertIn("chongle", _required(messages)[0]["subject"])
 
     def test_latest_mail_received_at_is_beijing_time(self):
         messages = mailbox_icloud_url._latest_mail_js_message(self.LATEST_PAGE, email=self.EMAIL)
@@ -714,7 +714,7 @@ class LatestMailJsChannelTests(unittest.TestCase):
         """新分支不许把 ``icloud-api.top`` 的卡片页截胡。"""
         page = (
             '<div class="card"><div class="fr">OpenAI &lt;noreply@openai.com&gt;</div>'
-            '<div class="su">你的临时 ChatGPT 登录代码</div>'
+            '<div class="su">你的临时 chongle 登录代码</div>'
             '<div class="dt">Mon, 03 Aug 2026 06:32:17 +0000 (UTC)</div>'
             '<div class="bd">你的临时代码：654321</div></div>'
         )
@@ -732,14 +732,14 @@ class ICloudUrlSpaAndGenericFallbackTests(unittest.TestCase):
             "messages": [
                 {
                     "uid": 999,
-                    "subject": "Your temporary ChatGPT verification code",
+                    "subject": "Your temporary chongle verification code",
                     "from": "OpenAI <noreply@openai.com>",
                     "date": "2026-08-04T14:10:00Z",
                     "preview": "Your verification code is 111111",
                 },
                 {
                     "uid": 12,
-                    "subject": "Your temporary ChatGPT verification code",
+                    "subject": "Your temporary chongle verification code",
                     "from": "OpenAI <noreply@openai.com>",
                     "date": "2026-08-04T14:15:00Z",
                     "preview": "Your verification code is 842913",
@@ -788,14 +788,14 @@ class ICloudUrlSpaAndGenericFallbackTests(unittest.TestCase):
         <!doctype html>
         <html>
           <head>
-            <title>ChatGPT verification code 000001</title>
+            <title>chongle verification code 000001</title>
             <style>.banner { z-index: 999999; color: #123456; }</style>
             <script>const buildCode = "222222"; const label = "OpenAI verification code";</script>
           </head>
           <body>
             <!-- OpenAI login code 333333 -->
             <section class="msg-item">
-              <h2>Your temporary ChatGPT verification code</h2>
+              <h2>Your temporary chongle verification code</h2>
               <p>From: noreply@openai.com</p>
               <time>2026-08-04 14:12:35</time>
               <p>Enter this code to continue: 739204</p>
@@ -833,7 +833,7 @@ class ICloudUrlSpaAndGenericFallbackTests(unittest.TestCase):
             "<style>.otp { z-index: 888888; }</style>"
             "<script>var code = 777777;</script>"
             "<!-- OpenAI code 666666 -->"
-            "<p>Your ChatGPT verification code is 519204.</p>"
+            "<p>Your chongle verification code is 519204.</p>"
         )
         self.assertEqual(_extract_otp_from_text(html_body), "519204")
 

@@ -21,8 +21,8 @@
 
 ## 发布资产
 
-- Windows 安装器：`GPT-Register-Tool-Setup-v2026.09.10.exe`
-- Windows 便携包：`GPT-Register-Tool-win-x64-v2026.09.10.zip`
-- SHA-256 校验清单：`GPT-Register-Tool-v2026.09.10.sha256.txt`
+- Windows 安装器：`chongel-Register-Tool-Setup-v2026.09.10.exe`
+- Windows 便携包：`chongel-Register-Tool-win-x64-v2026.09.10.zip`
+- SHA-256 校验清单：`chongel-Register-Tool-v2026.09.10.sha256.txt`
 
 本版本未将 `config.json`、`runtime/`、`sessions/`、邮箱凭据、代理凭据或 Token 纳入发布提交和资产。

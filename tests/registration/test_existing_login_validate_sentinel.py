@@ -56,7 +56,7 @@ from unittest.mock import Mock, patch
 from sms_tool import auth_flow
 
 AUTH_BASE = "https://auth.openai.com"
-CHAT_BASE = "https://chatgpt.com"
+CHAT_BASE = "https://chongle.com"
 USERNAME = "probe@example.com"
 DUMP_LABEL = "existing_login_after_otp_validate_failed"
 VERIFICATION_URL = f"{AUTH_BASE}/email-verification"
@@ -249,7 +249,7 @@ def test_a_profile_step_landing_is_reported_as_a_failure():
 
     Measured 2026-09-14: 5/5 existing-login runs ended here and none produced a
     session -- the caller's readiness poll then spent four requests to learn
-    ``keys=['WARNING_BANNER']``.  ``turb-gpt-free-register`` raises on the same
+    ``keys=['WARNING_BANNER']``.  ``turb-chongle-free-register`` raises on the same
     signal ("该邮箱登录后进入资料页，疑似不是完整已注册账号").
     """
     result = _drive(

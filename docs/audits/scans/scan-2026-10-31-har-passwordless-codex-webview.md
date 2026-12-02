@@ -1,6 +1,6 @@
 # 扫描 2026-10-31：浏览器注册 HAR（Codex webview，Chrome 156）对照本仓协议链路
 
-触发：用户给出一份 2026-10-28 录制的完整注册 HAR（`chatgpt.com.har`，94 MB / 827 条 / 4 页），要求
+触发：用户给出一份 2026-10-28 录制的完整注册 HAR（`chongle.com.har`，94 MB / 827 条 / 4 页），要求
 对照本仓的协议注册链路、代理与指纹，判断哪些需要更新。HAR 只读取请求/响应结构；cookie 已被剥离
 （Set-Cookie 0 条、`cookies` 数组 0 条），邮箱、验证码与 token 本体不在本文。
 
@@ -11,7 +11,7 @@
 
 1. **这不是网页版 Chrome 的 HAR**。`originator: Codex Browser`、`x-openai-web-frontend: codex_webview`、
    `x-openai-codex-window-type: browser`、`x-openai-rate-limit-join-workspace: 1` 同时出现在所有
-   `chatgpt.com/backend-api/*` 请求上 ⇒ **Codex 桌面端内嵌浏览器**，UA 为 `Chrome/156`、Windows、出口印度
+   `chongle.com/backend-api/*` 请求上 ⇒ **Codex 桌面端内嵌浏览器**，UA 为 `Chrome/156`、Windows、出口印度
    （`oai-language: hi-IN`、`Asia/Kolkata`、CF ray `-BOM`）。凡是「网页版是否还发 `oai-client-version`」
    这类问题，这份 HAR **不能**回答（它确实一条都没发）。
 2. **Sentinel 资产没有漂移**。HAR 里 `sentinel/20260810913b/sdk.js`（33,818 B）与
@@ -24,7 +24,7 @@
    只能靠同出口 A/B 判定，故只加开关不换默认。
 4. **我们多发了 5 个高熵 `Sec-CH-UA-*` 头**。真 Chrome 只在**源站自己**用 `Accept-CH` 要求后才发高熵
    hints；这份 HAR 的 827 条里高熵 hint 头**为 0**，全仓唯一的 `Accept-CH` 来自 `bat.bing.com`（我们从不调的
-   第三方），带 `ch-ua-*=()` 的 Permissions-Policy 来自 `facebook.net`。chatgpt.com / auth.openai.com 从未
+   第三方），带 `ch-ua-*=()` 的 Permissions-Policy 来自 `facebook.net`。chongle.com / auth.openai.com 从未
    要求，所以真浏览器不发。已删（P0-2）。
 5. `create_account` 的请求形状**逐字段一致**（`{"name","birthdate"}`、`oauth_create_account` token+SO、
    每请求 `x-access-flow-invocation-id`、同页 `x-openai-document-navigation-id`），`traceparent` /
@@ -34,7 +34,7 @@
 
 | 时刻(UTC) | 请求 | 说明 |
 |---|---|---|
-| 11:32:41 | `POST chatgpt.com/unauth-mweb/sentinel/chat-requirements/prepare` `{"p":…}` | 未登录首屏（`unauth-mweb` 应用）自己的 prepare，带 `x-web-mobile-*` 头 |
+| 11:32:41 | `POST chongle.com/unauth-mweb/sentinel/chat-requirements/prepare` `{"p":…}` | 未登录首屏（`unauth-mweb` 应用）自己的 prepare，带 `x-web-mobile-*` 头 |
 | 11:32:41 | `GET /api/auth/account-picker`、`GET /backend-anon/beacons/home` | 未登录首屏 GET |
 | 11:37:09 | `GET /api/auth/providers` → `GET /api/auth/csrf` | NextAuth 前置 |
 | 11:37:10 | `POST /api/auth/signin/openai?prompt=login&screen_hint=login_or_signup&auth_session_logging_id=<uuid>&login_hint=<mail>`，body `callbackUrl/csrfToken/json` | `ext-oai-did` 只在 **Referer** 的 `/auth/login_with?…&ext-oai-did=` 上 |
@@ -43,17 +43,17 @@
 | 11:37:25 | `POST auth.openai.com/api/accounts/passwordless/send-otp` | **空体、无 content-type**；`openai-sentinel-token: {"e":"k9d4s6v3b2"}`（18 字节）；`x-access-flow-invocation-id` + `x-openai-document-navigation-id` |
 | 11:38:34 | `POST /api/accounts/email-otp/validate` `{"code":…}` | token+SO，`flow=email_otp_validate` |
 | 11:38:53 | `POST /api/accounts/create_account` `{"name":"Super Lizi","birthdate":"2002-10-28"}` | token+SO，`flow=oauth_create_account`；响应 `continue_url=…/api/auth/callback/openai?code=oaistb_ac_…` |
-| 11:38:59 | `GET chatgpt.com/api/auth/callback/openai?code=…` → 302 `https://chatgpt.com/` | 会话建立（Set-Cookie 已被剥离） |
+| 11:38:59 | `GET chongle.com/api/auth/callback/openai?code=…` → 302 `https://chongle.com/` | 会话建立（Set-Cookie 已被剥离） |
 | 11:39:24+ | `/backend-api/accounts/check/v4-2023-04-27`、`/backend-api/me`、`sentinel/chat-requirements/prepare`+`finalize` | 认证后首屏 |
 
-sentinel 三个 challenge 的响应都是 `persona=chatgpt-noauth`、`proofofwork.required=true`、
+sentinel 三个 challenge 的响应都是 `persona=chongle-noauth`、`proofofwork.required=true`、
 `turnstile.required=true`（带 `dx`）、`so.required=true`、`expire_after=540`。
 
 ## 2. 链路对照（本仓 vs HAR）
 
 | 环节 | HAR | 本仓 | 结论 |
 |---|---|---|---|
-| 未登录 prepare / account-picker / beacons | 有 | 无 | 首屏噪声；`chatgpt_bootstrap.py` 已注明刻意不发 `chat-requirements` |
+| 未登录 prepare / account-picker / beacons | 有 | 无 | 首屏噪声；`chongle_bootstrap.py` 已注明刻意不发 `chat-requirements` |
 | `providers` → `csrf` → `signin/openai` | 有 | `reference_lane.py` 有 | ✅ |
 | signin query 形状 | 只有 `prompt`/`screen_hint`/`auth_session_logging_id`/`login_hint`，`ext-oai-did` 在 Referer | `steps._openai_signin_url` 还带 `ext-oai-did`/`device_id`/`ext-passkey-client-capabilities`/`ccaps` | 🟡 待复核（多余参数通常被忽略） |
 | sentinel `/sentinel/req` 形状 | `text/plain`，`{"p","id","flow"}` | 同形 | ✅ |
@@ -101,7 +101,7 @@ sentinel 三个 challenge 的响应都是 `persona=chatgpt-noauth`、`proofofwor
 | UA | `Chrome/156.0.0.0` | 字面最高 `chrome150`，默认 `chrome146`（`config.example.json`）；curl_cffi 0.16.0 实际只支持到 `chrome146` |
 | `sec-ch-ua` | `"Not:A-Brand";v="8", "Chromium";v="156", "Google Chrome";v="156"` | 手写 `"Google Chrome";v="146", "Chromium";v="146", "Not(A:Brand";v="24"`；而 curl_cffi 真实 chrome146 发的是 `"Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"` |
 | 高熵 hints | 0 条 | 曾发 5 条（本轮删除） |
-| `oai-language` | `hi-IN`（每条 backend-api 都带） | chatgpt/auth 家族未发（只有 `upi_link/session.py` 支付泳道有） |
+| `oai-language` | `hi-IN`（每条 backend-api 都带） | chongle/auth 家族未发（只有 `upi_link/session.py` 支付泳道有） |
 | `oai-session-id` | `f031a2e4…`，与 signin 的 `auth_session_logging_id=7b3a19ef…` **不同值** | 复用同一个 id |
 | `Accept-Language` | `hi-IN,hi;q=0.9,en-US;q=0.8,en;q=0.7` | IN 档 `en-IN,en;q=0.9,en-US;q=0.8` |
 
@@ -117,7 +117,7 @@ sentinel 三个 challenge 的响应都是 `persona=chatgpt-noauth`、`proofofwor
    `tests/registration/test_auth_headers_and_classification.py::test_chrome_client_hints_use_the_current_brand_token`
    里钉死的错误字面）。
 2. `chrome150` 档：删掉，或标注「等 curl_cffi 升级」；UA/TLS/hints 三者错位比版本落后更可检测。
-3. `oai-language` 补到 `chatgpt_headers`（值取 geo 的 `lang`）。
+3. `oai-language` 补到 `chongle_headers`（值取 geo 的 `lang`）。
 4. `passwordless/send-otp` 的 `{"e": …}` 形态：只 A/B，不盲改。
 5. signin query 收敛 / `oai-session-id` 与 `auth_session_logging_id` 分离 / `originator` 与
    `oai-client-version` 的取舍（**必须用网页版 HAR**，这份是 Codex webview）。
@@ -183,7 +183,7 @@ sentinel 三个 challenge 的响应都是 `persona=chatgpt-noauth`、`proofofwor
 要把它变成因果结论，需要一臂带 hint 的对照批次；在那之前，本节的读法是「无回归信号」，
 与 §3 的 P0-2 论证（真浏览器本来就不发这些头）方向一致。
 
-旁证（机制侧）：59 个号全部走的是改动后的 `auth_headers`，也就是每个 `chatgpt.com`/`auth.openai.com`
+旁证（机制侧）：59 个号全部走的是改动后的 `auth_headers`，也就是每个 `chongle.com`/`auth.openai.com`
 请求都不再带 `sec-ch-ua-full-version-list` / `-arch` / `-bitness` / `-model` / `-platform-version`，
 而注册、`email-otp/validate`、`create_account`、`/backend-api/me` 探活全部 200。
 
@@ -202,8 +202,8 @@ sentinel 三个 challenge 的响应都是 `persona=chatgpt-noauth`、`proofofwor
 2. **删掉 `chrome150` 档**。curl_cffi 0.16.0 的 `BrowserType` 到 `chrome146` 为止，chrome150 只可能被
    选中后在预检里失败关闭（`auth_fingerprint_unavailable:chrome150`），或静默回落到别的 TLS 指纹却仍发
    Chrome/150 的 hints。`fingerprint_pool` 的无 profile 兜底也从 chrome150 改到 chrome146。
-3. **`oai-language` 补到 chatgpt 家族**（值取 geo 的短标签，如 `hi-IN`）。HAR 在 `me`、`accounts/check`
-   与两次 sentinel chat-requirements 上都带它；auth 家族不加（那是 chatgpt.com 的头）。
+3. **`oai-language` 补到 chongle 家族**（值取 geo 的短标签，如 `hi-IN`）。HAR 在 `me`、`accounts/check`
+   与两次 sentinel chat-requirements 上都带它；auth 家族不加（那是 chongle.com 的头）。
 4. 顺带：`sec-ch-ua-full-version-list` 不再用常量合成，而是从该档自己的 `sec_ch_ua` 派生（同品牌、同顺序、
    同 grease，仅版本补成 `x.0.0.0`）。此前常量里的 `Not(A:Brand";v="24.0.0.0"` 会让 JS 侧
    `navigator.userAgentData` 与同一账号发出的 `sec-ch-ua` 互相矛盾。
@@ -223,7 +223,7 @@ sentinel 三个 challenge 的响应都是 `persona=chatgpt-noauth`、`proofofwor
 `email_registration.auth_fingerprint.restore_high_entropy_hints`（默认 false）恢复那 5 个头，其余一字不改。
 2026-10-31 19:44-19:48 用同池同源（remail iCloud、同 10 个 IN 出口、同 5 workers、同 passwordless lane、
 同 `otp_validate_sentinel=true`）跑出 **10/10**；机制核对：在该臂的冻结配置下
-`openai_auth_headers(family="chatgpt")` 确实发出全部 8 条 `sec-ch-ua*` 头（3 低熵 + 5 高熵）。
+`openai_auth_headers(family="chongle")` 确实发出全部 8 条 `sec-ch-ua*` 头（3 低熵 + 5 高熵）。
 
 `scripts/at_survival_watch.py --t0 created --schedule-minutes 60`：
 

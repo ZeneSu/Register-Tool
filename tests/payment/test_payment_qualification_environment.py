@@ -5,7 +5,7 @@ suite stays focused. Everything here is about *why a run could not answer* rathe
 than about what the answer means:
 
 * ``egress_denied`` — the exit refused the target host (measured: every proxylane
-  port answered ``chatgpt.com`` and returned ``503 Target host denied`` for
+  port answered ``chongle.com`` and returned ``503 Target host denied`` for
   ``api.stripe.com``). It must not render as the generic 检测失败, because the
   operator's fix is a different exit, not a different account or method.
 * the preflight cache — three retries in two minutes must not send 9×3 requests
@@ -43,7 +43,7 @@ class _Clock:
 
 
 # ── egress_denied: the exit refused the host, the account is not the problem ──
-# Measured 2026-10-27: every proxylane exit answered chatgpt.com but returned
+# Measured 2026-10-27: every proxylane exit answered chongle.com but returned
 # ``Tunnel connection failed: 503 Target host denied`` for api.stripe.com. That
 # was rendered as the generic 检测失败, i.e. indistinguishable in the grid from a
 # dead token or a method that is simply unavailable.
@@ -76,7 +76,7 @@ def test_a_plain_transport_failure_stays_probe_failed():
         qualification_state,
     )
 
-    result = {"status": "failed", "error": "ReadTimeout: HTTPSConnectionPool(host='chatgpt.com')"}
+    result = {"status": "failed", "error": "ReadTimeout: HTTPSConnectionPool(host='chongle.com')"}
 
     assert qualification_state(result) == QUALIFICATION_PROBE_FAILED
     assert qualification_state(result) != QUALIFICATION_EGRESS_DENIED
@@ -497,7 +497,7 @@ def test_risk_block_keeps_rotating_even_when_stripe_is_unreachable(monkeypatch):
         "run", {"email": "a@example.com"}, None, None, 45, "auto", "US", 1, stripe_unreachable=True
     )
 
-    # The risk refusal happens on chatgpt.com, so another exit can change it.
+    # The risk refusal happens on chongle.com, so another exit can change it.
     assert attempts == ["http://a:1", "http://b:2", "http://c:3"]
 
 

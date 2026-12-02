@@ -310,7 +310,7 @@ mod tests {
             "ok": false,
             "attempts": [
                 {"mode": "web_session", "error": "session_401", "last_status": 401},
-                {"mode": "chatgpt_email_otp", "error": "otp_verify_failed {\"status\": 409, \"code\": \"invalid_state\"}"}
+                {"mode": "chongle_email_otp", "error": "otp_verify_failed {\"status\": 409, \"code\": \"invalid_state\"}"}
             ]
         });
         assert_eq!(

@@ -15,7 +15,7 @@
   **去掉 SO 则 `create_account` 5/5 `registration_disallowed`**，SO 是必需的。样本小、单一出口、单一邮箱源，属强线索而非定论。
 - **`registration.reference_lane`**（默认关）：按参考项目的 password 阶段顺序跑一条泳道（匿名预热 + providers、密码页 Sentinel bundle）。
   lane 下 OTP「pending」标记不再触发 `email_otp_send_stuck`（邮箱里码实际已到），照常轮询。
-- **`registration.chatgpt_bootstrap.enabled` 的协议泳道 warm-up**（默认关）与 `scripts/at_survival_watch.py` 存活曲线工具。
+- **`registration.chongle_bootstrap.enabled` 的协议泳道 warm-up**（默认关）与 `scripts/at_survival_watch.py` 存活曲线工具。
 - **显式 `send-otp`（浏览器式）、`device_identity_seeded_by_email`、`password_first_relogin`** 等实验开关（见 `docs/audits/`）。
 - **`--check-promotion-after-registration`**：每个账号保存后立即查优惠，批末只补漏。
 - **失败后重试按 `user/register` 前后区分**：`user/register` 已 200 的失败带 `|password_claimed_unfinished`，

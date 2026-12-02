@@ -49,7 +49,7 @@ WIRED_SMS_TOOL = (
     "sms_tool/registration/handlers.py",
     "sms_tool/registration/account_stages.py",
     "sms_tool/registration/preflight.py",
-    "sms_tool/registration/chatgpt_bootstrap.py",
+    "sms_tool/registration/chongle_bootstrap.py",
     "sms_tool/sentinel/client.py",
     "sms_tool/registration_drivers/browser_flow/context.py",
     "sms_tool/registration_drivers/browser_session.py",
@@ -63,14 +63,14 @@ WIRED_SMS_TOOL = (
 
 
 def test_plain_and_fstring_literals_are_counted():
-    assert eps.count_literals('x = "https://chatgpt.com/a"\n') == 1
+    assert eps.count_literals('x = "https://chongle.com/a"\n') == 1
     assert eps.count_literals('x = f"https://api.stripe.com/v1/pages/{cs}/init"\n') == 1
 
 
 def test_endpoints_references_and_prose_are_not_counted():
-    assert eps.count_literals("x = endpoints.CHATGPT_BASE\n") == 0
+    assert eps.count_literals("x = endpoints.chongle_BASE\n") == 0
     assert eps.count_literals('x = f"{endpoints.STRIPE_PAYMENT_PAGES}/{cs}"\n') == 0
-    assert eps.count_literals("# see https://chatgpt.com/checkout for the flow\n") == 0
+    assert eps.count_literals("# see https://chongle.com/checkout for the flow\n") == 0
 
 
 def test_unmanaged_host_is_not_counted():
@@ -91,7 +91,7 @@ def test_jwt_claim_key_is_not_counted():
 
 
 def test_multiple_literals_on_one_line_are_all_counted():
-    assert eps.count_literals('a = "https://chatgpt.com"; b = "https://pay.openai.com/c/pay/"\n') == 2
+    assert eps.count_literals('a = "https://chongle.com"; b = "https://pay.openai.com/c/pay/"\n') == 2
 
 
 def test_self_test_passes_on_the_shipped_fixtures():
@@ -126,7 +126,7 @@ def test_managed_hosts_match_the_authority_constants():
     """MANAGED_HOSTS must cover every host the sms_tool authority declares."""
     declared = {
         SMS_ENDPOINTS.AUTH_BASE.removeprefix("https://"),
-        SMS_ENDPOINTS.CHATGPT_BASE.removeprefix("https://"),
+        SMS_ENDPOINTS.chongle_BASE.removeprefix("https://"),
         SMS_ENDPOINTS.API_BASE.removeprefix("https://"),
     }
     assert declared <= set(eps.MANAGED_HOSTS), (
@@ -137,11 +137,11 @@ def test_managed_hosts_match_the_authority_constants():
 def test_sms_tool_authority_constants_are_exact():
     """Pin the values the wiring replaced 1:1."""
     assert SMS_ENDPOINTS.AUTH_BASE == "https://auth.openai.com"
-    assert SMS_ENDPOINTS.CHATGPT_BASE == "https://chatgpt.com"
+    assert SMS_ENDPOINTS.chongle_BASE == "https://chongle.com"
     assert SMS_ENDPOINTS.API_BASE == "https://api.openai.com"
-    assert SMS_ENDPOINTS.CHATGPT_ORIGIN == "https://chatgpt.com/"
-    assert SMS_ENDPOINTS.CHATGPT_BACKEND_API == "https://chatgpt.com/backend-api"
-    assert SMS_ENDPOINTS.CHATGPT_BACKEND_ANON == "https://chatgpt.com/backend-anon"
+    assert SMS_ENDPOINTS.chongle_ORIGIN == "https://chongle.com/"
+    assert SMS_ENDPOINTS.chongle_BACKEND_API == "https://chongle.com/backend-api"
+    assert SMS_ENDPOINTS.chongle_BACKEND_ANON == "https://chongle.com/backend-anon"
     assert SMS_ENDPOINTS.AUTH_EMAIL_VERIFICATION == "https://auth.openai.com/email-verification"
     assert SMS_ENDPOINTS.AUTH_CREATE_ACCOUNT_PASSWORD == "https://auth.openai.com/create-account/password"
     assert SMS_ENDPOINTS.AUTH_ABOUT_YOU == "https://auth.openai.com/about-you"
@@ -189,7 +189,7 @@ def test_ratchet_can_decrease_and_that_is_the_point(tmp_path):
     2026-10-23, so it can no longer demonstrate the arithmetic.
     """
     (tmp_path / "sms_tool").mkdir(parents=True)
-    (tmp_path / "sms_tool" / "probe.py").write_text('URL = "https://chatgpt.com/a"\n', encoding="utf-8")
+    (tmp_path / "sms_tool" / "probe.py").write_text('URL = "https://chongle.com/a"\n', encoding="utf-8")
     totals = sum(eps.collect(tmp_path).values())
     assert totals > 0
     assert totals - 1 < totals
@@ -218,7 +218,7 @@ def test_cli_reports_growth_against_a_tightened_baseline(tmp_path, monkeypatch):
     monkeypatch.setattr(eps, "BASELINE", baseline_path)
     root = tmp_path / "tree"
     (root / "sms_tool").mkdir(parents=True)
-    (root / "sms_tool" / "probe.py").write_text('URL = "https://chatgpt.com/a"\n', encoding="utf-8")
+    (root / "sms_tool" / "probe.py").write_text('URL = "https://chongle.com/a"\n', encoding="utf-8")
     assert eps.main(["--root", str(root)]) == 1, "an empty baseline must trip the ratchet"
 
 
@@ -233,7 +233,7 @@ def test_corrupt_baseline_fails_loudly_rather_than_passing(tmp_path, monkeypatch
     monkeypatch.setattr(eps, "BASELINE", baseline_path)
     root = tmp_path / "tree"
     (root / "sms_tool").mkdir(parents=True)
-    (root / "sms_tool" / "probe.py").write_text('URL = "https://chatgpt.com/a"\n', encoding="utf-8")
+    (root / "sms_tool" / "probe.py").write_text('URL = "https://chongle.com/a"\n', encoding="utf-8")
     # Empty baseline => every current count is "grown" => exit 1, never 0.
     assert eps.main(["--root", str(root)]) == 1
 

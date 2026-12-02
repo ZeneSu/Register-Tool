@@ -13,7 +13,7 @@ class OutlookImapTests(unittest.TestCase):
 
     def test_html_message_is_normalized_to_graph_shape(self):
         msg = EmailMessage()
-        msg["Subject"] = "Your temporary ChatGPT verification code"
+        msg["Subject"] = "Your temporary chongle verification code"
         msg["To"] = "target@hotmail.com"
         msg["Date"] = "Sat, 04 Jul 2026 11:00:00 +0800"
         msg.set_content("<html><body>Your code is <b>123456</b></body></html>", subtype="html")

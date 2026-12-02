@@ -22,7 +22,7 @@ import registration_ab as ab  # noqa: E402  # type: ignore
 _MIXED_LOG = """\
 [*] 注册预检：3 个候选路由（单候选上限 3 次、总预算 180s）
 [*] 注册预检 1/3 host-a 可用（1.2s）
-[!] 注册预检 2/3 host-b 被 Cloudflare 挑战 (0.9s)：registration_preflight_failed:chatgpt-login:cloudflare_challenge
+[!] 注册预检 2/3 host-b 被 Cloudflare 挑战 (0.9s)：registration_preflight_failed:chongle-login:cloudflare_challenge
 [!] 注册预检 3/3 host-c 失败 (0.4s)：registration_preflight_failed:sentinel-frame:http_403
 [*] 注册预检完成：1/3 条实测可用，批次只使用通过 OpenAI 边界检查的路由
 [!] 注册预检：以下出口主机连续失败已达上限，剩余候选已跳过：host-b×3, host-c×2

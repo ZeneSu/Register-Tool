@@ -94,7 +94,7 @@ class LoginPasswordStepSignalTests(unittest.TestCase):
         for url in (
             "https://auth.openai.com/email-verification",
             "https://auth.openai.com/about-you",
-            "https://chatgpt.com/log-in/password",
+            "https://chongle.com/log-in/password",
             "",
         ):
             with self.subTest(url=url):
@@ -315,7 +315,7 @@ def _lane(*, probe, password="", allow_passwordless=True, transport=None, **over
     none of them.
     """
     responses = transport or [
-        Mock(status_code=200, url="https://chatgpt.com/api/auth/signin/openai", headers={}),
+        Mock(status_code=200, url="https://chongle.com/api/auth/signin/openai", headers={}),
         Mock(status_code=200, url="https://auth.openai.com/log-in", headers={}),
         Mock(status_code=200, url="https://auth.openai.com/log-in", headers={}),
     ]
@@ -338,7 +338,7 @@ def _lane(*, probe, password="", allow_passwordless=True, transport=None, **over
             did="device-id",
             session_logging_id="logging-id",
             auth_base="https://auth.openai.com",
-            chat_base="https://chatgpt.com",
+            chat_base="https://chongle.com",
             base_headers={"User-Agent": "test"},
             csrf_token="csrf",
             password=password,
@@ -451,7 +451,7 @@ class LaneProbePolicyTests(unittest.TestCase):
         result, seams = _lane(
             probe=_ABSENT,
             transport=[
-                Mock(status_code=200, url="https://chatgpt.com/api/auth/signin/openai", headers={}),
+                Mock(status_code=200, url="https://chongle.com/api/auth/signin/openai", headers={}),
                 Mock(status_code=200, url="https://auth.openai.com/log-in", headers={}),
                 Mock(status_code=200, url="https://auth.openai.com/log-in", headers={}),
             ],
@@ -521,7 +521,7 @@ class VerifiedPageContinueTests(unittest.TestCase):
     extra request can never become a new way for the lane to fail.
     """
 
-    _SIGNIN_URL = "https://chatgpt.com/api/auth/signin/openai"
+    _SIGNIN_URL = "https://chongle.com/api/auth/signin/openai"
     _VERIFIED_URL = "https://auth.openai.com/email-verification"
     _LOGIN_URL = "https://auth.openai.com/log-in"
     _CONTINUE_PATH = "/api/accounts/authorize/continue"
@@ -737,7 +737,7 @@ class ProbePositionGuardTests(unittest.TestCase):
                 did="did-1",
                 session_logging_id="log-1",
                 auth_base="https://auth.openai.com",
-                chat_base="https://chatgpt.com",
+                chat_base="https://chongle.com",
                 base_headers={},
                 csrf_token="csrf",
             )
@@ -771,7 +771,7 @@ class ProbePositionGuardTests(unittest.TestCase):
             runtime=SimpleNamespace(
                 session=object(),
                 auth_base="https://auth.openai.com",
-                chat_base="https://chatgpt.com",
+                chat_base="https://chongle.com",
                 base_headers={},
                 existing_account=True,
                 existing_account_password_known=False,
@@ -819,7 +819,7 @@ class ProbePositionGuardTests(unittest.TestCase):
             username="totp@example.test",
             session=object(),
             auth_base="https://auth.openai.com",
-            chat_base="https://chatgpt.com",
+            chat_base="https://chongle.com",
             base_headers={},
             device_id="did-1",
             session_logging_id="log-1",

@@ -60,7 +60,7 @@ def test_smailr_create_and_fetch_nested_responses_and_mail_detail():
 
 def test_smailr_fetches_detail_when_list_body_is_only_a_preview():
     calls = []
-    preview = "ChatGPT verification message".ljust(200, ".")
+    preview = "chongle verification message".ljust(200, ".")
 
     def request(method, url, **kwargs):
         calls.append((method, url, kwargs))
@@ -70,7 +70,7 @@ def test_smailr_fetches_detail_when_list_body_is_only_a_preview():
                     "data": [
                         {
                             "id": "mail-1",
-                            "subject": "ChatGPT verification code",
+                            "subject": "chongle verification code",
                             "body_text": preview,
                             "from_addr": "noreply@tm.openai.com",
                             "to_addrs": ["otp@smailr.com"],
@@ -114,7 +114,7 @@ def test_smailr_poll_otp_falls_back_when_provider_subject_is_mojibake():
         "id": "mail-1",
         "receivedDateTime": "2026-08-15T00:00:00Z",
         "from": {"emailAddress": {"address": "noreply@tm.openai.com"}},
-        "subject": "ChatGPT garbled-subject",
+        "subject": "chongle garbled-subject",
         "bodyPreview": "Your verification code is 123456",
         "body": {"content": "Your verification code is 123456"},
         "toRecipients": [{"emailAddress": {"address": "otp@smailr.com"}}],

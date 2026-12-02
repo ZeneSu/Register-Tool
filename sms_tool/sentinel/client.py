@@ -38,7 +38,7 @@ _NATIVE_SECRET_DIGEST = getattr(_NATIVE_SENTINEL_CLIENT_DIGEST, "_secret_digest"
 _LOGGER = logging.getLogger(__name__)
 
 SENTINEL_REQ_URL = "https://sentinel.openai.com/backend-api/sentinel/req"
-#: Sentinel flow the ChatGPT ``payments/checkout`` create gate reads. The
+#: Sentinel flow the chongle ``payments/checkout`` create gate reads. The
 #: reference project reverse-engineered this from the web bundle
 #: (``requireSentinelCheckout``) and reported that the create call returns HTTP
 #: 200 only when *both* ``openai-sentinel-token`` and ``openai-sentinel-so-token``
@@ -58,7 +58,7 @@ SENTINEL_REQ_URL = "https://sentinel.openai.com/backend-api/sentinel/req"
 #: loosened since that report, or the reference's observation was about a
 #: different flow (``checkout_session_approval``). Until one is ruled out, treat
 #: the main token as sufficient-not-necessary and the SO as unproven either way.
-CHECKOUT_SENTINEL_FLOW = "chatgpt_checkout"
+CHECKOUT_SENTINEL_FLOW = "chongle_checkout"
 
 #: Sentinel flow the web client binds to ``POST /api/accounts/email-otp/validate``.
 #:
@@ -83,10 +83,10 @@ FLOW_PAGE_URLS = {
     "authorize_continue": endpoints.AUTH_EMAIL_VERIFICATION,
     EMAIL_OTP_VALIDATE_FLOW: endpoints.AUTH_EMAIL_VERIFICATION,
     "oauth_create_account": endpoints.AUTH_ABOUT_YOU,
-    "checkout_session_approval": endpoints.CHATGPT_ORIGIN,
-    "checkout_approve": endpoints.CHATGPT_ORIGIN,
-    "checkout_pay": endpoints.CHATGPT_ORIGIN,
-    CHECKOUT_SENTINEL_FLOW: endpoints.CHATGPT_ORIGIN,
+    "checkout_session_approval": endpoints.chongle_ORIGIN,
+    "checkout_approve": endpoints.chongle_ORIGIN,
+    "checkout_pay": endpoints.chongle_ORIGIN,
+    CHECKOUT_SENTINEL_FLOW: endpoints.chongle_ORIGIN,
 }
 
 
@@ -754,14 +754,14 @@ def _cookie_value(session: Any, device_id: str, override: str) -> str:
 
 
 # ── Checkout Sentinel mint (single public authority) ───────────────────────
-# The ChatGPT checkout-create gate needs the ``chatgpt_checkout`` token pair on
+# The chongle checkout-create gate needs the ``chongle_checkout`` token pair on
 # every stage that can open a Checkout session.  The four call sites
 # (``payment_capability``, ``paypal_extract._create_checkout``,
 # ``wallet_transport`` and ``gcash_transport``) all reach the wire through
 # ``payment_wire._checkout_post``, so that one place attaches the pair.  This
 # public helper is the authority they share; it mints through the same Node
 # runner as registration and *never* degrades to the pure-Python legacy issuer
-# (that issuer cannot produce ``chatgpt_checkout`` and is default-off anyway).
+# (that issuer cannot produce ``chongle_checkout`` and is default-off anyway).
 _CHECKOUT_MINT_CACHE: dict[tuple[str, ...], tuple[float, SentinelToken]] = {}
 _CHECKOUT_MINT_CACHE_LOCK = threading.Lock()
 #: Conservative TTL, under the server-side ~9 min token validity.
@@ -811,7 +811,7 @@ def issue_checkout_sentinel(
     cookie_header: str = "",
     timeout_seconds: int = 60,
 ) -> SentinelToken:
-    """Issue the ``chatgpt_checkout`` token pair for the Checkout create gate.
+    """Issue the ``chongle_checkout`` token pair for the Checkout create gate.
 
     Only a successful mint is cached so a transient runner/network error does
     not poison the rest of the run.

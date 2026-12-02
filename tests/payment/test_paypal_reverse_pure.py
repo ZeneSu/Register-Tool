@@ -73,7 +73,7 @@ class ReversePayResultContractTests(unittest.TestCase):
             oauth_refresh_token="rt-1",
             refresh_token_status="oauth_present",
             paypal_status="completed",
-            redirect_url="https://chatgpt.com/",
+            redirect_url="https://chongle.com/",
         )
         self.assertEqual(
             r.to_dict(),
@@ -84,7 +84,7 @@ class ReversePayResultContractTests(unittest.TestCase):
                 "oauth_refresh_token": "rt-1",
                 "refresh_token_status": "oauth_present",
                 "paypal_status": "completed",
-                "redirect_url": "https://chatgpt.com/",
+                "redirect_url": "https://chongle.com/",
             },
         )
 

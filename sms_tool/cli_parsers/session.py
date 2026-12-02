@@ -5,7 +5,7 @@ import argparse
 
 def register(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
-        "--refresh-session", action="store_true", help="Refresh ChatGPT auth session with protocol requests"
+        "--refresh-session", action="store_true", help="Refresh chongle auth session with protocol requests"
     )
     parser.add_argument("--session-file", default=None, help="Session JSON path for account and payment operations")
     parser.add_argument("--refresh-timeout", type=int, default=300, help="Seconds to wait for interactive auth refresh")
@@ -26,7 +26,7 @@ def register(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--gmail-send-html", default=None, help="Optional HTML body for --gmail-send")
     parser.add_argument("--gmail-send-self", action="store_true", help="Send --gmail-send to the Gmail mailbox itself")
     parser.add_argument(
-        "--convert-session-json", default=None, help="Convert ChatGPT/Codex session JSON file to another import format"
+        "--convert-session-json", default=None, help="Convert chongle/Codex session JSON file to another import format"
     )
     parser.add_argument(
         "--convert-format",

@@ -28,9 +28,9 @@ from sms_tool.transport.fingerprint_pool import FingerprintPool
 ROOT = Path(__file__).resolve().parents[2]
 
 _BASE = {
-    "chatgpt": {
+    "chongle": {
         "auth_base_url": "https://auth.openai.com",
-        "chat_base_url": "https://chatgpt.com",
+        "chat_base_url": "https://chongle.com",
     }
 }
 

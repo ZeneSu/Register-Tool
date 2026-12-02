@@ -17,5 +17,5 @@
 
 - `python -m pytest -q`: 545 passed, 1 skipped, 7 subtests passed.
 - `python -m compileall -q sms_tool scripts`: passed.
-- `.dotnet/dotnet.exe test GPTRegisterTool.slnx --no-restore`: 20 passed.
+- `.dotnet/dotnet.exe test chongelRegisterTool.slnx --no-restore`: 20 passed.
 - Desktop publish output is produced by `SmsWorkbench/build_dotnet.ps1` under `dist/net10`.

@@ -1,7 +1,7 @@
-"""Native direct extractor for GPT Team 5-seat trial hosted checkout links.
+"""Native direct extractor for chongle Team 5-seat trial hosted checkout links.
 
 Unlike regional wallet / PayPal BA methods that require external Stripe PM
-extraction, ChatGPT Team 5-seat trial (``team-1-month-free``) issues a hosted
+extraction, chongle Team 5-seat trial (``team-1-month-free``) issues a hosted
 Stripe Checkout URL directly from ``POST /backend-api/payments/checkout`` with
 the account's Access Token and matching egress country.
 """
@@ -16,7 +16,7 @@ from urllib.parse import quote
 from ..kernel.native_loader import load_native_module
 
 _NATIVE_TEAM_TRIAL = load_native_module("sms-payment-rs", "sms_payment_rs.team_trial", "RUST_ANYTHING_UNIT_TEAM_TRIAL")
-_NATIVE_JWT_CHATGPT_ACCOUNT_ID = getattr(_NATIVE_TEAM_TRIAL, "_jwt_chatgpt_account_id", None)
+_NATIVE_JWT_chongle_ACCOUNT_ID = getattr(_NATIVE_TEAM_TRIAL, "_jwt_chongle_account_id", None)
 
 from ..payment.checkout_contract import (
     CHECKOUT_PATH,
@@ -27,20 +27,20 @@ from ..payment.checkout_contract import (
 from ..payment.wire import CURRENCY_MAP, _checkout_get, _checkout_post
 from .base import _redact_sensitive_text, safe_int
 
-TEAM_TRIAL_PLAN_NAME = "chatgptteamplan"
+TEAM_TRIAL_PLAN_NAME = "chongleteamplan"
 TEAM_TRIAL_ENTRY_POINT = "team_workspace_purchase_modal"
 TEAM_TRIAL_DEFAULT_WORKSPACE_NAME = "MyTeam"
 TEAM_TRIAL_DEFAULT_SEATS = 5
 TEAM_TRIAL_MIN_SEATS = 2
 TEAM_TRIAL_MAX_SEATS = 5
-_CHATGPT_BASE = CHECKOUT_URL.removesuffix(CHECKOUT_PATH)
-TEAM_TRIAL_CANCEL_URL = f"{_CHATGPT_BASE}/#pricing"
+_chongle_BASE = CHECKOUT_URL.removesuffix(CHECKOUT_PATH)
+TEAM_TRIAL_CANCEL_URL = f"{_chongle_BASE}/#pricing"
 TEAM_TRIAL_CHECKOUT_UI_MODE = "hosted"
 
-_ME_URL = f"{_CHATGPT_BASE}/backend-api/me"
-_ACCOUNTS_CHECK_URL = f"{_CHATGPT_BASE}/backend-api/accounts/check/v4-2023-04-27"
+_ME_URL = f"{_chongle_BASE}/backend-api/me"
+_ACCOUNTS_CHECK_URL = f"{_chongle_BASE}/backend-api/accounts/check/v4-2023-04-27"
 _COUPON_CHECK_URL = (
-    f"{_CHATGPT_BASE}/backend-api/promo_campaign/check_coupon"
+    f"{_chongle_BASE}/backend-api/promo_campaign/check_coupon"
     f"?coupon={quote(TEAM_TRIAL_CAMPAIGN_ID, safe='')}&is_coupon_from_query_param=true"
 )
 _UUID_RE = re.compile(r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$", re.I)
@@ -110,9 +110,9 @@ def build_team_trial_checkout_payload(
     }
 
 
-def _jwt_chatgpt_account_id(access_token: str) -> str:
-    if _NATIVE_JWT_CHATGPT_ACCOUNT_ID is not None and isinstance(access_token, str):
-        return _NATIVE_JWT_CHATGPT_ACCOUNT_ID(access_token)
+def _jwt_chongle_account_id(access_token: str) -> str:
+    if _NATIVE_JWT_chongle_ACCOUNT_ID is not None and isinstance(access_token, str):
+        return _NATIVE_JWT_chongle_ACCOUNT_ID(access_token)
     parts = str(access_token or "").split(".")
     if len(parts) < 2:
         return ""
@@ -126,7 +126,7 @@ def _jwt_chatgpt_account_id(access_token: str) -> str:
         return ""
     auth_claim = claims.get("https://api.openai.com/auth")
     if isinstance(auth_claim, dict):
-        aid = str(auth_claim.get("chatgpt_account_id") or "").strip()
+        aid = str(auth_claim.get("chongle_account_id") or "").strip()
         if aid and aid != "default":
             return aid
     return ""
@@ -209,11 +209,11 @@ def _resolve_personal_account_id(
     get_fn: Callable[..., Any],
 ) -> str:
     ctx = auth_context if isinstance(auth_context, Mapping) else {}
-    for key in ("personal_account_id", "chatgpt_account_id", "account_id"):
+    for key in ("personal_account_id", "chongle_account_id", "account_id"):
         candidate = str(ctx.get(key) or "").strip()
         if candidate and candidate != "default":
             return candidate
-    jwt_aid = _jwt_chatgpt_account_id(access_token)
+    jwt_aid = _jwt_chongle_account_id(access_token)
     if jwt_aid:
         return jwt_aid
     try:
@@ -328,7 +328,7 @@ def probe_team_trial_eligibility(
     )
     probe_headers = dict(extra_headers)
     if account_id:
-        probe_headers["Chatgpt-Account-Id"] = account_id
+        probe_headers["chongle-Account-Id"] = account_id
     try:
         response = getter(_COUPON_CHECK_URL, token, cookie_header, proxy, max(5, safe_int(timeout, 30)), probe_headers)
     except (OSError, RuntimeError, ValueError) as exc:
@@ -536,7 +536,7 @@ def extract_team_trial_link(
     post_fn: Callable[..., Any] | None = None,
     **_kwargs: Any,
 ) -> dict[str, Any]:
-    """Extract a hosted Stripe Checkout link for a GPT Team 5-seat trial account."""
+    """Extract a hosted Stripe Checkout link for a chongle Team 5-seat trial account."""
     token = str(access_token or "").strip()
     if not token:
         return {
@@ -593,7 +593,7 @@ def extract_team_trial_link(
             timeout=request_timeout,
             get_fn=getter,
         )
-    req_headers = {**extra_headers, **({"Chatgpt-Account-Id": account_id} if account_id else {})}
+    req_headers = {**extra_headers, **({"chongle-Account-Id": account_id} if account_id else {})}
     billing_country, billing_currency = _resolve_team_billing(
         token,
         cookie_header=cookie_header,

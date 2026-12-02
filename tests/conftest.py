@@ -27,11 +27,11 @@ import pytest
 # Must run before any `sms_tool` import: `sms_tool.config` resolves its config
 # directory at import time. Without this, the suite would read (and, through the
 # legacy-root migration, move) the operator's real credential files.
-_CONFIG_DIR_ENV = "GPT_REGISTER_CONFIG_DIR"
+_CONFIG_DIR_ENV = "chongle_REGISTER_CONFIG_DIR"
 # Set only when *this* file created the directory above. It is what lets a
 # worker tell "the pytest controller made this directory for us" apart from
 # "the operator chose this directory", which must never be replaced.
-_CONFIG_DIR_OWNER_ENV = "GPT_REGISTER_TEST_CONFIG_DIR_OWNER"
+_CONFIG_DIR_OWNER_ENV = "chongle_REGISTER_TEST_CONFIG_DIR_OWNER"
 
 
 def _seed_test_config_dir() -> Path:
@@ -40,7 +40,7 @@ def _seed_test_config_dir() -> Path:
     Seeded from the public example so config-dependent code paths see a valid
     configuration instead of the operator's real one.
     """
-    directory = Path(tempfile.mkdtemp(prefix="gpt_register_test_config_"))
+    directory = Path(tempfile.mkdtemp(prefix="chongle_register_test_config_"))
     example = Path(__file__).resolve().parent.parent / "config.example.json"
     if example.is_file():
         (directory / "config.json").write_bytes(example.read_bytes())
@@ -56,8 +56,8 @@ elif os.environ.get(_CONFIG_DIR_OWNER_ENV) == "1" and os.environ.get("PYTEST_XDI
     # without this branch all four workers share ONE config directory. Each
     # worker then runs the first-load migration (legacy `config.json` -> the
     # three shards) at the same moment, and a worker that looks while only
-    # `proxy.json` is published sees a config with no `chatgpt` section and dies
-    # with `ConfigError: chatgpt must be an object` during collection (CI
+    # `proxy.json` is published sees a config with no `chongle` section and dies
+    # with `ConfigError: chongle must be an object` during collection (CI
     # 2026-10-23, gw1/gw2 on tests/mailbox/test_email_otp_filtering.py -- that
     # file imports `sms_tool.registration`, which reads the config at import).
     # One directory per process makes the migration single-process again.
@@ -174,7 +174,7 @@ def _no_real_proxy_probe(request, monkeypatch):
 def _no_real_checkout_sentinel(request, monkeypatch):
     """Block real Sentinel minting on the Checkout create lane.
 
-    ``payment_wire._checkout_post`` attaches the ``chatgpt_checkout`` token
+    ``payment_wire._checkout_post`` attaches the ``chongle_checkout`` token
     pair to every Checkout *create*. Minting would dial
     ``sentinel.openai.com`` and spawn Node for a test that only means to assert
     payload/header plumbing. Tests that exercise the mint opt out with

@@ -9,7 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 # Environment override for the directory that holds credential-bearing local
 # files (config shards, mailbox pool). The WPF shell sets it for every backend
 # process it starts so both sides always agree on the location.
-CONFIG_DIR_ENV = "GPT_REGISTER_CONFIG_DIR"
+CONFIG_DIR_ENV = "chongle_REGISTER_CONFIG_DIR"
 
 # Files that used to live in the repository root. They are moved (never copied
 # and left behind) into the config directory the first time it is resolved.
@@ -52,13 +52,13 @@ def _platform_config_base() -> Path:
 
 def default_user_config_dir() -> Path:
     """Per-user location that is never inside a git checkout."""
-    return _platform_config_base() / "GPTRegisterTool" / "config"
+    return _platform_config_base() / "chongelRegisterTool" / "config"
 
 
 def config_dir() -> Path:
     """Directory holding config shards and the default mailbox pool.
 
-    ``GPT_REGISTER_CONFIG_DIR`` wins when set (tests, portable installs, the
+    ``chongle_REGISTER_CONFIG_DIR`` wins when set (tests, portable installs, the
     desktop shell). Otherwise it is a per-user directory outside the repository,
     so ``git add -A``, ``git clean`` and a re-clone can neither publish nor
     destroy credentials.
@@ -121,7 +121,7 @@ def migrate_legacy_root_files(
 def migrate_legacy_root_files_if_default() -> list[str]:
     """Run the migration only for the implicit per-user directory.
 
-    An explicit ``GPT_REGISTER_CONFIG_DIR`` is an operator decision (tests, a
+    An explicit ``chongle_REGISTER_CONFIG_DIR`` is an operator decision (tests, a
     portable install, the desktop shell which migrates on its own), so it must
     never pull files out of the repository root behind their back.
     """

@@ -6,7 +6,7 @@ The canonical config is the three shards under the per-user config directory,
 and until now a fresh machine had no command that created them: the operator
 copied ``config.example.json`` by hand or relied on the legacy single-file
 migration. Worse, ``initialize_runtime_config`` runs before argument parsing, so
-an empty config crashed the CLI with ``chatgpt must be an object`` before
+an empty config crashed the CLI with ``chongle must be an object`` before
 ``--doctor`` (the command that is supposed to explain the problem) could run.
 
 Two contracts are pinned here: the shards are created from the example, and a

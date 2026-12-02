@@ -33,9 +33,9 @@ from sms_tool.config import ConfigError, validate_config
 ROOT = Path(__file__).resolve().parents[2]
 
 _BASE = {
-    "chatgpt": {
+    "chongle": {
         "auth_base_url": "https://auth.openai.com",
-        "chat_base_url": "https://chatgpt.com",
+        "chat_base_url": "https://chongle.com",
     }
 }
 

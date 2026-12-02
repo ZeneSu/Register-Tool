@@ -177,7 +177,7 @@ class Sub2ApiImportTests(unittest.TestCase):
             if path == "/api/v1/auth/login":
                 return {"ok": True, "data": {"access_token": "jwt-token"}}
             if path == "/api/v1/admin/groups/all":
-                return {"ok": True, "data": [{"id": 3, "name": "GPT", "platform": "openai"}]}
+                return {"ok": True, "data": [{"id": 3, "name": "chongle", "platform": "openai"}]}
             if path == "/api/v1/admin/accounts/import/codex-session":
                 return {"ok": True, "status_code": 200, "data": {"total": 1, "created": 1, "updated": 0, "failed": 0}}
             return {"ok": False, "error": "unexpected"}

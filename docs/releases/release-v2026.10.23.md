@@ -40,7 +40,7 @@
 - **并行测试共用配置目录导致 CI 收集失败**（发布后修复）—— `pytest -n 4` 的 controller
   也会 import `tests/conftest.py`，它建的临时配置目录被 4 个 worker 继承；首装迁移
   （legacy `config.json` → 三分片）因此并发执行，读到「只发布了 `proxy.json`」的瞬间就报
-  `ConfigError: chatgpt must be an object`（两次 CI 各挂一个 worker）。现在每个 worker 各建
+  `ConfigError: chongle must be an object`（两次 CI 各挂一个 worker）。现在每个 worker 各建
   一个目录；分片写入同时改为两阶段发布（先 staged 全部变更分片，再连续 rename），把该窗口
   从两次 `fsync` 压到三次 rename。详见 [`TROUBLESHOOTING.md` §18](../TROUBLESHOOTING.md)。
 
@@ -51,7 +51,7 @@
 ## 重新发布记录
 
 两次重新发布都只换构建产物与文档，没有改注册 / 支付的对外行为。资产校验值见
-`GPT-Register-Tool-v2026.10.23.sha256.txt`。
+`chongel-Register-Tool-v2026.10.23.sha256.txt`。
 
 ### 第一次重新发布（构建自 `cc433f0`）
 

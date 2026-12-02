@@ -168,7 +168,7 @@ fn py_urlsafe_b64decode_ascii(segment: &str) -> Option<Vec<u8>> {
     }
 }
 
-pub fn _jwt_chatgpt_account_id(access_token: String) -> Result<String, String> {
+pub fn _jwt_chongle_account_id(access_token: String) -> Result<String, String> {
     let mut parts = access_token.split('.');
     let _header = parts.next();
     let Some(segment) = parts.next() else {
@@ -192,7 +192,7 @@ pub fn _jwt_chatgpt_account_id(access_token: String) -> Result<String, String> {
     else {
         return Ok(String::new());
     };
-    let Some(aid_val) = auth.get("chatgpt_account_id") else {
+    let Some(aid_val) = auth.get("chongle_account_id") else {
         return Ok(String::new());
     };
     let aid = py_str_or_empty(aid_val)
@@ -213,13 +213,13 @@ mod tests {
     fn extracts_non_default_account_id() {
         let tok = "eyJhbGciOiJub25lIn0.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOnsiY2hhdGdwdF9hY2NvdW50X2lkIjoiYWNjdC0xMjMifX0.sig";
         assert_eq!(
-            _jwt_chatgpt_account_id(tok.to_string()).unwrap(),
+            _jwt_chongle_account_id(tok.to_string()).unwrap(),
             "acct-123"
         );
         let def_tok = "a.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOnsiY2hhdGdwdF9hY2NvdW50X2lkIjoiZGVmYXVsdCJ9fQ.c";
-        assert_eq!(_jwt_chatgpt_account_id(def_tok.to_string()).unwrap(), "");
+        assert_eq!(_jwt_chongle_account_id(def_tok.to_string()).unwrap(), "");
         assert_eq!(
-            _jwt_chatgpt_account_id("not-a-jwt".to_string()).unwrap(),
+            _jwt_chongle_account_id("not-a-jwt".to_string()).unwrap(),
             ""
         );
     }

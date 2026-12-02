@@ -158,7 +158,7 @@ mod tests {
         assert_eq!(_addr_type("255.255.255.255".into()).unwrap(), ATYP_IPV4);
         assert_eq!(_addr_type("127.1".into()).unwrap(), ATYP_IPV4);
         assert_eq!(_addr_type("::1".into()).unwrap(), ATYP_IPV6);
-        assert_eq!(_addr_type("chatgpt.com".into()).unwrap(), ATYP_DOMAIN);
+        assert_eq!(_addr_type("chongle.com".into()).unwrap(), ATYP_DOMAIN);
         let rules = vec!["gvt1.com".to_string(), "dl.google.com".to_string()];
         assert!(_host_matches_blocked(Some("DL.GOOGLE.COM.".into()), rules.clone()).unwrap());
         assert!(_host_matches_blocked(Some("rr8.gvt1.com".into()), rules.clone()).unwrap());

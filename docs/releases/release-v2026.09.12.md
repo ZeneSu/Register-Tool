@@ -109,7 +109,7 @@
   （608 subtests 含内），新增覆盖：失败结果契约、终态词汇、优惠跨语言夹具、
   代理跨语言夹具、geo 防漂移、双端脱敏一致性、池身份重launch、快照清理、
   fresh_probes 复用、client id 契约。
-- .NET：`dotnet test GPTRegisterTool.slnx -c Release` — **372 passed / 0 failed**。
+- .NET：`dotnet test chongelRegisterTool.slnx -c Release` — **372 passed / 0 failed**。
 - 守卫：`architecture_scan` / `docs_consistency_scan` / `config_schema_check` /
   `ipc_schema_check` / `ruff check` / 三道秘密扫描全部通过。
 - 既有 15 条边界规则复核：Rule 6 由 open 转为已解决；Rule 14 决策落档；

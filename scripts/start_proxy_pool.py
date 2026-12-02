@@ -134,7 +134,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--health-edge-probe",
         action="store_true",
         help=(
-            "Verify the ChatGPT edge with a real HTTPS request instead of only "
+            "Verify the chongle edge with a real HTTPS request instead of only "
             "completing a tunnel, so an exit Cloudflare answers with 403 is marked "
             "unhealthy. Off by default (the tunnel-only probe is unchanged)."
         ),

@@ -116,7 +116,7 @@ def preflight_registration_before_mailbox(args: Any, ctx: RegistrationCommandCon
     )
     ensure_batch_sentinel_readiness(ctx.runtime_config, selected_driver)
     # Every remaining driver launches its browser locally, so a Sentinel/
-    # ChatGPT probe from this process measures the real registration egress.
+    # chongle probe from this process measures the real registration egress.
     from ..registration.orchestrator import registration_network_preflight
 
     per_host_limit, budget_seconds = _preflight_limits(ctx.runtime_config)

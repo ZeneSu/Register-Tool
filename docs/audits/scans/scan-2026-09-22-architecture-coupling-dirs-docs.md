@@ -116,7 +116,7 @@ SCC 1/2/3/6/7 有一个模块级方向 + 一个懒加载反边 ⇒ 同样在 imp
 ### 3.2 SCC 2 的分层观感问题（低危，仅记录）
 
 `registration_drivers/browser_flow/session.py:12` 从**账号测活层**
-（`accounts.account_liveness`）导入 `CODEX_USAGE_URL`、`account_chatgpt_id`、
+（`accounts.account_liveness`）导入 `CODEX_USAGE_URL`、`account_chongle_id`、
 `quota_result_from_payload`。按 `docs/architecture.md` 的分层
 （UI → CLI → workflow → domain contracts → provider/persistence adapters），
 「浏览器注册驱动」依赖「账号测活」属于**同层横跳**，而非向内依赖。

@@ -111,7 +111,7 @@ if ($actual -ne $manifest.sha256) {
     throw "Runtime archive digest mismatch: expected $($manifest.sha256), got $actual. Refusing to extract."
 }
 
-$extractRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("gpt-register-runtime-" + [guid]::NewGuid().ToString("N"))
+$extractRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("chongle-register-runtime-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $extractRoot -Force | Out-Null
 try {
     Write-Host "Extracting to a temporary directory..."

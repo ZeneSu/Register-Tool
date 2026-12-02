@@ -38,7 +38,7 @@ def build_default_payment_registry() -> PaymentAdapterRegistry:
 
     Regional wallet / PayPal methods route through the external Paylink
     Extraction Server adapter, while ``team_trial`` executes natively in-process
-    against ChatGPT's hosted Team Checkout endpoint.
+    against chongle's hosted Team Checkout endpoint.
     """
     registry = PaymentAdapterRegistry()
 

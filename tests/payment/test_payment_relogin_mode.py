@@ -1,6 +1,6 @@
 """Offline tests for ``--payment-relogin-mode`` (AT recovery strategy on 401).
 
-Background: the ``auto`` recovery chain falls through to ``chatgpt_email_otp``,
+Background: the ``auto`` recovery chain falls through to ``chongle_email_otp``,
 which needs a mailbox and hung a real batch for >30 min. ``web_session``
 (session-cookie replay) is the strategy the recovery module itself documents as
 the only production-success path on this fleet, so operators need a way to pin

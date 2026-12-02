@@ -721,7 +721,7 @@ public sealed class BackendCommandPlannerTests
         Assert.Contains("--checkout-country", plan.Arguments);
         Assert.Contains("JP", plan.Arguments);
         Assert.Contains("--proxy", plan.Arguments);
-        Assert.DoesNotContain("GPT_CARD_JSON", plan.Environment.Keys);
+        Assert.DoesNotContain("chongle_CARD_JSON", plan.Environment.Keys);
     }
 
     [Fact]
@@ -745,7 +745,7 @@ public sealed class BackendCommandPlannerTests
         Assert.Contains("--session-file", plan.Arguments);
         Assert.Contains("C:\\sessions\\alice.json", plan.Arguments);
         Assert.DoesNotContain(plan.Arguments, arg => arg.Contains("4242424242424242", StringComparison.Ordinal));
-        Assert.Equal("{\"number\":\"4242424242424242\",\"cvc\":\"123\"}", plan.Environment["GPT_CARD_JSON"]);
+        Assert.Equal("{\"number\":\"4242424242424242\",\"cvc\":\"123\"}", plan.Environment["chongle_CARD_JSON"]);
     }
 
     [Fact]
@@ -759,7 +759,7 @@ public sealed class BackendCommandPlannerTests
             readOnly: true);
 
         Assert.Contains("--protocol-read-only", readOnlyPlan.Arguments);
-        Assert.DoesNotContain("GPT_CARD_JSON", readOnlyPlan.Environment.Keys);
+        Assert.DoesNotContain("chongle_CARD_JSON", readOnlyPlan.Environment.Keys);
 
         var pmPlan = BackendCommandPlanner.CreateProtocolCardPayment(
             checkoutUrl: "https://checkout.example.test/c/pay/cs_live_789",
@@ -770,6 +770,6 @@ public sealed class BackendCommandPlannerTests
 
         Assert.Contains("--payment-method-id", pmPlan.Arguments);
         Assert.Contains("pm_test_123", pmPlan.Arguments);
-        Assert.DoesNotContain("GPT_CARD_JSON", pmPlan.Environment.Keys);
+        Assert.DoesNotContain("chongle_CARD_JSON", pmPlan.Environment.Keys);
     }
 }

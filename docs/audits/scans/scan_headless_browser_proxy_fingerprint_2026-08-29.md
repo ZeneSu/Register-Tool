@@ -15,7 +15,7 @@
 
 > 用户五项改造已全部落地，Python 测试 1217 passed / 0 failed，C# 编译+测试通过。
 
-- **P1 真做进程复用（已修）**：`BrowserProcessPool` 现在按 slot 持有**常驻浏览器进程**（`self._residents`）。`session()` 同一出口下复用进程、每次账号只新建隔离 `BrowserContext`（`renew_account_context`/`release_account_context`，见 `browser_session.py:PlaywrightBrowserSession`），达到 `max_uses_per_process` / 出错 / **代理变更**才整体回收重起。槽位选择优先复用已有匹配出口的常驻进程，所以真复用（不再每账号开关浏览器）。设计参考 `asz798838958/aBaiFreeGPT`（固定常驻 + 每账号隔离 context + 回收）。
+- **P1 真做进程复用（已修）**：`BrowserProcessPool` 现在按 slot 持有**常驻浏览器进程**（`self._residents`）。`session()` 同一出口下复用进程、每次账号只新建隔离 `BrowserContext`（`renew_account_context`/`release_account_context`，见 `browser_session.py:PlaywrightBrowserSession`），达到 `max_uses_per_process` / 出错 / **代理变更**才整体回收重起。槽位选择优先复用已有匹配出口的常驻进程，所以真复用（不再每账号开关浏览器）。设计参考 `asz798838958/aBaiFreechongle`（固定常驻 + 每账号隔离 context + 回收）。
 - **P4 删死配置（已修）**：`contexts_per_process` 从 `PoolConfig` / `from_config` / `stats` / `config.py` 校验元组 / `config.json` / `config.example.json` 全部移除，无残留引用。
 - **mailbox_proxy 独立 OTP 代理（已修）**：`config.json` 顶层加 `"mailbox_proxy": "socks5h://127.0.0.1:7897"`；并修掉一处**重复键 bug**——原 `config.json` 第 919 行另有 `"mailbox_proxy": "http://127.0.0.1:7897"`，`json.load` 取后者导致 scheme 错，已删除重复项。`mailbox.py:_configured_mailbox_proxy()` 已有三级回退，无需改代码。
 - **health 代理回退注册代理池（已修）**：`proxy_routing.py` 的 `liveness/promotion/health_browser` lane 去掉独立的 `127.0.0.1:7897` 通道，回退到注册代理池（先 `proxy.health` → `proxy.registration` → `proxy.default`）。注：实测 `config.json` 的 `account_health` 块本就只有 `{"use_registration_affinity": true}`，原报告 P3 把 `config.example.json` 的示例误当成真配置。

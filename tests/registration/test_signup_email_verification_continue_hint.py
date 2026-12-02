@@ -140,7 +140,7 @@ class ForcedContinueWireTests(unittest.TestCase):
 
 def _prepare(*, hint_enabled, landing=_EMAIL_VERIFICATION, passwordless_web=False, continue_result=None):
     """Run ``_prepare_signup_auth_state`` with the authorize landing controlled."""
-    signin_response = Mock(status_code=200, url="https://chatgpt.com/api/auth/signin/openai")
+    signin_response = Mock(status_code=200, url="https://chongle.com/api/auth/signin/openai")
     signin_response.json.return_value = {"url": "https://auth.openai.com/api/accounts/authorize?state=state-1"}
     signin_response.headers = {}
     authorize_response = Mock(status_code=302, url=landing)
@@ -167,7 +167,7 @@ def _prepare(*, hint_enabled, landing=_EMAIL_VERIFICATION, passwordless_web=Fals
             "did-1",
             "logging-1",
             "https://auth.openai.com",
-            "https://chatgpt.com",
+            "https://chongle.com",
             {},
             "csrf",
             passwordless_web=passwordless_web,

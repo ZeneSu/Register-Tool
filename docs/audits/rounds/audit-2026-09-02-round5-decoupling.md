@@ -216,7 +216,7 @@ class MailboxProvider(Protocol):
 | **配置分片合并** | `config.py:121 load_merged_config`、`:29 SHARD_FILES`、`:36 SHARD_OWNERSHIP` | `ConfigStore.cs:89 ReadMerged`、`:18 ShardFiles`、`:29 ShardOwnership` | 21 个归属键逐一硬编码；算法（探测分片→深合并→legacy 迁移）逐行同构 | ★★☆ 当前 21=21 无漂移，纯靠人肉 |
 | **IPC 信封** | `desktop_ipc.py:10 IPC_PREFIX`、`:57 "smsworkbench.ipc.v2"`、`:19 normalize_stage_event`（16 字段） | `BackendJsonProtocol.cs:9 Prefix`、`:33`、`:56`；`BackendProgressEvents.cs:30,44` | 前缀常量 **3 处**、schema 串 **4 处**；事件 28 字段字面量 | ★★☆ 协议版本升级极易漏改 |
 | **邮箱池行解析** | `mailbox_parsers.py:235 parse_mailbox_pool_line` + `_parse_icloud_url_line` | `MailboxCredentialLineParser.cs TryParseICloudUrlLine`（32 行） | `----` / `---` 分隔符、`icloud.com`/`me.com`/`mac.com` 域名 | ★★☆ C# 重实现子集，格式一改必漂 |
-| **路径解析** | `paths.py:4 PROJECT_ROOT`、`project_path` | `ApplicationPaths.cs:24 FindRepositoryRoot` | 两边都以 `chatgpt_phone_reg.py` 作 root marker（硬编码） | ★☆☆ 已有 `IApplicationPaths` 接口，尚可 |
+| **路径解析** | `paths.py:4 PROJECT_ROOT`、`project_path` | `ApplicationPaths.cs:24 FindRepositoryRoot` | 两边都以 `chongle_phone_reg.py` 作 root marker（硬编码） | ★☆☆ 已有 `IApplicationPaths` 接口，尚可 |
 | **代理归一化** | `phone_proxy.py:103 normalize_proxy_url`、`paypal_proxy.infer_proxy_country` | `ProxyInputNormalizer.cs:30 Normalize`、`:88 InferCountry` | `host:port:user:pass` → URL 同一算法 | ★★☆ |
 | **支付状态机** | `pay_link/normalize.py` | `ProtocolPaymentExecution.cs` | 38 个状态字面量（`completed`/`cancelled`/`canceled`/`decision`/`error_stage` …） | ★★☆ `canceled` 单 l / 双 l 两边都在用 |
 | **脱敏** | `sanitizer.py`（扇入 24） | `SensitiveDataSanitizer.cs`（85 行） | 规则集未对齐 | ★★☆ 漏脱敏 = 凭据泄漏 |

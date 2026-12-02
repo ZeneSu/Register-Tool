@@ -607,11 +607,11 @@ fn py_urlsafe_b64decode_ascii(segment: &str) -> Option<Vec<u8>> {
 
 fn pick_claim_account_id(map: &serde_json::Map<String, Value>) -> String {
     let raw = map
-        .get("chatgpt_account_id")
+        .get("chongle_account_id")
         .map(py_str_or_empty)
         .filter(|s| !s.is_empty())
         .or_else(|| {
-            map.get("chatgptAccountId")
+            map.get("chongleAccountId")
                 .map(py_str_or_empty)
                 .filter(|s| !s.is_empty())
         })
@@ -619,7 +619,7 @@ fn pick_claim_account_id(map: &serde_json::Map<String, Value>) -> String {
     py_trim(&raw).to_string()
 }
 
-pub fn chatgpt_account_id_from_token(value: String) -> Result<String, String> {
+pub fn chongle_account_id_from_token(value: String) -> Result<String, String> {
     let token = py_trim(&value);
     let mut parts = token.split('.');
     let _header = parts.next();
@@ -672,10 +672,10 @@ mod tests {
     }
 
     #[test]
-    fn extracts_chatgpt_account_id_from_jwt() {
+    fn extracts_chongle_account_id_from_jwt() {
         let tok = "eyJhbGciOiJub25lIn0.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOnsiY2hhdGdwdF9hY2NvdW50X2lkIjoiYWNjdC0xMjMifX0.sig";
         assert_eq!(
-            chatgpt_account_id_from_token(tok.to_string()).unwrap(),
+            chongle_account_id_from_token(tok.to_string()).unwrap(),
             "acct-123"
         );
     }

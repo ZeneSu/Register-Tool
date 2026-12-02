@@ -179,7 +179,7 @@
 | `tests/payment` + `tests/proxy` | 2690 passed, 1 skipped, 564 subtests |
 | `tests/registration` + `tests/config` + `tests/accounts` | 3150 passed, 2 skipped, 443 subtests |
 | 最终专项回归（qualification / proxy / registration geo / config / governance） | 1565 passed, 1 skipped, 128 subtests |
-| `dotnet test GPTRegisterTool.slnx -c Release` | 622 passed, 0 failed |
+| `dotnet test chongelRegisterTool.slnx -c Release` | 622 passed, 0 failed |
 | `SmsWorkbench/build_dotnet.ps1` | 成功发布 `dist/net10/SmsWorkbench.exe` |
 | `ruff check` / `format_guard` / `line_ending_guard` / `precommit_guard` | 全绿 |
 | `delayed_import_ratchet` / `import_layer` / `lane_coupling` / `kernel_boundary` | 全绿 |
@@ -235,11 +235,11 @@
 
 | 目标 | 当前 9 条 promotion 代理 |
 | --- | --- |
-| `https://chatgpt.com/` | 9/9 HTTP 200 |
+| `https://chongle.com/` | 9/9 HTTP 200 |
 | `https://api.stripe.com/` | 9/9 `503 Target host denied` |
 | 本机直连 `https://api.stripe.com/` | HTTP 404（可达） |
 
-结论：ProxyLane 这批出口是 **ChatGPT-only ACL**。要让支付资格恢复完整
+结论：ProxyLane 这批出口是 **chongle-only ACL**。要让支付资格恢复完整
 探测，必须二选一：
 
 - 在 ProxyLane 侧放行 `api.stripe.com`；或
@@ -292,7 +292,7 @@
 | `tests/registration` | 1980 passed, 1 skipped |
 | `tests/payment` | 2120 passed, 1 skipped |
 | `tests/proxy` + `tests/config` | 1224 passed, 1 skipped |
-| `dotnet test GPTRegisterTool.slnx -c Release` | 625 passed, 0 failed |
+| `dotnet test chongelRegisterTool.slnx -c Release` | 625 passed, 0 failed |
 | `format_guard` / `function_length` / `import_layer` / `lane_coupling` / `unused_import` / `bare_print` / `config_key` | 全绿 |
 | `docs_consistency_scan` / `refresh_doc_symbol_lines` / `dotnet_warning_ratchet` / `pyright_ratchet` | 全绿 |
 | 线上配置实跑 `proxy_census.py` 等价调用 | `payment_qualification count=0 source=unset (promotion fallback)`，与 §9 的 Stripe ACL 阻塞一致 |
@@ -398,7 +398,7 @@ warn 默认、`egress_denied` 徽标、`last_conclusive`、`request_timeout` 均
 | P1 | **计数对不上**：`_summary` 没有 `egress_denied` 键，`batch_completed` 文案只写 `检测失败 1`，3 个账号只解释了 2 个（payload `{"probe_failed":1}`，无该键） | `_summary` 增 `egress_denied`；完成行增「出口被拒 N」；CLI 摘要同补。新增测试断言「六态计数之和 == total」 |
 | P1 | **账号徽标丢掉「风控拦截」**：bo*** 唯一失败是 `checkout HTTP 400 unusual activity`，方法行是「风控拦截」，账号级 `_aggregate_label` 对 `probe_failed` 直接返回「检测失败」（只看 state，不看 error） | `qualification_states` 公开 `is_risk_blocked()`（`qualification_label` 复用），`_aggregate_label` 的 `probe_failed` 分支命中即「风控拦截」 |
 | P2 | **预检证据被截断且丢关键句**：告示为 `… Max retries exceeded with url: / (Caused by ProxyError；继续检测：…` —— 固定 120 字符从词中间切断，而真正的判据 `Tunnel connection failed: 503 Target host denied` 在 requests 异常链**末尾**，被切掉了 | 新增 `_stripe_reason_text()`：先按 ACL 短语（`Tunnel connection failed` / `Target host denied` / …）取**最早命中处**起的最长 88 字符片段，并去掉首尾引号括号；无 ACL 短语时按词边界截断并加 `…` |
-| P2 | **预检已证明整池不可达仍逐账号轮换**：jo*** 3×18 s、bo*** 3×15 s，共约 97 s 花在同一 provider 的 9 条出口上，而预检 `checked: 9, reachable: 0` | `_retryable_transport` 显式把 `egress_denied` 视为可轮换（混合池里另一条出口可能不同，不再依赖错误文本里是否恰好含 `connection`）；`_probe_with_rotation(stripe_unreachable=...)` 在「`egress_denied` + 预检 0/N 可达」时终止轮换并记 `rotation_stopped=stripe_unreachable`。**风控 400 不在此列**：它发生在 `chatgpt.com`，换出口有意义，仍继续轮换 |
+| P2 | **预检已证明整池不可达仍逐账号轮换**：jo*** 3×18 s、bo*** 3×15 s，共约 97 s 花在同一 provider 的 9 条出口上，而预检 `checked: 9, reachable: 0` | `_retryable_transport` 显式把 `egress_denied` 视为可轮换（混合池里另一条出口可能不同，不再依赖错误文本里是否恰好含 `connection`）；`_probe_with_rotation(stripe_unreachable=...)` 在「`egress_denied` + 预检 0/N 可达」时终止轮换并记 `rotation_stopped=stripe_unreachable`。**风控 400 不在此列**：它发生在 `chongle.com`，换出口有意义，仍继续轮换 |
 
 ### 13.2 测试（`tests/payment/test_payment_qualification_environment.py`，+9 条）
 

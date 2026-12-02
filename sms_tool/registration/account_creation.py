@@ -187,7 +187,7 @@ def _contains_access_token_key(node, depth: int = 0) -> bool:
     but parked on a path ``_auth_session_access_token`` does not walk" -- the
     latter is an extractor bug and would otherwise be indistinguishable.
 
-    🔴 The value must be non-empty.  An anonymous ChatGPT session can answer
+    🔴 The value must be non-empty.  An anonymous chongle session can answer
     ``{"accessToken": null, "user": null, ...}``: the *key* is there, so a
     key-presence-only probe reports ``token_key_present=True`` and sends the
     reader chasing an extractor bug that does not exist.  ``_auth_session_access_token``

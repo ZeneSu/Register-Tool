@@ -111,7 +111,7 @@ BASELINE = Path(__file__).resolve().parent / "dotnet_warning_baseline.json"
 
 #: The solution file handed to ``dotnet build``. Pinned rather than discovered so
 #: a stray ``*.csproj`` outside the solution cannot enter or leave the gate.
-SOLUTION = "GPTRegisterTool.slnx"
+SOLUTION = "chongelRegisterTool.slnx"
 
 #: ``Configuration`` used for the gate. Release matches ``ci.yml``'s
 #: ``dotnet test -c Release``; Debug adds its own analyzers/conditionals.

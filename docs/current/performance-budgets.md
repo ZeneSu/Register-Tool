@@ -12,7 +12,7 @@ Measured on 2026-10-19 (Windows, warm page cache, Python 3.12):
 | --- | ---: | ---: | --- |
 | `import sms_tool.cli` | 0.17–0.28 s | 3 s | `test_performance_budget.py` |
 | RSS after that import | ~24 MB | 150 MB | `test_performance_budget.py` |
-| `chatgpt_phone_reg.py --help` | 0.7–1.1 s | 6 s | `test_performance_budget.py` |
+| `chongle_phone_reg.py --help` | 0.7–1.1 s | 6 s | `test_performance_budget.py` |
 | `import registration_handlers` | 42 MB RSS | — | documented only |
 | `import commands.payment` | 32 MB RSS | — | documented only |
 | Resident account delta, 434 rows | 3.5 KB | — | `test_desktop_read_delta.py` |

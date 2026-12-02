@@ -2,7 +2,7 @@
 
 对标对象（均为本轮浅克隆，`runtime/tmp/refrepos/`，不入库）：
 
-- 协议注册：`wangshen233/turb-gpt-free-register-oss-20260928@7df094e`
+- 协议注册：`wangshen233/turb-chongle-free-register-oss-20260928@7df094e`
 - 参考实现：`wangshen233/sentinel-rs@2c1b60f`（Rust：VM + `wreq` TLS + `DeviceFingerprint`）
 
 扫描范围：`sms_tool/sentinel/`（2.4k）、`sms_tool/proxy/`（9.6k）、
@@ -200,7 +200,7 @@ spawn）——与手写那份的 2 s…15 min 相差最多 15 分钟。turb 在
 | 时钟/地理（`geo/clock.py`、`geo/profiles.py`） | DST 正确：`America/New_York -300`、`Australia/Sydney +660`、`Asia/Kolkata +330`、`Asia/Kathmandu +345`、`Pacific/Chatham +825`；50 个市场 tz/lang 全覆盖，Windows 标签表 0 缺口 |
 | TLS 逐账号 ClientHello（`tls_fingerprint.py`） | 5 处接线含 `sentinel/req` 自己的 session（`client.py`），Firefox 家族按 seed 重排扩展顺序、集合不变 |
 | 指纹平台自洽 | 4 家族实测 `platform/touch/screen` 与 UA 一致（`Win32/0/2048x1152`、`MacIntel/0/1440x900`、`iPhone/5/428x926`） |
-| runner 出网面 | 实测 runner **不发起任何网络请求**（把 `globalThis.fetch` 打桩后 `run_sentinel_sdk` 全程 0 次调用），`chatgpt.com` 页面下也 0 次 —— 不存在"绕过代理直连" |
+| runner 出网面 | 实测 runner **不发起任何网络请求**（把 `globalThis.fetch` 打桩后 `run_sentinel_sdk` 全程 0 次调用），`chongle.com` 页面下也 0 次 —— 不存在"绕过代理直连" |
 | 池权重 | firefox 53.6 %（4）× chrome 27.0 %（6）× safari 19.2 %（6）= 16 profile，与 `_FAMILY_WEIGHTS` 注释一致 |
 
 ## 复现方式
@@ -225,7 +225,7 @@ spawn）——与手写那份的 2 s…15 min 相差最多 15 分钟。turb 在
 ```
 
 参考仓需要时重新浅克隆即可：
-`git clone --depth 1 https://github.com/wangshen233/turb-gpt-free-register-oss-20260928`
+`git clone --depth 1 https://github.com/wangshen233/turb-chongle-free-register-oss-20260928`
 与 `.../sentinel-rs`（本轮对拍用的提交是 `7df094e` 与 `2c1b60f`）。
 
 ## 未受控 / 未验证

@@ -5,10 +5,10 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyName>GPTRegisterToolSetup</AssemblyName>
+    <AssemblyName>chongelRegisterToolSetup</AssemblyName>
     <ApplicationIcon>..\..\SmsWorkbench\Assets\app-icon.ico</ApplicationIcon>
-    <AssemblyTitle>GPT-Register-Tool Setup</AssemblyTitle>
-    <Product>GPT-Register-Tool</Product>
+    <AssemblyTitle>chongel-Register-Tool Setup</AssemblyTitle>
+    <Product>chongel-Register-Tool</Product>
     <!--
       No lock file for this project.
 

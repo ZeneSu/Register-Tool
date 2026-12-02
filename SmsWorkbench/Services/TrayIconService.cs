@@ -226,7 +226,7 @@ namespace SmsWorkbench.Services
                 uFlags = flags,
                 uCallbackMessage = WmTray,
                 hIcon = iconHandle,
-                szTip = "GPT Register Tool",
+                szTip = "chongel Register Tool",
                 szInfo = balloon
                     ? "批量任务没有中断。双击托盘图标或 Ctrl+Alt+R 可回到窗口。"
                     : "",

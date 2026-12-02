@@ -2,7 +2,7 @@
 """Screen a proxy pool's IP intelligence before a run (read-only).
 
 Companion to ``scripts/proxy_pool_probe.py``. That script answers "does this
-exit reach the ChatGPT edge?" (Cloudflare 403/429/challenge). This one answers
+exit reach the chongle edge?" (Cloudflare 403/429/challenge). This one answers
 the other half — "is this exit a stable residential line in the country we
 think it is?" — which is what decides whether a batch burns accounts on a
 datacenter IP.

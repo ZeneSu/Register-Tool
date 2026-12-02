@@ -624,7 +624,7 @@ Python 后端，协议细节全在 `sms_tool/`（`phone/nexsms.py`）里 ⇒ 命
 
 ---
 
-## 18. 并行跑测试时收集阶段报 `ConfigError: chatgpt must be an object`
+## 18. 并行跑测试时收集阶段报 `ConfigError: chongle must be an object`
 
 **症状**（2026-10-23 两次 CI 各复现一次）：
 
@@ -634,7 +634,7 @@ _________ ERROR collecting tests/mailbox/test_email_otp_filtering.py _________
   sms_tool/registration/sentinel_tokens.py:25: in <module>
       SENTINEL_CACHE_FILE = runtime_file(CFG, "sentinel_cache.json")
   sms_tool\config\schema.py:485: in validate_config
-E   sms_tool.config.schema.ConfigError: chatgpt must be an object
+E   sms_tool.config.schema.ConfigError: chongle must be an object
 ERROR gw1 - Different tests were collected between gw0 and gw1
 ```
 
@@ -649,7 +649,7 @@ ERROR gw1 - Different tests were collected between gw0 and gw1
    `proxy.json` / `runtime.json` / `payment.json`。而
    [`configuration.md`](current/configuration.md) 的既定优先级是
    **「任一 分片存在 ⇒ 分片布局即权威，且不回头用 legacy 补齐」** —— 于是
-   「只发布了 `proxy.json`」的瞬间被另一个 worker 读到，就是一份没有 `chatgpt`
+   「只发布了 `proxy.json`」的瞬间被另一个 worker 读到，就是一份没有 `chongle`
    段的配置。`test_email_otp_filtering.py` 在 import `sms_tool.registration` 时就
    读配置（`sentinel_tokens` 的模块级 `runtime_file(CFG, ...)`），所以这个窗口落在
    **收集阶段**，任何 fixture 都还没来得及介入。
@@ -660,9 +660,9 @@ ERROR gw1 - Different tests were collected between gw0 and gw1
 
 **修复**：
 
-- `tests/conftest.py`：controller 建目录时打上 `GPT_REGISTER_TEST_CONFIG_DIR_OWNER=1`，
+- `tests/conftest.py`：controller 建目录时打上 `chongle_REGISTER_TEST_CONFIG_DIR_OWNER=1`，
   worker（`PYTEST_XDIST_WORKER` 已设）看到这个标记就**再建一个自己的目录**。操作者显式
-  设置的 `GPT_REGISTER_CONFIG_DIR` 没有这个标记，因此永远不会被替换。
+  设置的 `chongle_REGISTER_CONFIG_DIR` 没有这个标记，因此永远不会被替换。
 - `sms_tool/config/loader.py`：`_write_shards` 改成**两阶段发布** —— 先把所有变更分片
   （备份 + 序列化 + `fsync`）staged 成同目录临时文件，再连续 rename。窗口从「两次 fsync」
   压到三次 rename。彻底消除需要跨进程锁，所以测试侧仍是主修复。
@@ -683,8 +683,8 @@ ERROR gw1 - Different tests were collected between gw0 and gw1
 
 ## 19. 改了配置目录里的 `config.json`，但行为一点没变
 
-**现象**：在 `%LOCALAPPDATA%\GPTRegisterTool\config\config.json` 里改了
-`registration.fingerprint_pool` / `registration.chatgpt_bootstrap.enabled` /
+**现象**：在 `%LOCALAPPDATA%\chongelRegisterTool\config\config.json` 里改了
+`registration.fingerprint_pool` / `registration.chongle_bootstrap.enabled` /
 `registration.preflight_login_page` 之类的开关，重启后行为完全没变；`--doctor`
 也只报 `config_shards … present`，不报任何错误。
 

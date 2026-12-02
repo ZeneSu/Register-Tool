@@ -85,7 +85,7 @@ def main() -> int:
     if callable(reconfigure):
         reconfigure(encoding="utf-8")
 
-    print("GPT-Register-Tool 环境预检\n" + "=" * 40)
+    print("chongel-Register-Tool 环境预检\n" + "=" * 40)
     failures: list[tuple[str, str, str]] = []
     for label, check, required in CHECKS:
         ok, detail, fix = check()

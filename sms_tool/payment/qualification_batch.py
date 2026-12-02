@@ -63,14 +63,14 @@ logger = logging.getLogger(__name__)
 
 DOMAIN = "account_payment_qualification"
 
-#: Preferred answer for the batch preflight: the ChatGPT edge that Checkout
+#: Preferred answer for the batch preflight: the chongle edge that Checkout
 #: lives behind, so "reachable" means "checkout is reachable", not just "DNS
 #: resolves". Same signal ``promotion_batch`` uses.
 PREFLIGHT_SAMPLE = 3
 PREFLIGHT_TIMEOUT_SECONDS = 6.0
 
 #: Stripe's edge is the second, independent gate. A proxy can answer
-#: ``chatgpt.com`` with 200 and still deny ``api.stripe.com`` at the tunnel
+#: ``chongle.com`` with 200 and still deny ``api.stripe.com`` at the tunnel
 #: (measured 2026-10-27: 9/9 proxylane exits returned 503 Target host denied).
 STRIPE_PREFLIGHT_TIMEOUT_SECONDS = 8.0
 
@@ -351,7 +351,7 @@ def _routing_inputs(proxy: str | None, proxy_pool: str | list[str] | None) -> tu
     desktop-launched command also passes the registration proxy as ``--proxy``,
     and ``operation_proxy_candidates`` places explicit input first
     (``proxy/routing.py``). Passing the dedicated pool as ``pool`` therefore
-    demoted it behind the ChatGPT-only registration exit: measured 2026-10-27,
+    demoted it behind the chongle-only registration exit: measured 2026-10-27,
     the marker recorded ``proxy_source=explicit`` and the first attempt of every
     account went to the registration exit regardless of what the operator had
     configured. With the dedicated pool first, the desktop pool still follows as
@@ -417,7 +417,7 @@ def _probe_with_rotation(
     next exit cannot change a host-level ACL. Measured 2026-10-27: the pool
     denied 9/9 while two accounts burnt 3 attempts each (54 s + 43 s) on it. A
     risk block (``400 unusual activity``) still rotates, because that failure
-    happens on ``chatgpt.com`` and *is* exit-dependent.
+    happens on ``chongle.com`` and *is* exit-dependent.
     """
     from ..proxy.routing import operation_proxy_candidates, parse_lane_proxy_pool
 

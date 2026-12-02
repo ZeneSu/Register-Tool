@@ -4,7 +4,7 @@
 > **取证来源**：`runtime/registration_progress.jsonl`（批次 `099ccd8c2d604e6cbb164cf078426582`）、
 > `runtime/logs/processes/32088/backend_stdout.jsonl`（PID 32088，22:07:27→22:36:50，已过滤 418 条 IPC 载荷）、
 > `runtime/accounts.sqlite3`（只读）、`mailbox_tokens.txt` 与其 08:53 备份、
-> `/f/tmp/_trash_20260903/reference-abai/platforms/chatgpt/protocol_register.py`（abai 参考实现）。
+> `/f/tmp/_trash_20260903/reference-abai/platforms/chongle/protocol_register.py`（abai 参考实现）。
 
 ## 结论（TL;DR）
 
@@ -104,7 +104,7 @@ auth_flow.py:1244      if not allow_passwordless:  ⇒ return existing_login_pas
 
 ## 三、与参考项目 abai 的三条具体差距
 
-abai 源码：`platforms/chatgpt/protocol_register.py`。
+abai 源码：`platforms/chongle/protocol_register.py`。
 
 ### 差距 1（核心）：abai 在 email-verification 落点上**照发 `authorize/continue`**
 

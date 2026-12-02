@@ -66,7 +66,7 @@ policy、WPF 邮箱解析迁 Contracts、构建双胞胎合并、诊断脚本归
 - Python：`pytest tests/` — **3492 passed / 6 skipped**（608 subtests 含内），
   新增：failure_registry 派生一致性/分类优先序/curl demotion、geo 派生一致性、
   policy 驱动脱敏、safe_key_paths、邮箱解析 14 例。
-- .NET：`dotnet test GPTRegisterTool.slnx -c Release` — **386 passed / 0 failed**。
+- .NET：`dotnet test chongelRegisterTool.slnx -c Release` — **386 passed / 0 failed**。
 - 守卫：architecture_scan / docs_consistency_scan / config_schema_check /
   ipc_schema_check / ruff / 三道秘密扫描全部通过。
 - delayed_import 基线 400→405：recovery_batch 的 7 个延迟导入为拆解的有意

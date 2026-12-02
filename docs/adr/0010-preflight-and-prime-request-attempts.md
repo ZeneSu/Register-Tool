@@ -13,7 +13,7 @@
 
 | 调用点 | 位置 | 理由 |
 | --- | --- | --- |
-| `ChatGPT prime` | `registration/handlers.py` `RegistrationEmailWorkflow.auth_flow`，**仅 `passwordless` 分支** | 它是**预热**请求：`GET {chat_base}/` 的唯一作用是在该 session 上先铺好 cookie 与 TLS 连接，紧接着的 `Auth csrf` 才是真正被消费的调用。**它的返回值被丢弃**，所以重试它只增加启动延迟、不改变结果。 |
+| `chongle prime` | `registration/handlers.py` `RegistrationEmailWorkflow.auth_flow`，**仅 `passwordless` 分支** | 它是**预热**请求：`GET {chat_base}/` 的唯一作用是在该 session 上先铺好 cookie 与 TLS 连接，紧接着的 `Auth csrf` 才是真正被消费的调用。**它的返回值被丢弃**，所以重试它只增加启动延迟、不改变结果。 |
 | 预检的每次检查 | `registration/preflight.py` `registration_network_preflight` | 预检是**闸门**不是投递路径。一个候选要跑 4 个检查，每个检查默认 3 次尝试 ⇒ 单检查最坏 `3×15s + 2s + 4s = 51s`；一个候选（4 检查 × 外层 2 次换出口）最坏可达 **≈408s**，而预检总预算只有 **180s** —— **一个候选就能吃光全部预算**。改成 1 次后单检查 15s、单候选最坏 `4×15×2 = 120s`，回到预算之内。 |
 
 ## 这不是「取消重试」
@@ -25,9 +25,9 @@
    调 `refresh_proxy_sid(candidate)` **换一个出口**，把整套检查重跑一遍。
 
 去掉内层的理由：它与观测到的失败模式不匹配。本项目实测的失败集中在
-「**这条路径**到 `chatgpt.com` 不通」（出口侧超时，而非请求本身抖动），
+「**这条路径**到 `chongle.com` 不通」（出口侧超时，而非请求本身抖动），
 同出口重发只是在反复测量这个出口有多坏，**换出口才是有效动作**。
-`ChatGPT prime` 的实测也同向：首轮命中率 **91/126 = 72%**，剩下 28% 靠同出口
+`chongle prime` 的实测也同向：首轮命中率 **91/126 = 72%**，剩下 28% 靠同出口
 重试换回来的收益，与它带来的启动延迟不成比例。
 
 ## Consequences

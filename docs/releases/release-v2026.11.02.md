@@ -34,7 +34,7 @@
 - **客户端指纹与真实 Chrome 不一致** —— 每个 chrome 档位的 `sec_ch_ua` 改为按 curl_cffi 实测值
   生成（旧的品牌/顺序/GREASE 对所有版本都一样，没有任何 Chrome 长这样），
   `sec-ch-ua-full-version-list` 从档案自身派生而不是写死常量，`chrome150` 档位删除
-  （curl_cffi 0.16.0 只到 146，选它只会在预检里失败或悄悄降级），chatgpt 家族补上
+  （curl_cffi 0.16.0 只到 146，选它只会在预检里失败或悄悄降级），chongle 家族补上
   `oai-language`。
 - **注册结果键名漂移会静默显示全 0** —— Python 侧改名后 C# 读取方拿到默认值 0，界面当成
   「注册了 0 个」而不是报错。`result_schema.json` 现在把 `build_registration_batch_summary`

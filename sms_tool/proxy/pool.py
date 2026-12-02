@@ -433,7 +433,7 @@ class Socks5Server:
         self._health_check_interval = health_check_interval
         self._health_check_timeout = health_check_timeout
         # P0-3: the health probe used to hit connectivity-check.gstatic.com, which
-        # has nothing to do with OpenAI/Cloudflare reachability. ChatGPT sits behind
+        # has nothing to do with OpenAI/Cloudflare reachability. chongle sits behind
         # Cloudflare, so we probe cloudflare.com instead -- a successful CONNECT
         # there is a far better signal that the proxy can actually serve traffic.
         self._health_check_target_host = health_check_target_host
@@ -465,7 +465,7 @@ class Socks5Server:
         self._sticky_session_ttl = ttl if ttl > 0 else 0.0
         self._sticky_sessions: dict[str, tuple[UpstreamProxy, float]] = {}
         # P1-3 (opt-in): when set, the health probe issues a real HTTP request
-        # through the upstream and classifies the ChatGPT edge instead of only
+        # through the upstream and classifies the chongle edge instead of only
         # completing a tunnel.  That is what lets a Cloudflare-403 exit be marked
         # unhealthy; the default (None) keeps the tunnel-only probe unchanged.
         # Injected rather than imported so proxy_pool keeps its zero-runtime-import
@@ -932,7 +932,7 @@ class Socks5Server:
 
         Default: complete the real, scheme-aware handshake (tunnel-only).
         Opt-in (an ``edge_probe`` was injected): issue a real HTTP request and
-        let the probe classify the ChatGPT edge, so a Cloudflare-403 exit is
+        let the probe classify the chongle edge, so a Cloudflare-403 exit is
         reported unhealthy.  The blocking probe runs in a worker thread so the
         event loop keeps serving clients.
         """
@@ -972,7 +972,7 @@ class Socks5Server:
     async def _health_check_loop(self) -> None:
         # P0-3: probe the configured target (cloudflare.com:443 by default) instead
         # of connectivity-check.gstatic.com -- a green check now means the proxy can
-        # actually reach ChatGPT's edge (Cloudflare sits in front of it), so one probe
+        # actually reach chongle's edge (Cloudflare sits in front of it), so one probe
         # serves both connectivity and edge-reachability. Each result is fed through
         # self._apply_health, which enforces the consecutive-failure threshold and the
         # hysteresis recovery -- no single blip kills an upstream, and no single lucky

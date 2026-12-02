@@ -2,7 +2,7 @@ namespace SmsWorkbench
 {
     /// <summary>
     /// Wire contract for the resident desktop-read channel
-    /// (<c>python chatgpt_phone_reg.py --desktop-serve</c>), shared by the WPF
+    /// (<c>python chongle_phone_reg.py --desktop-serve</c>), shared by the WPF
     /// client and the Python server.
     /// </summary>
     /// <remarks>

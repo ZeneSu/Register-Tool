@@ -128,13 +128,13 @@ def test_account_recovery_rust_matches_python_fallback(monkeypatch: pytest.Monke
         {
             "ok": False,
             "attempts": [
-                {"mode": "chatgpt_email_otp", "error": "existing_login_password_verify_failed"},
+                {"mode": "chongle_email_otp", "error": "existing_login_password_verify_failed"},
             ],
         },
         {
             "ok": False,
             "attempts": [
-                {"mode": "chatgpt_email_otp", "error": "otp_code_rejected"},
+                {"mode": "chongle_email_otp", "error": "otp_code_rejected"},
             ],
         },
         {"ok": False, "error": "generic_failure"},

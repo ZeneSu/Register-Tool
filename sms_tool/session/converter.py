@@ -1,7 +1,7 @@
-"""Local ChatGPT session JSON converter.
+"""Local chongle session JSON converter.
 
-Python port of the useful, non-UI parts from chatgpt-workspace-tools'
-``converter-core.js``.  It accepts ChatGPT Web session JSON, Codex auth-like
+Python port of the useful, non-UI parts from chongle-workspace-tools'
+``converter-core.js``.  It accepts chongle Web session JSON, Codex auth-like
 JSON, 9router/AxonHub/Codex-Manager-ish objects, and nested arrays/documents,
 then exports import-ready CPA/sub2api/Cockpit/9router/Codex/AxonHub formats.
 """
@@ -162,11 +162,11 @@ def build_synthetic_codex_id_token(
             exp = int(datetime.fromisoformat(expires_at.replace("Z", "+00:00")).timestamp())
         except Exception:
             pass
-    auth = {"chatgpt_account_id": account_id}
+    auth = {"chongle_account_id": account_id}
     if plan_type:
-        auth["chatgpt_plan_type"] = plan_type
+        auth["chongle_plan_type"] = plan_type
     if user_id:
-        auth["chatgpt_user_id"] = user_id
+        auth["chongle_user_id"] = user_id
     payload = {
         "iat": now,
         "exp": exp,
@@ -214,17 +214,17 @@ def collect_session_like_objects(value: Any, source_name: str = "pasted-json") -
                 nested(item, "meta", "label"),
                 nested(item, "tokens", "accountId"),
                 nested(item, "tokens", "account_id"),
-                nested(item, "tokens", "chatgptAccountId"),
-                nested(item, "tokens", "chatgpt_account_id"),
+                nested(item, "tokens", "chongleAccountId"),
+                nested(item, "tokens", "chongle_account_id"),
                 nested(item, "credentials", "accountId"),
                 nested(item, "credentials", "account_id"),
-                nested(item, "credentials", "chatgptAccountId"),
-                nested(item, "credentials", "chatgpt_account_id"),
+                nested(item, "credentials", "chongleAccountId"),
+                nested(item, "credentials", "chongle_account_id"),
                 nested(item, "credentials", "email"),
-                nested(item, "providerSpecificData", "chatgptAccountId"),
-                nested(item, "providerSpecificData", "chatgpt_account_id"),
+                nested(item, "providerSpecificData", "chongleAccountId"),
+                nested(item, "providerSpecificData", "chongle_account_id"),
                 item.get("account_id"),
-                item.get("chatgpt_account_id"),
+                item.get("chongle_account_id"),
                 nested(item, "account", "id"),
                 item.get("id"),
             )
@@ -322,22 +322,22 @@ def convert_session(
         nested(record, "account", "id"),
         record.get("account_id"),
         record.get("accountId"),
-        record.get("chatgptAccountId"),
-        record.get("chatgpt_account_id"),
-        nested(record, "meta", "chatgptAccountId"),
-        nested(record, "meta", "chatgpt_account_id"),
+        record.get("chongleAccountId"),
+        record.get("chongle_account_id"),
+        nested(record, "meta", "chongleAccountId"),
+        nested(record, "meta", "chongle_account_id"),
         nested(record, "tokens", "accountId"),
         nested(record, "tokens", "account_id"),
-        nested(record, "tokens", "chatgptAccountId"),
-        nested(record, "tokens", "chatgpt_account_id"),
-        nested(record, "providerSpecificData", "chatgptAccountId"),
-        nested(record, "providerSpecificData", "chatgpt_account_id"),
-        nested(record, "credentials", "chatgpt_account_id"),
-        auth.get("chatgpt_account_id"),
-        id_auth.get("chatgpt_account_id"),
+        nested(record, "tokens", "chongleAccountId"),
+        nested(record, "tokens", "chongle_account_id"),
+        nested(record, "providerSpecificData", "chongleAccountId"),
+        nested(record, "providerSpecificData", "chongle_account_id"),
+        nested(record, "credentials", "chongle_account_id"),
+        auth.get("chongle_account_id"),
+        id_auth.get("chongle_account_id"),
         record.get("id") if record.get("provider") == "codex" else "",
     )
-    chatgpt_account_id = first_non_empty(record.get("chatgptAccountId"), record.get("chatgpt_account_id"), account_id)
+    chongle_account_id = first_non_empty(record.get("chongleAccountId"), record.get("chongle_account_id"), account_id)
     workspace_id = first_non_empty(
         nested(record, "account", "workspaceId"),
         nested(record, "account", "workspace_id"),
@@ -354,13 +354,13 @@ def convert_session(
         nested(record, "user", "id"),
         record.get("user_id"),
         record.get("userId"),
-        record.get("chatgptUserId"),
-        record.get("chatgpt_user_id"),
-        nested(record, "providerSpecificData", "chatgptUserId"),
-        nested(record, "providerSpecificData", "chatgpt_user_id"),
-        auth.get("chatgpt_user_id"),
+        record.get("chongleUserId"),
+        record.get("chongle_user_id"),
+        nested(record, "providerSpecificData", "chongleUserId"),
+        nested(record, "providerSpecificData", "chongle_user_id"),
+        auth.get("chongle_user_id"),
         auth.get("user_id"),
-        id_auth.get("chatgpt_user_id"),
+        id_auth.get("chongle_user_id"),
         id_auth.get("user_id"),
         profile.get("user_id"),
         payload.get("sub"),
@@ -370,14 +370,14 @@ def convert_session(
         nested(record, "account", "plan_type"),
         record.get("planType"),
         record.get("plan_type"),
-        nested(record, "providerSpecificData", "chatgptPlanType"),
-        nested(record, "providerSpecificData", "chatgpt_plan_type"),
+        nested(record, "providerSpecificData", "chonglePlanType"),
+        nested(record, "providerSpecificData", "chongle_plan_type"),
         nested(record, "credentials", "plan_type"),
-        auth.get("chatgpt_plan_type"),
-        id_auth.get("chatgpt_plan_type"),
+        auth.get("chongle_plan_type"),
+        id_auth.get("chongle_plan_type"),
     )
     exported_at = normalize_timestamp(now or datetime.now(timezone.utc))
-    name = first_non_empty(email, source_name, "ChatGPT Account")
+    name = first_non_empty(email, source_name, "chongle Account")
     synthetic_id_token = (
         "" if input_id_token else build_synthetic_codex_id_token(email, account_id, plan_type, user_id, expires_at)
     )
@@ -387,11 +387,11 @@ def convert_session(
         {
             "type": "codex",
             "account_id": account_id,
-            "chatgpt_account_id": account_id,
+            "chongle_account_id": account_id,
             "email": email,
             "name": name,
             "plan_type": plan_type,
-            "chatgpt_plan_type": plan_type,
+            "chongle_plan_type": plan_type,
             "id_token": id_token,
             "id_token_synthetic": bool(synthetic_id_token) or None,
             "access_token": access_token,
@@ -431,8 +431,8 @@ def convert_session(
             "priority": 1,
             "credentials": {
                 "access_token": access_token,
-                "chatgpt_account_id": account_id,
-                "chatgpt_user_id": user_id,
+                "chongle_account_id": account_id,
+                "chongle_user_id": user_id,
                 "email": email,
                 "expires_at": expires_at,
                 "plan_type": plan_type,
@@ -441,7 +441,7 @@ def convert_session(
                 "email": email,
                 "email_key": to_email_key(email),
                 "name": name,
-                "source": "chatgpt_web_session",
+                "source": "chongle_web_session",
                 "last_refresh": exported_at,
             },
         }
@@ -452,7 +452,7 @@ def convert_session(
             "refreshToken": refresh_token,
             "expiresAt": expires_at,
             "testStatus": first_non_empty(record.get("testStatus"), record.get("test_status"), "active"),
-            "providerSpecificData": {"chatgptAccountId": account_id, "chatgptPlanType": plan_type},
+            "providerSpecificData": {"chongleAccountId": account_id, "chonglePlanType": plan_type},
             "id": account_id,
             "provider": "codex",
             "authType": "oauth",
@@ -465,7 +465,7 @@ def convert_session(
         }
     )
     codex_auth_json = {
-        "auth_mode": "chatgpt",
+        "auth_mode": "chongle",
         "OPENAI_API_KEY": None,
         "tokens": {
             "id_token": id_token,
@@ -478,7 +478,7 @@ def convert_session(
     axonhub_refresh = refresh_token or AXONHUB_PLACEHOLDER_REFRESH_TOKEN
     axonhub = strip_unavailable(
         {
-            "auth_mode": "chatgpt",
+            "auth_mode": "chongle",
             "last_refresh": expires_at or exported_at,
             "tokens": {"access_token": access_token, "refresh_token": axonhub_refresh, "id_token": id_token},
             "axonhub_refresh_token_placeholder": None if refresh_token else True,
@@ -494,15 +494,15 @@ def convert_session(
                 "refresh_token": refresh_token or "",
                 "id_token": input_id_token or "",
                 "account_id": account_id,
-                "chatgpt_account_id": chatgpt_account_id,
+                "chongle_account_id": chongle_account_id,
             }
         ),
         "meta": strip_unavailable(
             {
                 "label": name,
                 "workspace_id": workspace_id,
-                "chatgpt_account_id": chatgpt_account_id,
-                "note": "Imported from ChatGPT session",
+                "chongle_account_id": chongle_account_id,
+                "note": "Imported from chongle session",
             }
         ),
     }

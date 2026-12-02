@@ -36,7 +36,7 @@ class GenerateBaLinkCliProxyTests(unittest.TestCase):
             )
 
         argv = [
-            "chatgpt_phone_reg.py",
+            "chongle_phone_reg.py",
             "--extract-payment-link",
             "--at",
             "at-test",
@@ -64,7 +64,7 @@ class GenerateBaLinkCliProxyTests(unittest.TestCase):
             return {"ok": True, "url": "https://example.test/pay"}
 
         argv = [
-            "chatgpt_phone_reg.py",
+            "chongle_phone_reg.py",
             "--extract-payment-link",
             "--email",
             "selected@example.com",
@@ -111,7 +111,7 @@ class GenerateBaLinkCliProxyTests(unittest.TestCase):
             return {"ok": True, "url": "https://example.test/pay"}
 
         argv = [
-            "chatgpt_phone_reg.py",
+            "chongle_phone_reg.py",
             "--extract-payment-link",
             "--at",
             "at-test",
@@ -153,7 +153,7 @@ class GenerateBaLinkCliProxyTests(unittest.TestCase):
 
         stdout = io.StringIO()
         argv = [
-            "chatgpt_phone_reg.py",
+            "chongle_phone_reg.py",
             "--test-payment-proxies",
             "--checkout-proxy-country",
             "US",
@@ -196,7 +196,7 @@ class GenerateBaLinkCliProxyTests(unittest.TestCase):
             }
 
         argv = [
-            "chatgpt_phone_reg.py",
+            "chongle_phone_reg.py",
             "--generate-ba-link",
             "--at",
             "at-test",
@@ -233,7 +233,7 @@ class GenerateBaLinkCliProxyTests(unittest.TestCase):
             return {"ok": True, "url": "https://www.paypal.com/agreements/approve?ba_token=BA-test"}
 
         argv = [
-            "chatgpt_phone_reg.py",
+            "chongle_phone_reg.py",
             "--generate-ba-link",
             "--at",
             "at-test",
@@ -250,21 +250,21 @@ class GenerateBaLinkCliProxyTests(unittest.TestCase):
         self.assertIsNone(seen["provider_proxy"])
         self.assertIsNone(seen["approve_proxy"])
 
-    def test_generate_chatgpt_checkout_link_uses_checkout_country(self):
+    def test_generate_chongle_checkout_link_uses_checkout_country(self):
         seen = {}
         cfg = {"paypal": {"target_country": "US", "billing_regions": ["JP"]}, "output": {"directory": "sessions"}}
 
         def fake_generate_pp_link(**kwargs):
             seen.update(kwargs)
-            return {"ok": True, "url": "https://chatgpt.com/checkout/openai_llc/cs_live_TEST"}
+            return {"ok": True, "url": "https://chongle.com/checkout/openai_llc/cs_live_TEST"}
 
         argv = [
-            "chatgpt_phone_reg.py",
+            "chongle_phone_reg.py",
             "--generate-ba-link",
             "--at",
             "at-test",
             "--paypal-generation-type",
-            "chatgpt_checkout_link",
+            "chongle_checkout_link",
             "--target-country",
             "US",
             "--checkout-country",
@@ -275,7 +275,7 @@ class GenerateBaLinkCliProxyTests(unittest.TestCase):
                 with patch("sms_tool.commands.payment_links.generate_payment_link", side_effect=fake_generate_pp_link):
                     cli.main()
 
-        self.assertEqual(seen["paypal_generation_type"], "chatgpt_checkout_link")
+        self.assertEqual(seen["paypal_generation_type"], "chongle_checkout_link")
         self.assertEqual(seen["target_country"], "US")
         self.assertEqual(seen["checkout_country"], "JP")
 
@@ -304,7 +304,7 @@ class GenerateBaLinkCliProxyTests(unittest.TestCase):
             }
 
         argv = [
-            "chatgpt_phone_reg.py",
+            "chongle_phone_reg.py",
             "--generate-ba-link",
             "--at",
             "at-test",
@@ -357,7 +357,7 @@ class GenerateBaLinkCliProxyTests(unittest.TestCase):
             seen.update(kwargs)
             return {"ok": True, "url": "https://pay.openai.com/c/pay/cs_live_UPI", "qr_path": "runtime/upi_qr/test.png"}
 
-        argv = ["chatgpt_phone_reg.py", "--generate-upi-qr", "--at", "at-test"]
+        argv = ["chongle_phone_reg.py", "--generate-upi-qr", "--at", "at-test"]
         with patch.object(cli, "CFG", cfg):
             with patch("sys.argv", argv):
                 with patch(
@@ -386,7 +386,7 @@ class GenerateBaLinkCliProxyTests(unittest.TestCase):
             seen.update(kwargs)
             return {"ok": True, "url": "https://pay.openai.com/c/pay/cs_live_UPI"}
 
-        argv = ["chatgpt_phone_reg.py", "--generate-upi-qr", "--at", "at-test"]
+        argv = ["chongle_phone_reg.py", "--generate-upi-qr", "--at", "at-test"]
         with patch.object(cli, "CFG", cfg):
             with patch("sys.argv", argv):
                 with patch(
@@ -408,7 +408,7 @@ class GenerateBaLinkCliProxyTests(unittest.TestCase):
             return {"ok": True, "url": "https://pay.openai.com/c/pay/cs_live_UPI"}
 
         argv = [
-            "chatgpt_phone_reg.py",
+            "chongle_phone_reg.py",
             "--generate-upi-qr",
             "--at",
             "at-test",

@@ -10,7 +10,7 @@
 > | 参考 | 提交 | 日期 | 说明 |
 > |---|---|---|---|
 > | `pxygit/SunnyRegister` | `bf5fb64` | 2026-09-29 | Go 后端 + `python-worker/sunny_core/` 纯协议泳道（`protocol_auth.py` 1391 行、`openai_auth.py` 3577 行）+ 浏览器泳道 |
-> | `myfanhua/turb-gpt-free-register` | `ffcda12` | 2026-09-29 | 多驱动注册；协议链路在 `main.py` + `core/openai_auth.py`（与 10-01 扫描同一提交） |
+> | `myfanhua/turb-chongle-free-register` | `ffcda12` | 2026-09-29 | 多驱动注册；协议链路在 `main.py` + `core/openai_auth.py`（与 10-01 扫描同一提交） |
 >
 > 本报告记录**近几轮线上执行取证 + 对照取证 + 待落地项**。历史审计不受
 > `scripts/docs_consistency_scan.py` 的 `file:line` 门禁约束，但本文指针均按当前
@@ -143,7 +143,7 @@ P1-3 bundle 三项仍未线上受控对照**——本报告 §1 说明：这三�
 | **强制导航到密码页且落点错即 `raise`**，带 `sec-fetch-site: same-origin` + `sec-fetch-user: ?1` | `:564 navigate_create_account_password`；`main.py:345` | P1-4 prime（**头不齐 + 非致命**） | **变量未对齐**（P1-A） |
 | `p` 随 challenge 回交 SDK（`data["_request_p"]`） | `:317 request_sentinel_token`、`:413 request_password_sentinel_bundle` | 在飞修复（P1-C） | 已对齐（在飞） |
 | 密码页 bundle：同一 `p` 跨 `email_otp_validate` / `username_password_create` / `authorize_continue` | `:413` | P1-3 开关（默认关，未对照） | 已有能力 |
-| signin 形状：`prompt=login` + `screen_hint=login_or_signup` + `login_hint`，**不发 `authorize/continue`** | `core/chatgpt_auth.py:140 signin_openai` | 本仓首尝试 `screen_hint=signup`，落 `/email-verification` 后不发 continue | **待验（最高优先级）** |
+| signin 形状：`prompt=login` + `screen_hint=login_or_signup` + `login_hint`，**不发 `authorize/continue`** | `core/chongle_auth.py:140 signin_openai` | 本仓首尝试 `screen_hint=signup`，落 `/email-verification` 后不发 continue | **待验（最高优先级）** |
 | `navigate_about_you` 先导航再 POST | `:695`；`main.py` 阶段5 | P1-6 开关（默认关） | 已有能力 |
 | `registration_disallowed` 有界退避 `[8,20,45]s`（每轮重铸 proof） | SunnyRegister `:1058 _create_account`（turb 侧对应机制） | P1-7 开关（默认关） | 已有能力 |
 | `detect_account_unusable_text` + `_ACCOUNT_DEAD_CODES` | `:80,95` | `failure_registry` / `account_terminal` | 同级 |
@@ -314,7 +314,7 @@ SunnyRegister signin 固定 `locale=ja-JP`（`protocol_auth.py:645`）；本仓
 ```powershell
 cd runtime/tmp/refrepos
 git clone --depth 1 https://github.com/pxygit/SunnyRegister sunnyregister          # bf5fb64
-git clone --depth 1 https://github.com/myfanhua/turb-gpt-free-register myfanhua    # ffcda12
+git clone --depth 1 https://github.com/myfanhua/turb-chongle-free-register myfanhua    # ffcda12
 ```
 
 近几轮执行的原始日志（工作区内，未入库）：

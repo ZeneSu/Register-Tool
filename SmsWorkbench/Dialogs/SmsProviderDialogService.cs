@@ -256,7 +256,7 @@ namespace SmsWorkbench.Dialogs
             {
                 JsonObject providerSection = GetOrCreateSection(GetOrCreateSection(root, "phone_reuse"), provider.Key);
                 providerSection["service"] = service;
-                providerSection["service_name"] = "OpenAI (ChatGPT)";
+                providerSection["service_name"] = "OpenAI (chongle)";
                 providerSection["country"] = chosenCountry.Id;
                 providerSection["country_name"] = chosenCountry.EnglishName;
                 providerSection["country_name_zh"] = chosenCountry.ChineseName;

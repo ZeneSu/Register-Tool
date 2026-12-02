@@ -8,12 +8,12 @@
 - 注册账号绑定独立代理会话，批量重试只对网络和认证状态故障换线。
 - 新增会话级 403/429 熔断，避免同一受限会话持续请求。
 - 注册流程使用状态机和原子 checkpoint，明确区分邮箱、Sentinel、Auth、账号创建、AT 探活与终态。
-- CLI 在邮箱采购前预检 ChatGPT、Auth、Sentinel 和 `curl_cffi` profile，失败时不消耗邮箱。
+- CLI 在邮箱采购前预检 chongle、Auth、Sentinel 和 `curl_cffi` profile，失败时不消耗邮箱。
 
 ## Fingerprint 与 Sentinel
 
 - 固定 `curl_cffi==0.16.0`，生产注册要求 `chrome146` profile 可用。
-- NextAuth、Auth API、ChatGPT 拆分为三套 Header 模板，并共享稳定 DID、Session ID、调用 ID、UA 和 client hints。
+- NextAuth、Auth API、chongle 拆分为三套 Header 模板，并共享稳定 DID、Session ID、调用 ID、UA 和 client hints。
 - Fingerprint 的语言和时区根据代理 GeoIP 生成，并传入 Sentinel QuickJS VM。
 - QuickJS 分阶段生成 `username_password_create`、`authorize_continue`、`oauth_create_account` token。
 - Sentinel token、Cookie 和 Header 的 DID 必须一致；QuickJS/真实 SDK 失败按 `sentinel_extract_failed` 终止，生产模式不使用纯 HTTP PoW 降级。

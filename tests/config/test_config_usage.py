@@ -27,7 +27,7 @@ from sms_tool.config import usage as config_usage
 
 # Frozen 2026-09-02. See the module docstring for how to update it.
 EXPECTED_UNREAD = {
-    "chatgpt.chat_web_client_id",
+    "chongle.chat_web_client_id",
     "email_registration.smailr.domains",
     "omakse.default_concurrency",
     "omakse.default_max_attempts",
@@ -41,7 +41,7 @@ EXPECTED_UNREAD = {
     "omakse.us_payment.preconfirm_phone",
     "omakse.us_payment.proxy_region",
     "omakse.us_payment.randomize_device",
-    "paypal.allow_chatgpt_checkout_fallback",
+    "paypal.allow_chongle_checkout_fallback",
     "paypal.approve_missing_redirect",
     "paypal.auto_generate",
     "paypal.checkout_only_long_url",

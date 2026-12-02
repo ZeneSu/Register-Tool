@@ -58,7 +58,7 @@ def _item_is_account_deactivated(value: Any) -> bool:
 
 
 def _is_pre_otp_proxy_retryable(result: Any) -> bool:
-    """True when ``chatgpt_email_otp`` failed before spending an email code."""
+    """True when ``chongle_email_otp`` failed before spending an email code."""
     if not isinstance(result, dict) or result.get("ok"):
         return False
     if result.get("terminal") or _looks_account_deactivated(result):
@@ -579,10 +579,10 @@ def health_status_code(
 
 def _normalize_relogin_mode(value: Any) -> str:
     text = str(value or "").strip().lower().replace("-", "_")
-    if text in {"web", "web_session", "session", "chatgpt_session"}:
+    if text in {"web", "web_session", "session", "chongle_session"}:
         return "web_session"
-    if text in {"email_otp", "chatgpt_email_otp", "passwordless", "passwordless_email"}:
-        return "chatgpt_email_otp"
+    if text in {"email_otp", "chongle_email_otp", "passwordless", "passwordless_email"}:
+        return "chongle_email_otp"
     if text in {"codex", "codex_oauth", "oauth", "pkce"}:
         return "codex_oauth"
     if text in {"browser", "browser_session", "camoufox"}:

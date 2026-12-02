@@ -61,5 +61,5 @@ def test_no_lock_file_contains_an_sdk_bundled_pack():
         "these lock files record an SDK-bundled pack, which follows the resolved "
         "feature band and fails locked-mode restore on the runner:\n  "
         + "\n  ".join(offenders)
-        + "\nDrop the lock file (scripts/installer/GPTRegisterToolSetup.csproj opts out)."
+        + "\nDrop the lock file (scripts/installer/chongelRegisterToolSetup.csproj opts out)."
     )

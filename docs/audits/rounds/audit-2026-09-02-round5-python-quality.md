@@ -100,19 +100,19 @@ TOP 文件：`registration_drivers/playwright.py`(40)、`agent_identity.py`(18)�
 
 | URL | 文件数 | 次数 | 内联 |
 |---|---|---|---|
-| `chatgpt.com` | 30 | 78 | 70 |
-| `chatgpt.com/checkout` | 12 | 23 | 23 |
+| `chongle.com` | 30 | 78 | 70 |
+| `chongle.com/checkout` | 12 | 23 | 23 |
 | `auth.openai.com` | 12 | 16 | 16 |
-| `chatgpt.com/backend-api/payments/checkout` | 11 | 23 | 19 |
+| `chongle.com/backend-api/payments/checkout` | 11 | 23 | 19 |
 | `api.stripe.com/v1/payment_pages` | 10 | 34 | 34 |
 | `api.openai.com/auth` | 9 | 18 | 18 |
 | `checkout.stripe.com` | 8 | 15 | 15 |
 | `pay.openai.com/c/pay` | 6 | 7 | 6 |
-| `chatgpt.com/backend-api/sentinel/ping` | 5 | 8 | 8 |
+| `chongle.com/backend-api/sentinel/ping` | 5 | 8 | 8 |
 
 跨 ≥2 文件 35 个，跨 ≥5 文件 16 个。**「压根没建」型确证**：全仓库无 `endpoints`/`urls`/`routes` 模块，`sms_tool/` 下仅 `store/constants.py`。
 
-超时魔法值同样散落：`timeout=30`×26、`timeout=5000`×22、`timeout=3000`×16、`timeout=10`×11；`DEFAULT_TIMEOUT=30` 在 **10 个文件**各定义一遍、`CHATGPT_TIMEOUT=45` 在 4 个文件重复。
+超时魔法值同样散落：`timeout=30`×26、`timeout=5000`×22、`timeout=3000`×16、`timeout=10`×11；`DEFAULT_TIMEOUT=30` 在 **10 个文件**各定义一遍、`chongle_TIMEOUT=45` 在 4 个文件重复。
 
 **建议**：新建 `sms_tool/endpoints.py` + `services/protocol-payment/common/endpoints.py`；超时收敛为 `TimeoutPolicy` dataclass（**注意单位**：Playwright 是 ms，requests 是 s，不可统一数值）。
 
@@ -155,7 +155,7 @@ TOP：`paypal_reverse.py`(38)、`nodriver_paypal.py`(31)、`phone_reuse.py`(31)�
 
 ### P2-1 logger 定义不一致：全项目仅 16 处
 
-- 11 处正确用 `__name__`：`account_2fa.py:23`、`browser_fingerprint_pool.py:46`、`browser_pool.py:27`、`captcha_solver.py:25`、`chatgpt_bootstrap.py:38`、`humanize.py:32`、`mailbox_poll.py:14`、`mailbox_remail.py:21`、`paypal_protocol.py:23`、`registration_drivers/stealth.py:16`、`sentinel_quickjs.py:43`
+- 11 处正确用 `__name__`：`account_2fa.py:23`、`browser_fingerprint_pool.py:46`、`browser_pool.py:27`、`captcha_solver.py:25`、`chongle_bootstrap.py:38`、`humanize.py:32`、`mailbox_poll.py:14`、`mailbox_remail.py:21`、`paypal_protocol.py:23`、`registration_drivers/stealth.py:16`、`sentinel_quickjs.py:43`
 - 5 处硬编码名：`proxy_bridge.py:52`(`"proxy_bridge"`)、`proxy_pool.py:25`(`"proxy_pool"`)、`start_proxy_pool.py:23`(`"proxy_pool"`，与前者**同名会串扰配置**)、`pay_link/base.py:170`(`_LOGGER`，变量名也不一致)、`logging_setup.py:54`（取 root，刻意保留）
 
 ### P2-2 f-string 进 logger：3 处

@@ -61,7 +61,7 @@ class StoreNormalizeTests(unittest.TestCase):
         self.assertFalse(normalize._looks_codex_refresh_token("M.C_something"))
 
     def test_normalize_account_type(self):
-        self.assertEqual(normalize._normalize_account_type("ChatGPT Team"), "team")
+        self.assertEqual(normalize._normalize_account_type("chongle Team"), "team")
         self.assertEqual(normalize._normalize_account_type("Plus plan"), "plus")
         self.assertEqual(normalize._normalize_account_type("K12 edu"), "k12")
         self.assertEqual(normalize._normalize_account_type("random"), "")

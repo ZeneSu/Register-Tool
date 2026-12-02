@@ -11,7 +11,7 @@ from curl_cffi import requests as curl_requests
 from ..accounts.account_liveness import (
     CODEX_QUOTA_HEADERS,
     CODEX_USAGE_URL,
-    chatgpt_id_from_token as _extract_chatgpt_account_id_from_token,
+    chongle_id_from_token as _extract_chongle_account_id_from_token,
     quota_result_from_payload,
 )
 from ..codex.export import build_codex_json
@@ -218,9 +218,9 @@ def probe_cpa_codex_quota(item, api_url="", api_token="", timeout=30):
         return {"ok": False, "status": "unknown", "error": "missing_cpa_api_token"}
 
     request_headers = dict(CODEX_QUOTA_HEADERS)
-    account_id = _extract_chatgpt_account_id(item)
+    account_id = _extract_chongle_account_id(item)
     if account_id:
-        request_headers["Chatgpt-Account-Id"] = account_id
+        request_headers["chongle-Account-Id"] = account_id
 
     headers = {
         "Accept": "application/json",
@@ -455,15 +455,15 @@ def _build_cpa_payload(token_data):
 
     payload = {
         "type": "codex",
-        "account_id": str(token_data.get("account_id") or token_data.get("chatgpt_account_id") or "").strip(),
-        "chatgpt_account_id": str(token_data.get("chatgpt_account_id") or token_data.get("account_id") or "").strip(),
+        "account_id": str(token_data.get("account_id") or token_data.get("chongle_account_id") or "").strip(),
+        "chongle_account_id": str(token_data.get("chongle_account_id") or token_data.get("account_id") or "").strip(),
         "email": str(token_data.get("email") or "").strip(),
         "source": "import",
         "register_method": "unknown",
         "session_type": "at_only",
-        "name": str(token_data.get("name") or token_data.get("email") or "ChatGPT Account").strip(),
-        "plan_type": str(token_data.get("plan_type") or token_data.get("chatgpt_plan_type") or "").strip(),
-        "chatgpt_plan_type": str(token_data.get("chatgpt_plan_type") or token_data.get("plan_type") or "").strip(),
+        "name": str(token_data.get("name") or token_data.get("email") or "chongle Account").strip(),
+        "plan_type": str(token_data.get("plan_type") or token_data.get("chongle_plan_type") or "").strip(),
+        "chongle_plan_type": str(token_data.get("chongle_plan_type") or token_data.get("plan_type") or "").strip(),
         "id_token": id_token,
         "access_token": access_token,
         "refresh_token": refresh_token,
@@ -474,11 +474,11 @@ def _build_cpa_payload(token_data):
     }
     optional_empty = {
         "account_id",
-        "chatgpt_account_id",
+        "chongle_account_id",
         "email",
         "name",
         "plan_type",
-        "chatgpt_plan_type",
+        "chongle_plan_type",
         "id_token",
         "refresh_token",
         "session_token",
@@ -526,13 +526,13 @@ def _normalize_auth_index(value):
     return text if text else ""
 
 
-def _extract_chatgpt_account_id(item):
+def _extract_chongle_account_id(item):
     candidates = []
     for container in (item, item.get("metadata"), item.get("attributes")):
         if isinstance(container, dict):
             candidates.append(container.get("id_token"))
     for candidate in candidates:
-        account_id = _extract_chatgpt_account_id_from_token(candidate)
+        account_id = _extract_chongle_account_id_from_token(candidate)
         if account_id:
             return account_id
     return ""

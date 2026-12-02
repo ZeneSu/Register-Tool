@@ -8,7 +8,7 @@ def test_browser_context_applies_driver_overrides():
                 "browser_headless": False,
                 "drivers": {"camoufox": {"headless": True, "start_url": "https://example.test"}},
             },
-            "chatgpt": {"chat_base_url": "https://chat.example", "auth_base_url": "https://auth.example"},
+            "chongle": {"chat_base_url": "https://chat.example", "auth_base_url": "https://auth.example"},
             "email_registration": {"otp_timeout": 42},
         },
         "camoufox",
@@ -22,4 +22,4 @@ def test_browser_context_applies_driver_overrides():
 def test_browser_context_honors_explicit_headless_argument():
     context = prepare_browser_context({}, "playwright", False)
     assert context.headless is False
-    assert context.start_url == "https://chatgpt.com/auth/login"
+    assert context.start_url == "https://chongle.com/auth/login"

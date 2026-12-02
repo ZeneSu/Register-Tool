@@ -28,7 +28,7 @@
   access token 是 35～50 天前就已过期的。恢复链因此报「刷新成功」，跳过了本可生效的
   后续手段。现在 `exp` 不在未来（60s 容差）即判失败为 `session_cookie_expired`；
   读不出 `exp` 的 token 仍给通融。
-- **带密码的老号登录卡在多因素挑战** —— 登录走到 `/mfa-challenge` 后落到 chatgpt.com，
+- **带密码的老号登录卡在多因素挑战** —— 登录走到 `/mfa-challenge` 后落到 chongle.com，
   `/api/auth/session` 回 200 但没有 access token，界面报
   `auth_session_missing_access_token`，而 TOTP 步骤被静默跳过。现在挑战地址被带进
   登录状态、factor id 从挑战页取得，TOTP 真正完成。

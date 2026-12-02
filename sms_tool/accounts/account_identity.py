@@ -22,7 +22,7 @@ _NATIVE_ACCOUNT_IDENTITY = load_native_module(
     "sms-accounts-rs", "sms_accounts_rs.account_identity", "RUST_ANYTHING_UNIT_ACCOUNT_IDENTITY"
 )
 _NATIVE_PROXY_EGRESS_KEY = getattr(_NATIVE_ACCOUNT_IDENTITY, "proxy_egress_key", None)
-_NATIVE_CHATGPT_ACCOUNT_ID_FROM_TOKEN = getattr(_NATIVE_ACCOUNT_IDENTITY, "chatgpt_account_id_from_token", None)
+_NATIVE_chongle_ACCOUNT_ID_FROM_TOKEN = getattr(_NATIVE_ACCOUNT_IDENTITY, "chongle_account_id_from_token", None)
 _NATIVE_SCALAR_TYPES = (str, type(None), bool, int, float)
 
 
@@ -305,17 +305,17 @@ def access_token_of(account: Any) -> str:
     return ""
 
 
-def chatgpt_account_id_from_token(value: Any) -> str:
-    """Extract ``chatgpt_account_id`` from a JWT access/id token or mapping.
+def chongle_account_id_from_token(value: Any) -> str:
+    """Extract ``chongle_account_id`` from a JWT access/id token or mapping.
 
     Canonical parser for the ``https://api.openai.com/auth`` claim. The former
     copies in ``account_promotion`` and ``account_liveness`` are thin shims over
     this function so the claim path cannot drift between probes.
     """
-    if _NATIVE_CHATGPT_ACCOUNT_ID_FROM_TOKEN is not None and isinstance(value, str):
-        return _NATIVE_CHATGPT_ACCOUNT_ID_FROM_TOKEN(value)
+    if _NATIVE_chongle_ACCOUNT_ID_FROM_TOKEN is not None and isinstance(value, str):
+        return _NATIVE_chongle_ACCOUNT_ID_FROM_TOKEN(value)
     if isinstance(value, Mapping):
-        return str(value.get("chatgpt_account_id") or value.get("chatgptAccountId") or "").strip()
+        return str(value.get("chongle_account_id") or value.get("chongleAccountId") or "").strip()
     token = str(value or "").strip()
     parts = token.split(".")
     if len(parts) < 2:
@@ -330,14 +330,14 @@ def chatgpt_account_id_from_token(value: Any) -> str:
         return ""
     auth = data.get("https://api.openai.com/auth")
     if isinstance(auth, Mapping):
-        account_id = str(auth.get("chatgpt_account_id") or auth.get("chatgptAccountId") or "").strip()
+        account_id = str(auth.get("chongle_account_id") or auth.get("chongleAccountId") or "").strip()
         if account_id:
             return account_id
-    return str(data.get("chatgpt_account_id") or data.get("chatgptAccountId") or "").strip()
+    return str(data.get("chongle_account_id") or data.get("chongleAccountId") or "").strip()
 
 
-def account_chatgpt_id(account: Mapping[str, Any] | None) -> str:
-    """Best-effort ChatGPT account id from a saved account row.
+def account_chongle_id(account: Mapping[str, Any] | None) -> str:
+    """Best-effort chongle account id from a saved account row.
 
     Lives with the other identity parsers rather than in ``account_liveness``:
     it is identity extraction, not liveness probing. Explicit fields win over
@@ -346,7 +346,7 @@ def account_chatgpt_id(account: Mapping[str, Any] | None) -> str:
     _raw_value: object = account
     value: Mapping = _raw_value if isinstance(_raw_value, Mapping) else {}
     candidates: list[Any] = [
-        value.get("chatgpt_account_id"),
+        value.get("chongle_account_id"),
         value.get("account_id"),
         value.get("workspace_id"),
         value.get("k12_workspace_id"),
@@ -354,7 +354,7 @@ def account_chatgpt_id(account: Mapping[str, Any] | None) -> str:
         _nested_value(value, "auth_session", "account", "id"),
     ]
     for token_key in ("id_token", "access_token"):
-        token_account = chatgpt_account_id_from_token(value.get(token_key))
+        token_account = chongle_account_id_from_token(value.get(token_key))
         if token_account:
             candidates.append(token_account)
     for candidate in candidates:
@@ -374,11 +374,11 @@ def _nested_value(data: Mapping[str, Any], *keys: str) -> Any:
 
 
 __all__ = [
-    "account_chatgpt_id",
+    "account_chongle_id",
     "account_identity",
     "access_token_of",
     "bind_account_identity",
-    "chatgpt_account_id_from_token",
+    "chongle_account_id_from_token",
     "complete_registration_identity",
     "create_registration_identity",
     "proxy_egress_key",

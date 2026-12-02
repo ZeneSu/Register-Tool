@@ -1,7 +1,7 @@
 """Pure offline protocol-payment codecs, billing catalog, and Stripe classifiers.
 
 Migrated from TeamGo's pure protocol helpers (``hosted_timing``, ``money``,
-``billing``, ``countries``, ``tokenize``, ``chatgpt``, ``stripe_protocol``) with
+``billing``, ``countries``, ``tokenize``, ``chongle``, ``stripe_protocol``) with
 zero network I/O, zero CAPTCHA solving, and an optional ``rust-anything`` PyO3
 accelerator (``rust/protocol-payment-rs``).
 """
@@ -372,7 +372,7 @@ def _expected_amount_from_object(payload: Mapping[str, Any]) -> int | None:
 
 
 def expected_amount_minor(payload: Any) -> int | None:
-    """Extract Stripe/ChatGPT payable minor-unit amount from init/tax/checkout payloads."""
+    """Extract Stripe/chongle payable minor-unit amount from init/tax/checkout payloads."""
     if not isinstance(payload, dict):
         return None
     for wrapper in (payload, payload.get("checkout_session"), payload.get("session")):
@@ -538,7 +538,7 @@ def _quote_from_payload_str(payload: Any, default_currency: str = "") -> tuple[s
 
 
 def quote_from_payload(payload: Any, default_currency: str = "") -> tuple[Decimal | None, str]:
-    """Extract ``(Decimal | None, CURRENCY)`` from a ChatGPT/Stripe checkout payload."""
+    """Extract ``(Decimal | None, CURRENCY)`` from a chongle/Stripe checkout payload."""
     amount_str, currency = _quote_from_payload_str(payload, default_currency)
     if amount_str is None:
         return None, currency
@@ -734,7 +734,7 @@ def stripe_billing_details(address: Mapping[str, str]) -> dict[str, Any]:
     }
 
 
-# ─── Stripe / ChatGPT ID parsers & outcome classification ───────────────────
+# ─── Stripe / chongle ID parsers & outcome classification ───────────────────
 
 _CS_ID_RE = re.compile(r"cs_(?:live|test)_[A-Za-z0-9_]+")
 _OAICS_ID_RE = re.compile(r"oaics_[A-Za-z0-9_]+")

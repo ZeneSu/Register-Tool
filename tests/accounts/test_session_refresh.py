@@ -209,7 +209,7 @@ def test_unreachable_exit_gives_up_quickly_instead_of_burning_the_budget():
 
         def get(self, *args, **kwargs):
             calls.append(1)
-            raise OSError("Failed to connect to chatgpt.com:443 over proxy 127.0.0.1")
+            raise OSError("Failed to connect to chongle.com:443 over proxy 127.0.0.1")
 
     with (
         patch.object(session_refresh, "time", clock),
@@ -249,7 +249,7 @@ def _jwt(exp_offset: float) -> str:
     import base64
     import time as _time
 
-    payload = {"exp": _time.time() + exp_offset, "https://api.openai.com/auth": {"chatgpt_account_id": "acc"}}
+    payload = {"exp": _time.time() + exp_offset, "https://api.openai.com/auth": {"chongle_account_id": "acc"}}
 
     def part(value) -> str:
         return base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip("=")

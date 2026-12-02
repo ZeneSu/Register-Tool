@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from sms_tool.registration.state import RegistrationWorkflow
 
 
-def _make_cookie(name: str, value: str, domain: str = "chatgpt.com") -> Cookie:
+def _make_cookie(name: str, value: str, domain: str = "chongle.com") -> Cookie:
     return Cookie(
         version=0,
         name=name,
@@ -54,16 +54,16 @@ def test_checkpoint_records_nextauth_presence_and_continue_url():
     state = RegistrationRuntimeState(
         username="user@example.test",
         create_ok=True,
-        create_data={"continue_url": "https://chatgpt.com/api/auth/callback/openai?code=abc"},
+        create_data={"continue_url": "https://chongle.com/api/auth/callback/openai?code=abc"},
         session=SimpleNamespace(cookies=SimpleNamespace(jar=jar)),
     )
     payload = checkpoint.build_checkpoint_payload(state, lambda: {})
     assert payload["has_nextauth_session"] is True
-    assert payload["create_account_continue_url"] == "https://chatgpt.com/api/auth/callback/openai?code=abc"
+    assert payload["create_account_continue_url"] == "https://chongle.com/api/auth/callback/openai?code=abc"
 
     restored = RegistrationRuntimeState()
     checkpoint.apply_resume_payload(restored, payload)
-    assert restored.create_data["continue_url"] == "https://chatgpt.com/api/auth/callback/openai?code=abc"
+    assert restored.create_data["continue_url"] == "https://chongle.com/api/auth/callback/openai?code=abc"
 
 
 def test_fetch_auth_session_replays_callback_when_nextauth_cookie_missing():
@@ -74,8 +74,8 @@ def test_fetch_auth_session_replays_callback_when_nextauth_cookie_missing():
         create_ok=True,
         existing_account=False,
         auth_base="https://auth.openai.com",
-        chat_base="https://chatgpt.com",
-        create_data={"continue_url": "https://chatgpt.com/api/auth/callback/openai?code=xyz"},
+        chat_base="https://chongle.com",
+        create_data={"continue_url": "https://chongle.com/api/auth/callback/openai?code=xyz"},
         session=session,
     )
 
@@ -123,7 +123,7 @@ def test_fetch_auth_session_falls_back_to_email_otp_relogin_when_still_cookieles
         create_ok=True,
         existing_account=False,
         auth_base="https://auth.openai.com",
-        chat_base="https://chatgpt.com",
+        chat_base="https://chongle.com",
         mailbox=SimpleNamespace(email="user@example.test"),
         session=session,
     )
@@ -484,7 +484,7 @@ def test_auth_flow_rotates_sticky_proxy_once_on_pre_auth_transport_drop():
     runtime = RegistrationRuntimeState(
         proxy=p0,
         session=FakeSession(),
-        chat_base="https://chatgpt.com",
+        chat_base="https://chongle.com",
         auth_base="https://auth.openai.com",
         registration_mode="passwordless",
         device_id="did-1",
@@ -493,7 +493,7 @@ def test_auth_flow_rotates_sticky_proxy_once_on_pre_auth_transport_drop():
     )
     ops = SimpleNamespace(
         request_with_retry=fake_request,
-        chatgpt_headers=lambda *a, **k: {},
+        chongle_headers=lambda *a, **k: {},
         nextauth_headers=lambda *a, **k: {},
         auth_impersonate=lambda: "chrome146",
     )
@@ -520,7 +520,7 @@ def test_recover_created_account_session_retries_once_when_cookie_present_but_at
         existing_account=False,
         access_token="",
         session=SimpleNamespace(),
-        chat_base="https://chatgpt.com",
+        chat_base="https://chongle.com",
         base_headers={},
     )
     ops = SimpleNamespace(
@@ -816,7 +816,7 @@ def test_bootstrap_closes_before_sentinel_so_total_does_not_double_count():
         operations=ops,
     )
     wf.r._tl().clear()
-    wf.config = {"chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"}}
+    wf.config = {"chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"}}
     wf.input_mailbox = SimpleNamespace(email="boot@example.test", provider="remail")
     wf.input_proxy = proxy
 

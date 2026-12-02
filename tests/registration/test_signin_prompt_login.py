@@ -148,7 +148,7 @@ def test_the_switch_is_off_when_the_section_is_absent(monkeypatch):
 
 def _prepare(*, prompt_login, screen_hint_login_or_signup=False, passwordless_web=False):
     """Run ``_prepare_signup_auth_state`` with the signin/authorize transport mocked."""
-    signin_response = Mock(status_code=200, url="https://chatgpt.com/api/auth/signin/openai")
+    signin_response = Mock(status_code=200, url="https://chongle.com/api/auth/signin/openai")
     signin_response.json.return_value = {"url": "https://auth.openai.com/api/accounts/authorize?state=state-1"}
     signin_response.headers = {}
     authorize_response = Mock(status_code=302, url=_EMAIL_VERIFICATION)
@@ -172,7 +172,7 @@ def _prepare(*, prompt_login, screen_hint_login_or_signup=False, passwordless_we
             "did-1",
             "logging-1",
             "https://auth.openai.com",
-            "https://chatgpt.com",
+            "https://chongle.com",
             {},
             "csrf",
             passwordless_web=passwordless_web,

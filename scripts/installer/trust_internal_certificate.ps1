@@ -5,7 +5,7 @@
 $ErrorActionPreference = "Stop"
 
 if ([string]::IsNullOrWhiteSpace($CertificatePath)) {
-    $CertificatePath = Join-Path $PSScriptRoot "GPT-Register-Tool-Internal-CodeSigning.cer"
+    $CertificatePath = Join-Path $PSScriptRoot "chongel-Register-Tool-Internal-CodeSigning.cer"
 }
 
 $resolved = Resolve-Path -LiteralPath $CertificatePath -ErrorAction Stop

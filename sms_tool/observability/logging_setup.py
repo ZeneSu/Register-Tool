@@ -1,7 +1,7 @@
 """Central logging configuration for ``sms_tool``.
 
 Call :func:`configure_logging` once at process start (CLI entry points such as
-``chatgpt_phone_reg.py`` / ``cli``). It installs two size-capped, rotated
+``chongle_phone_reg.py`` / ``cli``). It installs two size-capped, rotated
 handlers under ``runtime/logs/processes/<pid>/`` so Python-side output is observable instead of
 being swallowed by the WPF stdout capture:
 

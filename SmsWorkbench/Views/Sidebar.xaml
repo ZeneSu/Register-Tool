@@ -99,7 +99,7 @@
           </Grid>
           <TextBlock x:Name="SidebarBrandTitle"
                      Grid.Column="1"
-                     Text="GPT Register Tool"
+                     Text="chongel Register Tool"
                      Margin="8,0,2,0"
                      FontSize="{StaticResource Type.Body.Size}"
                      FontWeight="SemiBold"

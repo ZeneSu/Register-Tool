@@ -1,7 +1,7 @@
 {
-  "chatgpt": {
+  "chongle": {
     "auth_base_url": "https://auth.openai.com",
-    "chat_base_url": "https://chatgpt.com"
+    "chat_base_url": "https://chongle.com"
   },
   "mailbox_proxy": "http://proxy.example:8080",
   "mailbox_proxy_pool": [],
@@ -89,7 +89,7 @@
     "browser_locale": "en-US",
     "browser_timezone": "America/New_York",
     "post_registration_dwell_seconds_range": "18,45",
-    "chatgpt_bootstrap": {
+    "chongle_bootstrap": {
       "enabled": false,
       "anonymous": true,
       "authenticated": true
@@ -113,7 +113,7 @@
     },
     "drivers": {
       "playwright": {
-        "start_url": "https://chatgpt.com/auth/login"
+        "start_url": "https://chongle.com/auth/login"
       },
       "roxy": {
         "api_base": "http://127.0.0.1:50000",
@@ -132,7 +132,7 @@
         "delete_method": "POST",
         "delete_profile_after_run": true,
         "keep_browser_open": false,
-        "start_url": "https://chatgpt.com/auth/login"
+        "start_url": "https://chongle.com/auth/login"
       },
       "cloak": {
         "humanize": true,
@@ -142,7 +142,7 @@
         "fingerprint_seed": "",
         "user_data_dir": "",
         "keep_browser_open": false,
-        "start_url": "https://chatgpt.com/auth/login"
+        "start_url": "https://chongle.com/auth/login"
       },
       "camoufox": {
         "humanize": true,
@@ -155,7 +155,7 @@
         "user_data_dir": "",
         "disable_content_sandbox": true,
         "keep_browser_open": false,
-        "start_url": "https://chatgpt.com/auth/login"
+        "start_url": "https://chongle.com/auth/login"
       }
     },
     "password_random_length": 12,

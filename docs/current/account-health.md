@@ -25,7 +25,7 @@ egress routes through the dedicated `relogin` proxy lane (`relogin_pool` →
 `liveness_pool` → health fallback) with round-robin spread across concurrent
 workers, rotates exits strictly on pre-OTP transport/429/403/CSRF failures
 (never re-sending an email OTP once requested), automatically falls back to
-passwordless ChatGPT email-OTP login when legacy accounts with unknown passwords
+passwordless chongle email-OTP login when legacy accounts with unknown passwords
 or 2FA redirects fail password verification, and retries post-relogin liveness
 verification across alternative exits on `status_code == 0` transport drops so a
 newly issued AT is not discarded by a transient proxy glitch.
@@ -92,9 +92,9 @@ account.
 Promotion checks (`--check-promotion`) inspect the account plan and trial offers
 only — including the read-only Plus trial coupon probe
 (`/backend-api/promo_campaign/check_coupon?coupon=<plus_campaign>&is_coupon_from_query_param=true`)
-and the read-only **GPT Team 5-seat trial** probe
+and the read-only **chongle Team 5-seat trial** probe
 (`coupon=team-1-month-free&is_coupon_from_query_param=true`, sent with the
-resolved personal account's `ChatGPT-Account-ID` from `accounts/check` where
+resolved personal account's `chongle-Account-ID` from `accounts/check` where
 `structure == "personal"`, strictly validating `response.coupon == "team-1-month-free"`).
 Eligible accounts render `可试用Team(5席)` (combined with Plus trial or active
 subscription labels when both apply), set `promotion_state = "trial_eligible"`,
@@ -104,12 +104,12 @@ and persist machine-readable `plus_trial_eligible` / `team_trial_eligible` /
 never create Checkout and never enumerate payment methods; when an operator
 explicitly requests a Team trial checkout URL, the separate `team_trial` method
 (`sms_tool/pay_link/team_trial.py`, `--extract-payment-link --payment-method
-team_trial`) creates a hosted `chatgptteamplan` checkout link directly in-process.
+team_trial`) creates a hosted `chongleteamplan` checkout link directly in-process.
 Normal liveness scans do not enter the payment path.
 
 Ruled out by experiment, each measured on a fresh account: the promo campaign id
 (explicitly emptied, payload verified clean), the `impersonate` target
-(chrome124/chrome136), the ChatGPT client identity headers (`oai-device-id`,
+(chrome124/chrome136), the chongle client identity headers (`oai-device-id`,
 `oai-language`, `oai-session-id`, `oai-client-version`,
 `oai-client-build-number`, `sec-fetch-*`, `sec-ch-ua`, `Accept-Language`, an
 `oai-did` cookie), the `x-openai-target-*` headers, `checkout_ui_mode: "hosted"`
@@ -123,14 +123,14 @@ The single-token result above does **not** generalise to the token *pair*, and
 neither does its converse. The reference project reverse-engineered the create
 gate and the UPI lane independently reported it: the endpoint requires **both**
 `openai-sentinel-token` and `openai-sentinel-so-token`, minted under flow
-`chatgpt_checkout`.
+`chongle_checkout`.
 
 🔴 **A controlled A/B on 2026-10-06 could not reproduce the "both" half.** On the
 create endpoint, holding account, verified-BR exit and request body constant and
 varying only the headers: no pair → `400 unusual activity`; **`openai-sentinel-token`
 alone, no SO → `200`.** The mint could not even produce an SO for this flow —
 `sms_tool/sentinel/client.py` only forwards one when the challenge response
-carries an `so`, and `chatgpt_checkout` did not. So on this flow a lone main
+carries an `so`, and `chongle_checkout` did not. So on this flow a lone main
 token was sufficient, which is the opposite of "a lone main token is rejected".
 
 The earlier observation that both tokens were required is **left open on

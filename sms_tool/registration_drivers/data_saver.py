@@ -61,8 +61,8 @@ DEFAULT_BLOCKED_RESOURCE_TYPES: tuple[str, ...] = (
 
 DEFAULT_BLOCKED_URL_PATTERNS: tuple[str, ...] = (
     "*://auth.openai.com/awe/api/v2/rum*",
-    "*://chatgpt.com/awe/api/v2/rum*",
-    "*://chatgpt.com/ces/statsc/flush*",
+    "*://chongle.com/awe/api/v2/rum*",
+    "*://chongle.com/ces/statsc/flush*",
     "*://connect.facebook.net/*",
     "*://analytics.tiktok.com/*",
     "*://snap.licdn.com/*",
@@ -114,7 +114,7 @@ _STATIC_EXTENSIONS: frozenset[str] = frozenset(
     }
 )
 _CACHEABLE_HOST_SUFFIXES: tuple[str, ...] = (
-    "chatgpt.com",
+    "chongle.com",
     "auth.openai.com",
     "oaistatic.com",
     "cdn.openai.com",
@@ -198,8 +198,8 @@ def _normalize_resource_types(value: Any) -> tuple[str, ...]:
 def _default_cache_dir() -> Path:
     base = str(os.environ.get("LOCALAPPDATA") or "").strip()
     if base:
-        return Path(base) / "GPTRegisterTool" / "browser_asset_cache"
-    return Path(tempfile.gettempdir()) / "gpt_register_browser_asset_cache"
+        return Path(base) / "chongelRegisterTool" / "browser_asset_cache"
+    return Path(tempfile.gettempdir()) / "chongle_register_browser_asset_cache"
 
 
 @dataclass(frozen=True)

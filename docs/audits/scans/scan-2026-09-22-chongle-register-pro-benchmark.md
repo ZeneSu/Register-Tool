@@ -1,9 +1,9 @@
-# 对标扫描：`cxqc168-wq/gpt-register-pro`
+# 对标扫描：`cxqc168-wq/chongle-register-pro`
 
 日期：2026-09-22
-扫描对象：https://github.com/cxqc168-wq/gpt-register-pro
+扫描对象：https://github.com/cxqc168-wq/chongle-register-pro
 扫描方式：全量 clone（`--depth 1`，单提交 `7b2304f`，2026-09-19），逐模块读源码取证
-对照基线：本仓 `F:\epsoft\GPT-Register-Tool`（HEAD 与工作区实际状态）
+对照基线：本仓 `F:\epsoft\chongel-Register-Tool`（HEAD 与工作区实际状态）
 
 ---
 
@@ -25,7 +25,7 @@
 
 ## 1. 项目画像（客观对比）
 
-| 维度 | 对方 `gpt-register-pro` | 本仓 `GPT-Register-Tool` |
+| 维度 | 对方 `chongle-register-pro` | 本仓 `chongel-Register-Tool` |
 |---|---|---|
 | 语言/运行时 | Node.js ≥18 + Electron 42 | Python 3.13（主）+ C#/WPF（桌面）+ 少量 JS |
 | 规模 | 57 文件 / ~12.4k 行 JS（`index.js` 单文件 103KB、`browserService.js` 117KB） | 远大于此（`sms_tool/` + `services/` + `tests/`） |
@@ -123,7 +123,7 @@ result.errors.push(`第 ${lineNo} 行 ${normalized}：refresh_token 疑似占位
 
 **本仓现状**：`sms_tool/mailbox_parsers.py:167-210` 是 `if not app_password: print("[!] Skip malformed ..."); continue` 形态——**静默丢行 + 无长度/形态判据**。
 
-**价值**：这与上次对标 `gpt-outlook-register` 的第 5 条（"导入全对才写"）**同源**，但多了一个**可直接用的域内启发式**（RT 长度下限 + 占位符形态）。能提前拦住"供应商给了模板卡密"这一类，避免把注定失败的邮箱写进池子。
+**价值**：这与上次对标 `chongle-outlook-register` 的第 5 条（"导入全对才写"）**同源**，但多了一个**可直接用的域内启发式**（RT 长度下限 + 占位符形态）。能提前拦住"供应商给了模板卡密"这一类，避免把注定失败的邮箱写进池子。
 
 ---
 

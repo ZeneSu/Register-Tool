@@ -92,10 +92,10 @@ class CodexOauthTests(unittest.TestCase):
         self.assertEqual(result.source, "purchase")
         self.assertEqual(result.token, "mailbox-id")
 
-    def test_cfworker_mailbox_does_not_inherit_chatgpt_account_password(self):
+    def test_cfworker_mailbox_does_not_inherit_chongle_account_password(self):
         data = {
             "email": "target@liziai.cloud",
-            "password": "ChatGPTPassword!A1",
+            "password": "chonglePassword!A1",
             "mailbox": {
                 "email": "target@liziai.cloud",
                 "provider": "cfworker",
@@ -518,7 +518,7 @@ class CompleteAboutYouTests(unittest.TestCase):
             patch("sms_tool.codex.oauth.request_with_retry", return_value=response) as request,
             patch(
                 "sms_tool.codex.oauth._follow_redirects",
-                return_value=(None, "https://chatgpt.com/api/auth/callback/openai?code=abc"),
+                return_value=(None, "https://chongle.com/api/auth/callback/openai?code=abc"),
             ) as follow,
             patch("sms_tool.codex.oauth.random_name", return_value=("James", "Smith")),
             patch("sms_tool.codex.oauth.random_birthdate", return_value="1990-01-02"),
@@ -526,7 +526,7 @@ class CompleteAboutYouTests(unittest.TestCase):
             result = codex_oauth._complete_about_you(Mock(), "did-1", "https://auth.openai.com/about-you")
 
         self.assertTrue(result["ok"])
-        self.assertEqual(result["url"], "https://chatgpt.com/api/auth/callback/openai?code=abc")
+        self.assertEqual(result["url"], "https://chongle.com/api/auth/callback/openai?code=abc")
         self.assertEqual(result["status_code"], 200)
         self.assertEqual(request.call_args.args[2], "https://auth.openai.com/api/accounts/create_account")
         self.assertEqual(request.call_args.kwargs["json"], {"name": "James Smith", "birthdate": "1990-01-02"})
@@ -542,7 +542,7 @@ class CompleteAboutYouTests(unittest.TestCase):
             "error": {
                 "code": "user_already_exists",
                 "message": "An account already exists for this email address, please login instead.",
-                "redirect_uri": "https://chatgpt.com/auth/login_with?callback_path=/",
+                "redirect_uri": "https://chongle.com/auth/login_with?callback_path=/",
                 "userAlreadyExistsRecovery": {"action": "continue_to_login"},
             }
         }
@@ -560,8 +560,8 @@ class CompleteAboutYouTests(unittest.TestCase):
             "about_you_existing_account_user_already_exists:continue_to_login",
         )
         self.assertEqual(result["recovery_action"], "continue_to_login")
-        self.assertEqual(result["redirect_uri"], "https://chatgpt.com/auth/login_with?callback_path=/")
-        # Following ``chatgpt.com/auth/login_with`` is the loop that cost an OTP
+        self.assertEqual(result["redirect_uri"], "https://chongle.com/auth/login_with?callback_path=/")
+        # Following ``chongle.com/auth/login_with`` is the loop that cost an OTP
         # per lap and still produced no access token (4/4).  It must never run.
         follow.assert_not_called()
 

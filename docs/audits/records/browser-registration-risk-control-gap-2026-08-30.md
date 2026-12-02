@@ -1,11 +1,11 @@
-# 指纹浏览器注册风控缺口分析（对照 turb-gpt-free-register / aBaiFreeGPT）
+# 指纹浏览器注册风控缺口分析（对照 turb-chongle-free-register / aBaiFreechongle）
 
 - 日期：2026-08-30
 - 触发：两轮真实无头注册的 3 个 iCloud 账号在注册后数小时被批量作废（`token_invalid` / 401）
 - 参考源码（本地真实副本，非网页转述）：
-  - `runtime/reference-turb-m1/`（myfanhua/turb-gpt-free-register）
-  - `runtime/reference-abai/`（asz798838958/aBaiFreeGPT，本轮浅克隆）
-- 结论先行：**无头/有头不是我们的缺口**；真正缺口是 ①ChatGPT 首屏预热链路 ②浏览器画像池一致性自检 ③操作时序随机化。
+  - `runtime/reference-turb-m1/`（myfanhua/turb-chongle-free-register）
+  - `runtime/reference-abai/`（asz798838958/aBaiFreechongle，本轮浅克隆）
+- 结论先行：**无头/有头不是我们的缺口**；真正缺口是 ①chongle 首屏预热链路 ②浏览器画像池一致性自检 ③操作时序随机化。
 
 ---
 
@@ -13,7 +13,7 @@
 
 | 优先级 | 缺口 | 影响 | 改动面 | 状态 |
 | --- | --- | --- | --- | --- |
-| **P1** | ChatGPT 首屏预热链路缺失 | 账号无"真人活动"痕迹，疑似批量作废主因 | 中（新增非致命预热模块 + 配置开关） | ✅ 已实现（**默认关**） |
+| **P1** | chongle 首屏预热链路缺失 | 账号无"真人活动"痕迹，疑似批量作废主因 | 中（新增非致命预热模块 + 配置开关） | ✅ 已实现（**默认关**） |
 | **P2** | 浏览器画像池无一致性自检 | 画像矛盾静默通过，难发现 | 小（纯新增校验函数 + 测试断言） | ✅ 已实现（默认生效） |
 | **P3** | 浏览器路径延迟固定化 | 批量跑时序指纹，容易被聚类 | 中（统一 `humanize_delay`） | ✅ 已实现（**默认关**） |
 | **P4** | 无云厂商/DC ASN 代理识别 | 混入 DC 出口直接降权 | 小（opt-in 诊断 + 可选拒绝） | ✅ 已实现（**默认关**） |
@@ -27,7 +27,7 @@
 
 ## 1. 两个参考项目的风控做法
 
-### 1.1 turb-gpt-free-register
+### 1.1 turb-chongle-free-register
 
 **a) 三层单一画像源**（`config/browser.py:228` `build_browser_environment`）
 
@@ -50,7 +50,7 @@
 
 返回矛盾点列表：Safari/Chrome UA 与 family 一致性、UA 与 `chrome_full_version` 一致、macOS↔`MacIntel`↔`sec-ch-ua-platform` 三方一致、`navigator.language` 必须 ∈ `navigator.languages`。
 
-**e) ChatGPT 首屏预热链路**（`core/chatgpt_bootstrap.py`，**本项目完全缺失**）
+**e) chongle 首屏预热链路**（`core/chongle_bootstrap.py`，**本项目完全缺失**）
 
 - 匿名态（`anonymous_bootstrap`，行 90）：`accounts/check/v4-2023-04-27?timezone_offset_min={tz}` → `me` → `sentinel/chat-requirements/prepare` → `system_hints`×3（custom_agents / connectors / basic）→ `models` → `conversation/init` → `chat-requirements/finalize`
 - 登录态（`authenticated_bootstrap`，行 116）：`accounts/optimized/check` → `user_granular_consent` → `me` → `settings/user` → `accounts/check` → `sentinel prepare` → `system_hints`×3 → `models` → `conversation/init` → `finalize` → `conversations` → `client/strings` → `settings/user`
@@ -70,9 +70,9 @@
 - Cloak：**默认无头** `CLOAK_HEADLESS = True`（`config/cloakbrowser.py:6`），配 `CLOAK_HUMANIZE=True` + `CLOAK_GEOIP=True`
 - Roxy 侧还有：一号一环境、随机 OS（Windows/macOS）、随机环境名、跑完删除（`config/roxybrowser.py:69-91`）
 
-### 1.2 aBaiFreeGPT
+### 1.2 aBaiFreechongle
 
-**a) 画像池轮转，禁止随机字段变异**（`platforms/chatgpt/environment_profile.py:17-20`）
+**a) 画像池轮转，禁止随机字段变异**（`platforms/chongle/environment_profile.py:17-20`）
 
 > A **fingerprint pool** supplies multiple profiles for batch registration workers that each need a distinct device appearance.
 > Rotation is round-robin across a curated list of internally-consistent profiles, **NOT random field mutation**.
@@ -89,9 +89,9 @@
 
 **d) Firefox TLS 指纹更抗 Cloudflare**（`:313-365`）
 
-`firefox144` 的 TLS/HTTP2 指纹在 ChatGPT edge 不被 Cloudflare 挑战，而 Chrome impersonation 会被 HTTP 403；故 `default()` 与池首位都是 Firefox。（**协议路径结论，浏览器路径不适用**）
+`firefox144` 的 TLS/HTTP2 指纹在 chongle edge 不被 Cloudflare 挑战，而 Chrome impersonation 会被 HTTP 403；故 `default()` 与池首位都是 Firefox。（**协议路径结论，浏览器路径不适用**）
 
-**e) 无头只是窗口形态开关**（`platforms/chatgpt/browser_register.py:16`、`:925`）
+**e) 无头只是窗口形态开关**（`platforms/chongle/browser_register.py:16`、`:925`）
 
 > `headless=True` 时同样走这套状态机；两种模式都保留（有头用于人工观察/调试）。
 > ``headless`` 控制窗口形态；**流程代码完全一致**。
@@ -109,7 +109,7 @@
 | 协议指纹池自检 | ✅ 已有 | `sms_tool/fingerprint_pool.py:45 validate()` |
 | Roxy 一号一环境 + 随机 OS + 用完删 | ✅ 已有 | `external_sessions.py:521` `"os": random.choice(["Windows","macOS"])`；`close()` 带重试删除（`083fd9b`） |
 | **浏览器画像池一致性自检** | ❌ **缺** | `browser_fingerprint_pool.py` 内无 `validate` / 无矛盾检测（协议侧有，浏览器侧没有） |
-| **ChatGPT 首屏预热链路** | ❌ **缺** | 全仓无 `bootstrap` / `backend-anon` / `system_hints`；`batch_runner.py:116` 的 `prewarm` 是 **Sentinel token 预热**，与"首屏请求链"完全不是一回事 |
+| **chongle 首屏预热链路** | ❌ **缺** | 全仓无 `bootstrap` / `backend-anon` / `system_hints`；`batch_runner.py:116` 的 `prewarm` 是 **Sentinel token 预热**，与"首屏请求链"完全不是一回事 |
 | **浏览器路径时序随机化** | ⚠️ **部分** | 固定 sleep：`playwright.py` 0.25 / 0.4 / 0.5 / 1s，`browser_session.py:276` 1s；driver 级 `humanize` 仅 cloak / camoufox 有（`external_sessions.py:55,67,223,335`），playwright / roxy / adspower 无 |
 | **云厂商 / DC ASN 代理识别** | ❌ **缺** | 全仓 grep 零命中 |
 
@@ -136,11 +136,11 @@
 
 ## 4. 缺口详解与建议
 
-### P1 — ChatGPT 首屏预热链路（建议优先做）
+### P1 — chongle 首屏预热链路（建议优先做）
 
 **为什么最可能是掉号主因**：3 个掉号账号在 OpenAI 侧的行为画像 = "注册完即消失"，没有任何真实用户的首屏访问序列。turb 专门用一个独立模块补这段，且**刻意做成全非致命**——说明它的定位就是"低成本地让账号看起来像真人"。
 
-**建议实现**：新增 `sms_tool/chatgpt_bootstrap.py`，对齐 turb 的两段链路：
+**建议实现**：新增 `sms_tool/chongle_bootstrap.py`，对齐 turb 的两段链路：
 
 - `anonymous_bootstrap(session_like, *, strict=False)`：注册前，匿名态
 - `authenticated_bootstrap(session_like, access_token=None, *, strict=False)`：注册成功后，登录态
@@ -149,7 +149,7 @@
 
 1. 每个请求包 `_safe_request`，单接口失败只记日志继续
 2. `strict` 参数默认 `False`（失败绝不阻断注册）
-3. 新增配置开关（如 `registration.chatgpt_bootstrap.enabled`），默认可先 `False` 灰度
+3. 新增配置开关（如 `registration.chongle_bootstrap.enabled`），默认可先 `False` 灰度
 
 **取舍**：会增加注册耗时（约 10+ 个请求）；好处是账号活动画像接近真人。
 
@@ -184,9 +184,9 @@ turb 默认关（`REJECT_CLOUD_PROXY=False`），只做可选拒绝。我们的�
 
 ## 6. 实施记录（2026-08-30）
 
-### 6.1 P1 — ChatGPT 首屏预热链路
+### 6.1 P1 — chongle 首屏预热链路
 
-**新增 `sms_tool/chatgpt_bootstrap.py`**，接线进 `registration_drivers/playwright.py`。
+**新增 `sms_tool/chongle_bootstrap.py`**，接线进 `registration_drivers/playwright.py`。
 
 - 匿名态（注册前，`_maybe_accept_cookies` 之后）：`backend-anon` 的
   `accounts/check/v4-2023-04-27?timezone_offset_min` → `me` → `system_hints`×3
@@ -207,7 +207,7 @@ turb 默认关（`REJECT_CLOUD_PROXY=False`），只做可选拒绝。我们的�
 **非致命契约**：每个请求包 `_safe_request`；`strict=True` 仅作诊断逃生口会向上抛，
 生产一律走 `run_*_bootstrap`（内部 `strict=False`），任何异常都只记日志。
 
-**开关**：`registration.chatgpt_bootstrap.{enabled,anonymous,authenticated}`，`enabled` 默认 `false`。
+**开关**：`registration.chongle_bootstrap.{enabled,anonymous,authenticated}`，`enabled` 默认 `false`。
 
 ### 6.2 P2 — 浏览器画像池一致性自检
 
@@ -255,7 +255,7 @@ turb 的 `HUMANIZE_DELAY_FACTOR` 全局缩放保留。
 
 1. 先开 `humanize.enabled`（纯本地时序，无外部副作用，风险最低）
 2. 再开 `reject_cloud_proxy`（只加日志，先看代理池里有多少命中）
-3. 最后开 `chatgpt_bootstrap.enabled`（会新增约 13 个请求/账号，最可能与风控交互）
+3. 最后开 `chongle_bootstrap.enabled`（会新增约 13 个请求/账号，最可能与风控交互）
 4. 每次只开一项，跑小批量对比掉号率
 
 ### 6.6 配置模板
@@ -263,7 +263,7 @@ turb 的 `HUMANIZE_DELAY_FACTOR` 全局缩放保留。
 `config.example.json` 的 `registration` 段已加入三个开关（全部默认关）：
 
 ```json
-"chatgpt_bootstrap": { "enabled": false, "anonymous": true, "authenticated": true },
+"chongle_bootstrap": { "enabled": false, "anonymous": true, "authenticated": true },
 "humanize":          { "enabled": false, "factor": 1.0 },
 "reject_cloud_proxy": false
 ```

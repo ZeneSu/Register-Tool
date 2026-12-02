@@ -151,7 +151,7 @@ class ConfigDirectoryTest(unittest.TestCase):
         expected = Path(f"{paths.PROJECT_ROOT.drive}/srv/out")
         self.assertEqual(paths.PROJECT_ROOT / "/srv/out", expected)
         self.assertEqual(paths.project_path("/srv/out"), expected)
-        self.assertNotIn("GPT-Register-Tool", str(paths.project_path("/srv/out")))
+        self.assertNotIn("chongel-Register-Tool", str(paths.project_path("/srv/out")))
 
     def test_a_missing_bucket_falls_back_to_the_default(self):
         self.assertEqual(bound_runtime_dir({}), paths.PROJECT_ROOT / "runtime")

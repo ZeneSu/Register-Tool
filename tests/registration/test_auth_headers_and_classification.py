@@ -4,13 +4,13 @@ from unittest.mock import patch
 from sms_tool.transport import auth_headers
 from sms_tool.transport.auth_headers import (
     AUTH_IMPERSONATE,
-    CHATGPT_CLIENT_VERSION,
+    chongle_CLIENT_VERSION,
     DEFAULT_SEC_CH_UA,
     DEFAULT_USER_AGENT,
     hardware_profile_for_family,
     openai_auth_headers,
     nextauth_headers,
-    chatgpt_headers,
+    chongle_headers,
     set_fingerprint_device,
     set_fingerprint_geo,
     sentinel_fingerprint,
@@ -21,7 +21,7 @@ from sms_tool.registration.policy import registration_retry_decision
 
 
 class AuthHeadersAndClassificationTests(unittest.TestCase):
-    def test_auth_headers_include_sentinel_and_trace_without_chatgpt_only_ids(self):
+    def test_auth_headers_include_sentinel_and_trace_without_chongle_only_ids(self):
         headers = openai_auth_headers(
             "did-1",
             referer="https://auth.openai.com/create-account",
@@ -57,7 +57,7 @@ class AuthHeadersAndClassificationTests(unittest.TestCase):
     def test_header_families_have_distinct_protocol_fields(self):
         auth = openai_auth_headers("did", session_id="sid")
         nextauth = nextauth_headers("did", session_id="sid")
-        chat = chatgpt_headers("did", session_id="sid")
+        chat = chongle_headers("did", session_id="sid")
         self.assertNotIn("oai-device-id", auth)
         self.assertNotIn("oai-session-id", auth)
         self.assertNotIn("oai-device-id", nextauth)
@@ -68,7 +68,7 @@ class AuthHeadersAndClassificationTests(unittest.TestCase):
         self.assertNotIn("oai-client-build-number", nextauth)
         self.assertNotIn("oai-client-build-number", chat)
         self.assertEqual(chat["oai-device-id"], "did")
-        self.assertEqual(chat["oai-client-version"], CHATGPT_CLIENT_VERSION)
+        self.assertEqual(chat["oai-client-version"], chongle_CLIENT_VERSION)
         self.assertEqual(chat["oai-session-id"], "sid")
 
     def test_auth_browser_fingerprint_versions_are_consistent(self):
@@ -204,23 +204,23 @@ class AuthHeadersAndClassificationTests(unittest.TestCase):
         )
         self.assertEqual(auth_headers._full_version_list(""), "")
 
-    def test_observe_chatgpt_document_updates_client_version(self):
-        previous = auth_headers._OBSERVED_CHATGPT_CLIENT_VERSION
+    def test_observe_chongle_document_updates_client_version(self):
+        previous = auth_headers._OBSERVED_chongle_CLIENT_VERSION
         try:
-            observed = auth_headers.observe_chatgpt_document('<html data-seq="26.1124.12345"></html>')
+            observed = auth_headers.observe_chongle_document('<html data-seq="26.1124.12345"></html>')
             self.assertEqual(observed, "26.1124.12345")
-            self.assertEqual(auth_headers.chatgpt_client_version(), "26.1124.12345")
-            self.assertEqual(chatgpt_headers("did-1")["oai-client-version"], "26.1124.12345")
+            self.assertEqual(auth_headers.chongle_client_version(), "26.1124.12345")
+            self.assertEqual(chongle_headers("did-1")["oai-client-version"], "26.1124.12345")
         finally:
-            auth_headers._OBSERVED_CHATGPT_CLIENT_VERSION = previous
+            auth_headers._OBSERVED_chongle_CLIENT_VERSION = previous
 
-    def test_chatgpt_family_carries_oai_language(self):
-        """The 2026-10-28 HAR sends `oai-language` on every chatgpt.com backend call."""
+    def test_chongle_family_carries_oai_language(self):
+        """The 2026-10-28 HAR sends `oai-language` on every chongle.com backend call."""
         set_fingerprint_geo("IN")
         try:
-            headers = chatgpt_headers("did-1")
+            headers = chongle_headers("did-1")
             self.assertEqual(headers["oai-language"], "en-IN")
-            # The auth family is unchanged: the header is a chatgpt.com one.
+            # The auth family is unchanged: the header is a chongle.com one.
             self.assertNotIn("oai-language", openai_auth_headers("did-1"))
         finally:
             set_fingerprint_geo("")
@@ -230,7 +230,7 @@ class AuthHeadersAndClassificationTests(unittest.TestCase):
 
         Evidence: the 2026-10-28 HAR (827 entries, full passwordless
         registration) contains **zero** high-entropy hint headers --
-        chatgpt.com and auth.openai.com never send ``Accept-CH`` for them, and
+        chongle.com and auth.openai.com never send ``Accept-CH`` for them, and
         Chrome only releases a high-entropy hint after the origin asks. The
         only ``Accept-CH`` in that capture comes from bat.bing.com, a third
         party we never call. Emitting them was a self-inflicted fingerprint
@@ -258,7 +258,7 @@ class AuthHeadersAndClassificationTests(unittest.TestCase):
                 "sec_ch_ua_platform": '"Windows"',
             },
         ):
-            for family in ("auth", "chatgpt", "nextauth"):
+            for family in ("auth", "chongle", "nextauth"):
                 with self.subTest(family=family):
                     headers = openai_auth_headers("did-1", family=family)
                     for key in high_entropy:
@@ -481,7 +481,7 @@ class WrappedTransportFailureClassificationTests(unittest.TestCase):
     CURL_35 = (
         "registration_internal_error:RuntimeError:Failed to perform, "
         "curl: (35) BoringSSL SSL_connect: Connection closed abruptly "
-        "(SSL_ERROR_SYSCALL; error queue empty) in connection to chatgpt.com:443."
+        "(SSL_ERROR_SYSCALL; error queue empty) in connection to chongle.com:443."
     )
     CURL_28 = (
         "registration_internal_error:RuntimeError:Failed to perform, "
@@ -625,7 +625,7 @@ class FamilyHardwareProfileTests(unittest.TestCase):
 class FingerprintPoolVersionMatrixTests(unittest.TestCase):
     """P0-2: protocol fingerprint pool becomes a weighted version matrix.
 
-    Firefox stays the dominant share (ChatGPT's Cloudflare edge 403s Chrome), the
+    Firefox stays the dominant share (chongle's Cloudflare edge 403s Chrome), the
     two original profiles keep their canonical keys/values intact, and the pool
     supports both weighted-random (default) and round-robin (deterministic) modes.
     """

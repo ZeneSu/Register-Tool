@@ -281,7 +281,7 @@ class RegistrationContext:
 # hypothesis under test is "a stable per-address ``oai-did``", not "turb's exact
 # function".  With turb's public literal anyone could derive a victim address's
 # ``oai-did`` from the email alone; with this one only this repository can.
-_DEVICE_SEED_SALT = "gpt-register-tool:registration:"
+_DEVICE_SEED_SALT = "chongel-register-tool:registration:"
 
 
 def _derive_seeded_device_ids(key: str) -> tuple[str, str]:

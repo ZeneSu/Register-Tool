@@ -68,8 +68,8 @@ def _maybe_accept_cookies(page) -> bool:
     )
 
 
-def _maybe_dismiss_chatgpt_onboarding(page, config: Mapping[str, Any] | None = None) -> int:
-    """Clear the post-login ChatGPT welcome dialog before reading the session."""
+def _maybe_dismiss_chongle_onboarding(page, config: Mapping[str, Any] | None = None) -> int:
+    """Clear the post-login chongle welcome dialog before reading the session."""
     if page is None:
         return 0
     try:
@@ -77,13 +77,13 @@ def _maybe_dismiss_chatgpt_onboarding(page, config: Mapping[str, Any] | None = N
         if url and not dom_fields._is_openai_auth_url(url):
             return 0
         host = str(urlsplit(url).hostname or "").lower()
-        if host and host != "chatgpt.com" and not host.endswith(".chatgpt.com"):
+        if host and host != "chongle.com" and not host.endswith(".chongle.com"):
             return 0
     except Exception:
         return 0
     selectors = (
         "button:has-text('Get started')",
-        "button:has-text('Start using ChatGPT')",
+        "button:has-text('Start using chongle')",
         "button:has-text('Continue')",
         "button:has-text('Next')",
         "button:has-text('Done')",
@@ -118,7 +118,7 @@ _NEXTAUTH_FETCH_BUDGET_MS = 20_000
 
 
 def _submit_email_via_nextauth(page, email: str, *, budget_ms: int = _NEXTAUTH_FETCH_BUDGET_MS) -> bool:
-    """Recover the ChatGPT SPA state when UI submit only updates ?email=.
+    """Recover the chongle SPA state when UI submit only updates ?email=.
 
     This stays inside the adopted Roxy browser context, preserving its cookies,
     fingerprint and network route while obtaining the same authorize redirect
@@ -183,7 +183,7 @@ def _submit_email_via_nextauth(page, email: str, *, budget_ms: int = _NEXTAUTH_F
                 "did": str(uuid.uuid4()),
                 "logId": str(uuid.uuid4()),
                 "budgetMs": budget,
-                "origin": endpoints.CHATGPT_ORIGIN,
+                "origin": endpoints.chongle_ORIGIN,
             },
         )
         return bool(isinstance(result, dict) and result.get("ok"))
@@ -242,7 +242,7 @@ def _fill_email(page, email: str, config: Mapping[str, Any] | None = None) -> No
                         return
                     if (
                         not nextauth_attempted
-                        and parsed.hostname == "chatgpt.com"
+                        and parsed.hostname == "chongle.com"
                         and parsed.path.rstrip("/") == "/auth/login"
                         and time.monotonic() - submitted_at >= 2
                     ):

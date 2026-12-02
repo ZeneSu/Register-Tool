@@ -1,10 +1,10 @@
-"""Non-CAPTCHA Stripe Hosted & ChatGPT Custom Checkout HTTP protocol entrypoints.
+"""Non-CAPTCHA Stripe Hosted & chongle Custom Checkout HTTP protocol entrypoints.
 
 Split into cohesive sibling modules under ``sms_tool/payment/``:
 
 * :mod:`.protocol_pay_common` — constants, :class:`ProtocolPaymentError`, card loading, pure helpers.
 * :mod:`.protocol_pay_hosted` — :class:`HostedCheckoutProtocolClient` (Stripe ``cs_...``).
-* :mod:`.protocol_pay_custom` — :class:`CustomCheckoutProtocolClient` (ChatGPT ``oaics_...``).
+* :mod:`.protocol_pay_custom` — :class:`CustomCheckoutProtocolClient` (chongle ``oaics_...``).
 
 All public and helper names stay re-exported here for call-site and test compatibility.
 """
@@ -121,7 +121,7 @@ def pay_custom_checkout(
     sleep_fn: Callable[[float], None] | None = None,
     on_confirm_start: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
-    """Execute or inspect a non-CAPTCHA ChatGPT ``oaics_`` Custom Checkout payment."""
+    """Execute or inspect a non-CAPTCHA chongle ``oaics_`` Custom Checkout payment."""
     client = CustomCheckoutProtocolClient(
         access_token=access_token,
         cookie_header=cookie_header,
@@ -277,7 +277,7 @@ def execute_protocol_card_payment(
     operation_id: str = "",
     idempotency_key: str = "",
 ) -> dict[str, Any]:
-    """Auto-route a Stripe Hosted (``cs_``) or ChatGPT Custom (``oaics_``) checkout."""
+    """Auto-route a Stripe Hosted (``cs_``) or chongle Custom (``oaics_``) checkout."""
     cs_id = stripe_checkout_id(checkout_url)
     if cs_id:
         if quote_only or read_only:
@@ -314,14 +314,14 @@ def execute_protocol_card_payment(
     if oaics_id:
         if not access_token:
             raise ProtocolPaymentError(
-                "ChatGPT oaics_ custom checkout requires an access_token",
+                "chongle oaics_ custom checkout requires an access_token",
                 error_code="missing_access_token",
                 error_stage="validation",
             )
         is_ro = read_only or quote_only
         if not is_ro and str(payment_method_id or "").strip() and card is None:
             raise ProtocolPaymentError(
-                "ChatGPT oaics_ custom checkout uses Stripe confirmation tokens and does not accept an existing pm_ payment_method_id",
+                "chongle oaics_ custom checkout uses Stripe confirmation tokens and does not accept an existing pm_ payment_method_id",
                 error_code="oaics_payment_method_id_unsupported",
                 error_stage="validation",
             )
@@ -366,7 +366,7 @@ def execute_protocol_card_payment(
             ),
         )
     raise ProtocolPaymentError(
-        "checkout_url must contain either a Stripe cs_ or ChatGPT oaics_ session id",
+        "checkout_url must contain either a Stripe cs_ or chongle oaics_ session id",
         error_code="unsupported_checkout_url",
         error_stage="validation",
     )

@@ -679,7 +679,7 @@ public sealed class BackendResultInterpreterTests
     }
 
     // 支付资格 summary: an exit that refuses the target host is not "another
-    // failure". Measured 2026-10-27, every row from a ChatGPT-only pool landed in
+    // failure". Measured 2026-10-27, every row from a chongle-only pool landed in
     // 其他失败 with "503 Target host denied", which reads like an account problem.
 
     [Fact]

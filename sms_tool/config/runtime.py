@@ -41,7 +41,7 @@ def _freeze(value: Any) -> Any:
     ``CFG`` (``LegacyConfigView``) is the exception: its ``__getitem__``/``get``
     call ``_thaw`` and hand back plain dicts, so ``CFG.get(...)`` *may* be
     dict-tested (that is why ``scripts/batch_enable_2fa.py``'s
-    ``isinstance(CFG.get("chatgpt"), dict)`` is safe, not a P1-D bug).
+    ``isinstance(CFG.get("chongle"), dict)`` is safe, not a P1-D bug).
     """
     if isinstance(value, dict):
         return MappingProxyType({str(key): _freeze(item) for key, item in value.items()})

@@ -13,7 +13,7 @@ namespace SmsWorkbench.Tests;
 /// root the same way, and a second copy of the walk-up is exactly the kind of drift
 /// these tests exist to catch. The build output lives under
 /// <c>tests/SmsWorkbench.Tests/bin/&lt;config&gt;/&lt;tfm&gt;/</c>, so the root is the
-/// first ancestor that holds <c>GPTRegisterTool.slnx</c>.
+/// first ancestor that holds <c>chongelRegisterTool.slnx</c>.
 /// </remarks>
 internal static class RepoFile
 {
@@ -37,13 +37,13 @@ internal static class RepoFile
     public static string Root()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "GPTRegisterTool.slnx")))
+        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "chongelRegisterTool.slnx")))
         {
             directory = directory.Parent;
         }
         if (directory == null)
         {
-            throw new InvalidOperationException("GPTRegisterTool.slnx was not found above the test output directory");
+            throw new InvalidOperationException("chongelRegisterTool.slnx was not found above the test output directory");
         }
         return directory.FullName;
     }

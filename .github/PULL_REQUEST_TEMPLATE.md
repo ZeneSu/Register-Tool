@@ -36,7 +36,7 @@ PR 模板：这个仓库的门禁很多，空白 PR 描述会让 review 变成"�
 - [ ] `python -m pytest tests -q`（或受影响的子集）——贴结果行
 - [ ] `python -m pytest tests/governance -q`（改了文档/门禁/新模块时**必跑**）
 - [ ] `python -m sms_tool --doctor` 仍全绿（改了配置键 / 依赖 / Sentinel 时）
-- [ ] `dotnet test GPTRegisterTool.slnx -c Release`（改了 C# 时）
+- [ ] `dotnet test chongelRegisterTool.slnx -c Release`（改了 C# 时）
 - [ ] 新增模块已登记到 `scripts/directory_map_groups.json` + `docs/directory-map.md`
       （否则 `module_coverage_check` 会在 CI 红，而本地 untracked 时跑不出来）
 

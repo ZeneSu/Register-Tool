@@ -123,22 +123,22 @@ mod tests {
     fn detects_when_page_url_differs_from_chat_host() {
         assert_eq!(
             needs_chat_base_navigation(
-                Some("https://chatgpt.com".into()),
+                Some("https://chongle.com".into()),
                 Some("https://auth.openai.com/log-in".into())
             ),
             Ok(true)
         );
         assert_eq!(
             needs_chat_base_navigation(
-                Some("https://CHATGPT.COM/".into()),
-                Some("https://chatgpt.com/c/1".into())
+                Some("https://chongle.COM/".into()),
+                Some("https://chongle.com/c/1".into())
             ),
             Ok(false)
         );
         assert_eq!(
             needs_chat_base_navigation(
-                Some("  \thttps://chatgpt.com\r\n ".into()),
-                Some("https://CHATGPT.COM/".into())
+                Some("  \thttps://chongle.com\r\n ".into()),
+                Some("https://chongle.COM/".into())
             ),
             Ok(true)
         );

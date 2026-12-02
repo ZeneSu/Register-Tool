@@ -2,7 +2,7 @@
 
 对标对象：
 
-- 协议注册：`wangshen233/turb-gpt-free-register-oss-20260928`（`vendor/gpt-register-tool/协议`，15.9k 行）
+- 协议注册：`wangshen233/turb-chongle-free-register-oss-20260928`（`vendor/chongel-register-tool/协议`，15.9k 行）
 - 指纹生成：`wangshen233/sentinel-rs`（11.2k 行 Rust：VM + `wreq` TLS + `DeviceFingerprint`）
 
 扫描范围：`sms_tool/proxy/`（5.4k）、`sms_tool/registration/` + `auth_flow/` +

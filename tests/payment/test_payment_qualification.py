@@ -674,7 +674,7 @@ def test_dedicated_qualification_pool_outranks_the_desktop_explicit_proxy(monkey
 
     The desktop always passes the registration exit as ``--proxy``, and
     ``operation_proxy_candidates`` puts explicit input first. Passing the
-    dedicated pool as ``pool`` demoted it behind the ChatGPT-only signup exit,
+    dedicated pool as ``pool`` demoted it behind the chongle-only signup exit,
     so ``payment_qualification.proxy_pool`` never took effect.
     """
     from sms_tool.payment import qualification_batch as pqb

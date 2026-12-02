@@ -266,7 +266,7 @@ pub fn _jwt_account_type(access_token: serde_json::Value) -> Result<String, Stri
         return Ok(String::new());
     };
     let chosen = auth
-        .get("chatgpt_plan_type")
+        .get("chongle_plan_type")
         .filter(|v| is_py_truthy(v))
         .or_else(|| auth.get("plan_type"))
         .cloned()
@@ -298,7 +298,7 @@ mod tests {
 
     #[test]
     fn decodes_jwt_plan_type() {
-        // {"https://api.openai.com/auth":{"chatgpt_plan_type":"plus"}}
+        // {"https://api.openai.com/auth":{"chongle_plan_type":"plus"}}
         let payload =
             "eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOnsiY2hhdGdwdF9wbGFuX3R5cGUiOiJwbHVzIn19";
         let token = format!("eyJhbGciOiJub25lIn0.{payload}.sig");

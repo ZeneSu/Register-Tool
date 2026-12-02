@@ -5,9 +5,9 @@
 > 探针写在 `runtime/tmp/`，未入库。
 > **基线**：HEAD `b044112`，但**工作区领先 HEAD 43 改 / 2 删 / 19 新增** —— 这一条本身是本轮最重要的发现（§1）。
 > **与既往报告的关系**：`docs/audits/` 已有 24 份扫描/审计，其中 `scan-2026-09-22-architecture-coupling-dirs-docs.md`
-> （代码耦合 / 架构 / 目录 / 文档四轴）与 `scan-2026-09-22-gpt-register-pro-benchmark.md`（对标）
+> （代码耦合 / 架构 / 目录 / 文档四轴）与 `scan-2026-09-22-chongle-register-pro-benchmark.md`（对标）
 > 与本轮同主题。**本轮不重复其结论**，只报告新增项；两者已决策/已落地的事项在 §7 列出。
-> **参考项目状态**：`cxqc168-wq/gpt-register-pro` **无新提交**（HEAD 仍 `7b2304f`，2026-09-19T12:36Z，
+> **参考项目状态**：`cxqc168-wq/chongle-register-pro` **无新提交**（HEAD 仍 `7b2304f`，2026-09-19T12:36Z，
 > 共 3 个提交）。⇒ 昨日对标报告的 10 项结论**继续有效**，本轮不重跑对标。
 
 ---
@@ -122,7 +122,7 @@ CI 第一步就红，且任何新 clone 都无法启动。而 `git add -A` 是�
 
 ### 3.1 ① 协议注册 —— 无新增项
 
-**结构**：`registration*.py` 13 个顶层模块 + `auth_flow.py`(1664) + `chatgpt_bootstrap.py` + `phone_registration.py`，
+**结构**：`registration*.py` 13 个顶层模块 + `auth_flow.py`(1664) + `chongle_bootstrap.py` + `phone_registration.py`，
 驱动面在 `registration_drivers/`（`base.py` 注册表 + `browser_flow/` + `external_sessions/` + 4 个 driver 包装）。
 
 **判定为健康的三条依据**：
@@ -363,7 +363,7 @@ sms_tool/ 子包内模块         107 个
 | `sentinel/` | 4 | 整包 |
 | `paypal_link/` | 3 | 整包 |
 | `(root) registration_*` | 2 | `registration_checkpoint.py` · `registration_finalize.py` |
-| 单件 | 21 | `upi_link.py` · `desktop_ipc.py` · `config_usage.py` · `chatgpt_bootstrap.py` · `codex_oauth.py` · … |
+| 单件 | 21 | `upi_link.py` · `desktop_ipc.py` · `config_usage.py` · `chongle_bootstrap.py` · `codex_oauth.py` · … |
 
 🔴 **两个高价值实例**：
 - `proxy_entry.py` 是 **Rule 13 的代理字符串唯一权威**（`parse_proxy` / `rebuild_proxy_credentials` / `retarget_region` / `rotate_session` / `infer_region` 的唯一所有者），
@@ -495,7 +495,7 @@ sms_tool/ 子包内模块         107 个
 | 61 个未读配置键 | 已被 `tests/test_config_usage.py` 全量钉住，**不是漏洞**；本轮只报它的分布形态与 1 个假阳性 |
 | `account_recovery` 兼容壳 / `local/` 未收录 / `docs/audits/README.md` 计数 / F401 缺口 | 09-22 均已落地 |
 | C# 死成员、`account_deatived` 拼写 | 09-22 已驳回（含三处对既往结论的自我纠正） |
-| `gpt-register-pro` 的 10 项借鉴 | 09-22 已全部处置完毕；且**参考仓库无新提交**（HEAD 仍 `7b2304f` / 09-19） |
+| `chongle-register-pro` 的 10 项借鉴 | 09-22 已全部处置完毕；且**参考仓库无新提交**（HEAD 仍 `7b2304f` / 09-19） |
 | `services/protocol-payment/` 的 vendor 边界 | Rule 10 已守住（零 import 级耦合），本轮 `grep` 复核仍成立 |
 
 ---

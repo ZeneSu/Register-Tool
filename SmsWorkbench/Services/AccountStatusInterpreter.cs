@@ -36,7 +36,7 @@ namespace SmsWorkbench.Services
                 BackendJson.NestedString(data, "account", "planType"),
                 BackendJson.NestedString(data, "auth_session", "account", "plan_type"),
                 BackendJson.NestedString(data, "auth_session", "account", "planType"),
-                BackendJson.JwtAuthString(BackendJson.GetString(data, "access_token"), "chatgpt_plan_type"),
+                BackendJson.JwtAuthString(BackendJson.GetString(data, "access_token"), "chongle_plan_type"),
                 BackendJson.JwtAuthString(BackendJson.GetString(data, "access_token"), "plan_type"),
                 BackendJson.GetString(data, "account_type")
             ).Trim().ToLowerInvariant();

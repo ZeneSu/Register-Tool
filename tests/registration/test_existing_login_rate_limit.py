@@ -46,7 +46,7 @@ from sms_tool.kernel.error_classification import classify_error
 from sms_tool.registration.policy import registration_retry_decision
 
 
-CHAT_BASE = "https://chatgpt.com"
+CHAT_BASE = "https://chongle.com"
 AUTH_BASE = "https://auth.openai.com"
 USERNAME = "someone@icloud.com"
 

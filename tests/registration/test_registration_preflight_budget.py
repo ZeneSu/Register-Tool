@@ -166,7 +166,7 @@ def test_all_candidates_are_checked_and_only_openai_healthy_routes_survive(monke
     def probe(proxy, **_kwargs):
         probed.append(proxy)
         if "dead" in proxy:
-            raise RuntimeError("chatgpt_unreachable")
+            raise RuntimeError("chongle_unreachable")
         return {"ok": True, "proxy": proxy}
 
     monkeypatch.setattr(cli, "CFG", _config())

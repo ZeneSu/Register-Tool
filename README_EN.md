@@ -1,17 +1,17 @@
 <div align="center">
-  <img src="./SmsWorkbench/Assets/black-kitten.png" width="140" alt="GPT-Register-Tool logo" />
-  <h1>GPT-Register-Tool</h1>
-  <p><strong>A Windows desktop workbench for ChatGPT account registration, email OTP, account management, and payment-link extraction</strong></p>
+  <img src="./SmsWorkbench/Assets/black-kitten.png" width="140" alt="chongel-Register-Tool logo" />
+  <h1>chongel-Register-Tool</h1>
+  <p><strong>A Windows desktop workbench for chongle account registration, email OTP, account management, and payment-link extraction</strong></p>
   <p>
     <a href="./README.md">简体中文</a> · <a href="./README_EN.md">English</a>
   </p>
 
-  [![CI](https://github.com/2951461586/GPT-Register-Tool/actions/workflows/ci.yml/badge.svg)](https://github.com/2951461586/GPT-Register-Tool/actions/workflows/ci.yml)
-  [![Latest Release](https://img.shields.io/github/v/release/2951461586/GPT-Register-Tool?logo=github&color=6A20D0)](https://github.com/2951461586/GPT-Register-Tool/releases)
-  [![License: MIT](https://img.shields.io/github/license/2951461586/GPT-Register-Tool?color=22C55E)](./LICENSE)
-  [![GitHub Stars](https://img.shields.io/github/stars/2951461586/GPT-Register-Tool?logo=github)](https://github.com/2951461586/GPT-Register-Tool/stargazers)
-  [![GitHub Downloads](https://img.shields.io/github/downloads/2951461586/GPT-Register-Tool/total?logo=github&color=0EA5E9)](https://github.com/2951461586/GPT-Register-Tool/releases)
-  [![Buy me AI tokens](https://buymeatokens.com/api/badge/2951461586?style=flat)](https://buymeatokens.com/2951461586?ref=badge-gpt-register-tool)
+  [![CI](https://github.com/2951461586/chongel-Register-Tool/actions/workflows/ci.yml/badge.svg)](https://github.com/2951461586/chongel-Register-Tool/actions/workflows/ci.yml)
+  [![Latest Release](https://img.shields.io/github/v/release/2951461586/chongel-Register-Tool?logo=github&color=6A20D0)](https://github.com/2951461586/chongel-Register-Tool/releases)
+  [![License: MIT](https://img.shields.io/github/license/2951461586/chongel-Register-Tool?color=22C55E)](./LICENSE)
+  [![GitHub Stars](https://img.shields.io/github/stars/2951461586/chongel-Register-Tool?logo=github)](https://github.com/2951461586/chongel-Register-Tool/stargazers)
+  [![GitHub Downloads](https://img.shields.io/github/downloads/2951461586/chongel-Register-Tool/total?logo=github&color=0EA5E9)](https://github.com/2951461586/chongel-Register-Tool/releases)
+  [![Buy me AI tokens](https://buymeatokens.com/api/badge/2951461586?style=flat)](https://buymeatokens.com/2951461586?ref=badge-chongel-register-tool)
 
   <p>
     <img src="https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows&logoColor=white" alt="Windows 10/11" />
@@ -23,10 +23,10 @@
 
 ## Introduction
 
-**GPT-Register-Tool** is a Windows desktop workbench built on **WPF (.NET 10), Python 3.12+, and native Rust** for end-to-end ChatGPT account automation and operations:
+**chongel-Register-Tool** is a Windows desktop workbench built on **WPF (.NET 10), Python 3.12+, and native Rust** for end-to-end chongle account automation and operations:
 
 - **Registration & OTP**: Dual-lane registration (built-in protocol + browser drivers), unified multi-provider email OTP and SMS verification, resumable checkpoints, and HTTP 200 AT verification.
-- **Account & Payment Workflows**: Liveness probing, layered 401 recovery, offline JWT inspection, Plus & GPT Team 5-seat trial detection, native Team hosted checkout extraction, protocol card payment, unified external paylink-server integration, and Codex / CPA / SUB2API import-export.
+- **Account & Payment Workflows**: Liveness probing, layered 401 recovery, offline JWT inspection, Plus & chongle Team 5-seat trial detection, native Team hosted checkout extraction, protocol card payment, unified external paylink-server integration, and Codex / CPA / SUB2API import-export.
 - **Native Performance & Local-First Data**: In-process Rust Sentinel VM (zero Node.js dependency) paired with [5 domain PyO3 extensions (79 hot-path units)](docs/current/rust-acceleration.md); sharded configs, sessions, and runtime state stay local and Git-ignored.
 
 Current release notes: [v2026.11.28](./docs/releases/release-v2026.11.28.md)
@@ -35,15 +35,15 @@ Current release notes: [v2026.11.28](./docs/releases/release-v2026.11.28.md)
 
 <img width="5728" height="672" alt="IPWO residential proxy" src="./docs/sponsors/ipwo.png" />
 
-[IPWO](https://www.ipwo.net) provides global residential proxy resources for ChatGPT automation tools, with multi-region IP selection and flexible proxy configuration.<br>
+[IPWO](https://www.ipwo.net) provides global residential proxy resources for chongle automation tools, with multi-region IP selection and flexible proxy configuration.<br>
 It is suitable for registration proxies, isolated network environments, and automation tasks that require project-specific network exits.<br>
-Dynamic and static IP resources are available with free testing through the [IPWO trial portal](https://www.ipwo.net/?ref=githubGPT).
+Dynamic and static IP resources are available with free testing through the [IPWO trial portal](https://www.ipwo.net/?ref=githubchongle).
 
 <img width="5728" height="672" alt="ProxyLane residential proxy" src="./docs/sponsors/proxylane.png" />
 
-[ProxyLane](https://proxylane.dev/?utm_source=gpt-register-tool&utm_medium=partnership&utm_campaign=gpt-register-tool_sponsor_202610&utm_content=github_readme) residential proxies cover 195 countries, with 95%+ of IPs rated low-risk by Scamalytics, and targeting by city, ISP, and ASN.<br>
+[ProxyLane](https://proxylane.dev/?utm_source=chongel-register-tool&utm_medium=partnership&utm_campaign=chongel-register-tool_sponsor_202610&utm_content=github_readme) residential proxies cover 195 countries, with 95%+ of IPs rated low-risk by Scamalytics, and targeting by city, ISP, and ASN.<br>
 Built for account ↔ proxy-slot binding: append a session name and city to the username to keep the same residential IP for up to 72 hours, and stay in the same city even when the IP rotates.<br>
-Chinese interface, USDT payments supported, and 30% off your first purchase with code GPTREG30.
+Chinese interface, USDT payments supported, and 30% off your first purchase with code chongleREG30.
 
 <img width="1024" height="120" alt="IPOasis global proxy" src="./docs/sponsors/ipoasis.png" />
 
@@ -55,9 +55,9 @@ With flexible geo-targeting, customizable plans, and stable connections for acco
 ## Interface Overview
 
 <div align="center">
-  <img src="./docs/assets/ui-overview-workbench.jpg" alt="GPT-Register-Tool Dark Mode Workbench Overview" width="100%" />
+  <img src="./docs/assets/ui-overview-workbench.jpg" alt="chongel-Register-Tool Dark Mode Workbench Overview" width="100%" />
   <br><br>
-  <img src="./docs/assets/ui-overview-themes.jpg" alt="GPT-Register-Tool Dual-Theme & Bilingual Interface Overview" width="100%" />
+  <img src="./docs/assets/ui-overview-themes.jpg" alt="chongel-Register-Tool Dual-Theme & Bilingual Interface Overview" width="100%" />
 </div>
 
 ## Highlights
@@ -66,15 +66,15 @@ With flexible geo-targeting, customizable plans, and stable connections for acco
 | --- | --- |
 | **Dual-lane registration & OTP** | Built-in protocol lane + browser drivers (Playwright / Camoufox / Roxy / Cloak), unified ReMail / Smailr / CFWorker / Graph / IMAP / Gmail / iCloud mailbox pools, multi-vendor SMS (SMSBower / HeroSMS / Grizzly / NexSMS), pulse scheduling, checkpoint resume, and HTTP 200 AT verification |
 | **Protocol consistency & isolation** | Per-account sticky proxy binding, GeoIP-aligned locale & timezone headers, in-process Sentinel token minting, three-hop network preflight, and 403/429 circuit protection before consuming mailboxes or OTPs |
-| **Account health & governance** | Session JSON + SQLite dual index; concurrent liveness probing, offline JWT lightweight inspection (`--inspect-accounts`), layered 401 relogin recovery, auto 2FA enrollment, Plus & GPT Team 5-seat trial detection, and Codex / CPA / SUB2API import-export |
-| **16 payment methods & card engine** | 15 Plus methods routed via `sms_tool/pay_link/extract_server.py` to an external Paylink Extraction Server, plus native in-process GPT Team 5-seat trial checkout (`team_trial`) and non-CAPTCHA Stripe `cs_` / ChatGPT `oaics_` protocol card payment (stopping safely on 3DS challenges) |
+| **Account health & governance** | Session JSON + SQLite dual index; concurrent liveness probing, offline JWT lightweight inspection (`--inspect-accounts`), layered 401 relogin recovery, auto 2FA enrollment, Plus & chongle Team 5-seat trial detection, and Codex / CPA / SUB2API import-export |
+| **16 payment methods & card engine** | 15 Plus methods routed via `sms_tool/pay_link/extract_server.py` to an external Paylink Extraction Server, plus native in-process chongle Team 5-seat trial checkout (`team_trial`) and non-CAPTCHA Stripe `cs_` / chongle `oaics_` protocol card payment (stopping safely on 3DS challenges) |
 | **Native Rust acceleration** | `native/sentinel_vm/` compiles to an in-process `sentinel_vm.dll` FFI with **zero Node.js dependency**; 5 domain PyO3 extensions (79 `rust-anything` units) accelerate 141 hot CPU functions with 0 `unsafe` and 0 MinGW runtime DLLs; see [Rust acceleration](docs/current/rust-acceleration.md) |
 | **Modern desktop workbench** | Light / Dark / System theme modes and Chinese / English UI switching; live throughput & failure-class metrics bar, collapsible log/task drawer, inline proxy-pool speed testing, system tray & `Ctrl+Alt+R` hotkey, and one-click workspace backup/restore |
 
 ## Architecture Overview
 
 <div align="center">
-  <img src="./docs/assets/architecture-overview.jpg" alt="GPT-Register-Tool System Architecture Overview" width="100%" />
+  <img src="./docs/assets/architecture-overview.jpg" alt="chongel-Register-Tool System Architecture Overview" width="100%" />
 </div>
 
 - **Five inward-only layers**: Surface → CLI / Command Adapters → Application Workflows → Provider / Driver / Persistence Adapters → Stdlib-only Foundation Kernel (`sms_tool/kernel/`), governed by `scripts/layer_manifest.json`.
@@ -95,11 +95,11 @@ See [architecture and boundaries](docs/architecture.md), [desktop UI architectur
 
 ### Installation
 
-Download the latest installer or portable archive from [GitHub Releases](https://github.com/2951461586/GPT-Register-Tool/releases), or build the desktop application from source:
+Download the latest installer or portable archive from [GitHub Releases](https://github.com/2951461586/chongel-Register-Tool/releases), or build the desktop application from source:
 
 ```powershell
-git clone https://github.com/2951461586/GPT-Register-Tool.git
-cd GPT-Register-Tool
+git clone https://github.com/2951461586/chongel-Register-Tool.git
+cd chongel-Register-Tool
 python -m pip install -r requirements.txt -c constraints.txt
 python -m sms_tool --init-config
 powershell -ExecutionPolicy Bypass -File .\SmsWorkbench\build_dotnet.ps1

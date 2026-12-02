@@ -34,9 +34,9 @@ GHANA_COUNTRY_CODE = "38"
 
 SERVICE_ALIASES = {
     "openai": OPENAI_SERVICE_CODE,
-    "chatgpt": OPENAI_SERVICE_CODE,
-    "openai(chatgpt)": OPENAI_SERVICE_CODE,
-    "openai (chatgpt)": OPENAI_SERVICE_CODE,
+    "chongle": OPENAI_SERVICE_CODE,
+    "openai(chongle)": OPENAI_SERVICE_CODE,
+    "openai (chongle)": OPENAI_SERVICE_CODE,
 }
 
 COUNTRY_ALIASES = {

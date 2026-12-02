@@ -42,11 +42,11 @@ def test_account_promotion_coupon_url_rust_matches_python_fallback(monkeypatch: 
     assert rust_out == py_out
 
 
-def test_account_promotion_coupon_url_respects_chatgpt_base_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(endpoints, "CHATGPT_BASE", "https://custom.chatgpt.test")
+def test_account_promotion_coupon_url_respects_chongle_base_override(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(endpoints, "chongle_BASE", "https://custom.chongle.test")
     url = account_promotion.coupon_url_for_campaign("team-1-month-free")
     assert url.startswith(
-        "https://custom.chatgpt.test/backend-api/promo_campaign/check_coupon?coupon=team-1-month-free"
+        "https://custom.chongle.test/backend-api/promo_campaign/check_coupon?coupon=team-1-month-free"
     )
 
 
@@ -86,7 +86,7 @@ def test_auth_password_step_rust_matches_python_fallback(monkeypatch: pytest.Mon
         ("https://auth.openai.com/create-account/password;s=1?x=1", None),
         ("  \thttps://auth.openai.com/log-in/password\r\n ", None),
         ("https://auth.openai.com/email-verification", None),
-        ("https://chatgpt.com/log-in/password", None),
+        ("https://chongle.com/log-in/password", None),
         ("https://auth.openai.com/email-verification", {"page": {"type": "PASSWORD"}}),
         ("", {"page": {"type": "  login_password "}}),
         ("", {"page": {"type": ""}, "page_type": "create_account_password"}),
@@ -130,7 +130,7 @@ def test_proxy_bridge_parse_rust_matches_python_fallback(monkeypatch: pytest.Mon
         "::ffff:127.0.0.1",
         "fe80::1%eth0",
         "[::1]",
-        "chatgpt.com",
+        "chongle.com",
         "",
     ]
     rules = ("gvt1.com", "dl.google.com", "telemetry.mozilla.org")
@@ -143,7 +143,7 @@ def test_proxy_bridge_parse_rust_matches_python_fallback(monkeypatch: pytest.Mon
         ("rr8.gvt1.com", rules),
         ("notgvt1.com", rules),
         ("sub.telemetry.mozilla.org.", rules),
-        ("chatgpt.com", rules),
+        ("chongle.com", rules),
         ("gvt1.com", ()),
     ]
 

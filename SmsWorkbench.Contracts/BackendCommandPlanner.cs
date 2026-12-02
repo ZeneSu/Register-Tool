@@ -464,9 +464,9 @@ namespace SmsWorkbench
         /// <summary>
         /// Non-CAPTCHA protocol card quote (<c>--protocol-card-quote</c>) or
         /// payment execution (<c>--protocol-card-pay</c>) for Stripe Hosted
-        /// (<c>cs_*</c>) and ChatGPT Custom (<c>oaics_*</c>) checkout URLs.
+        /// (<c>cs_*</c>) and chongle Custom (<c>oaics_*</c>) checkout URLs.
         /// <para>
-        /// Raw card JSON is passed exclusively through the <c>GPT_CARD_JSON</c>
+        /// Raw card JSON is passed exclusively through the <c>chongle_CARD_JSON</c>
         /// child-process environment variable and never enters <c>Arguments</c>.
         /// Proxy routes use <see cref="AppendProxy"/> so
         /// <c>ProxyArgumentTransport</c> strips credentials from child
@@ -517,7 +517,7 @@ namespace SmsWorkbench
             var environment = new Dictionary<string, string>();
             string cardPayload = (cardJson ?? "").Trim();
             if (!quoteOnly && !readOnly && pmId.Length == 0 && cardPayload.Length > 0)
-                environment["GPT_CARD_JSON"] = cardPayload;
+                environment["chongle_CARD_JSON"] = cardPayload;
 
             return new BackendCommandPlan(
                 quoteOnly ? "协议卡付报价" : "协议卡付",

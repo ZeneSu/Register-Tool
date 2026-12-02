@@ -85,7 +85,7 @@ def test_host_matches_blocked_uses_domain_boundaries():
     assert _host_matches_blocked("rr8---sn.gvt1.com", rules) is True
     assert _host_matches_blocked("notgvt1.com", rules) is False
     assert _host_matches_blocked("gvt1.com.evil.example", rules) is False
-    assert _host_matches_blocked("chatgpt.com", rules) is False
+    assert _host_matches_blocked("chongle.com", rules) is False
 
 
 def test_proxy_bridge_blocks_host_before_upstream_and_counts_it():
@@ -157,15 +157,15 @@ def test_open_browser_proxy_bridge_force_bridge_wraps_plain_socks():
 def test_data_saver_rules_protect_auth_sentinel_and_captcha():
     cfg = BrowserDataSaverConfig(enabled=True)
     assert is_protected_url("https://sentinel.openai.com/sentinel/sdk.js") is True
-    assert is_protected_url("https://chatgpt.com/cdn-cgi/challenge-platform/h/b") is True
-    assert should_abort_request("https://chatgpt.com/cdn-cgi/challenge-platform/img.png", "image", cfg) == (False, "")
+    assert is_protected_url("https://chongle.com/cdn-cgi/challenge-platform/h/b") is True
+    assert should_abort_request("https://chongle.com/cdn-cgi/challenge-platform/img.png", "image", cfg) == (False, "")
     assert should_abort_request("https://auth.openai.com/awe/api/v2/rum?x=1", "fetch", cfg)[0] is True
     assert should_abort_request("https://cdn.oaistatic.com/banner.webp", "image", cfg) == (True, "type:image")
     assert should_abort_request("https://cdn.oaistatic.com/assets/app-123.js", "script", cfg) == (False, "")
 
     assert is_cacheable_static_asset("https://cdn.oaistatic.com/assets/chunk-1.js", "script") is True
-    assert is_cacheable_static_asset("https://chatgpt.com/_next/static/chunks/main.js", "script") is True
-    assert is_cacheable_static_asset("https://chatgpt.com/backend-api/sentinel/req", "fetch") is False
+    assert is_cacheable_static_asset("https://chongle.com/_next/static/chunks/main.js", "script") is True
+    assert is_cacheable_static_asset("https://chongle.com/backend-api/sentinel/req", "fetch") is False
     assert is_cacheable_static_asset("https://auth.openai.com/api/accounts/user/register", "script") is False
     assert is_cacheable_static_asset("https://cdn.oaistatic.com/assets/chunk-1.js", "script", method="POST") is False
     assert is_cacheable_static_asset("https://evil.example/assets/chunk-1.js", "script") is False
@@ -253,4 +253,4 @@ def test_data_saver_config_from_config_defaults_off_and_respects_env(monkeypatch
     assert BrowserDataSaverConfig.from_config({}).enabled is True
 
     cache = StaticAssetCache(Path("."), max_age_seconds=0)
-    assert cache.put("https://chatgpt.com/api/auth/session", status=200, headers={}, body=b"{}") is False
+    assert cache.put("https://chongle.com/api/auth/session", status=200, headers={}, body=b"{}") is False

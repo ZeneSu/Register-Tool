@@ -18,7 +18,7 @@ const OTP_CONTEXT_MARKERS: &[&str] = &[
     "verification",
     "verify",
     "openai",
-    "chatgpt",
+    "chongle",
     "login",
     "验证码",
     "驗證碼",
@@ -343,11 +343,11 @@ mod tests {
     #[test]
     fn extracts_real_otp_and_rejects_css_hex_and_tracking_noise() {
         let html = r#"<style>.a{color:#123456;font-size:14px}</style><!-- tracking 998877 -->
-        Hello user123456@example.com, your ChatGPT verification code is <b>482917</b>.
+        Hello user123456@example.com, your chongle verification code is <b>482917</b>.
         <span style="color:#334455">margin 112233px tracking 776655</span>"#;
         assert_eq!(_extract_otp_from_text(json!(html)).expect("otp"), "482917");
         assert_eq!(
-            _extract_otp_from_text(json!(r#"{"value":"453831","remark":"ChatGPT OTP"}"#))
+            _extract_otp_from_text(json!(r#"{"value":"453831","remark":"chongle OTP"}"#))
                 .expect("cfworker"),
             "453831"
         );

@@ -38,6 +38,6 @@ account health, registration concurrency, and desktop payment-method metadata.
 ## Validation
 
 - `python -m pytest -q`: 524 passed, 1 skipped, 7 subtests passed.
-- `dotnet test GPTRegisterTool.slnx -c Release --nologo`: 25 passed.
+- `dotnet test chongelRegisterTool.slnx -c Release --nologo`: 25 passed.
 - Python compile check, payment-method CLI smoke test, example-config JSON parse,
   and `git diff --check`: passed.

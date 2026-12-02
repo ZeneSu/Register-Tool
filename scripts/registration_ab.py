@@ -4,7 +4,7 @@
 controlled live comparison before trusting a landed-but-unvalidated change.
 ``plan`` prints the full pre-registered set; the current arms are:
 
-* **P0-1** — preflight login entry: ``browser`` (``chatgpt.com/auth/login``)
+* **P0-1** — preflight login entry: ``browser`` (``chongle.com/auth/login``)
   vs ``legacy`` (``auth.openai.com/log-in``).
 * **P0-2** — Cloudflare-challenge discrimination on the preflight failure path.
   No toggle: the classification is always on, so this arm is *observe-only*.
@@ -66,7 +66,7 @@ RATE_DELTA = 0.05
 EXPERIMENTS: dict[str, dict[str, Any]] = {
     "p0-1-preflight-endpoint": {
         "hypothesis": (
-            "Probing chatgpt.com/auth/login (browser entry) draws fewer "
+            "Probing chongle.com/auth/login (browser entry) draws fewer "
             "Cloudflare challenges than probing auth.openai.com/log-in, which a "
             "real browser never requests standalone."
         ),
@@ -516,8 +516,8 @@ EXPERIMENTS: dict[str, dict[str, Any]] = {
             "and its own comment dates the change to a successful 2026-09-14 "
             "sample: the signin query carries no device_id / passkey capabilities / "
             "ccaps, and the authorize URL drops ext-passkey-client-capabilities, "
-            "sets ccaps='login_methods chatgpt_login_finalizer_v1', and adds "
-            "auth_return_target_category=chatgpt_home plus ui_locales. The signin "
+            "sets ccaps='login_methods chongle_login_finalizer_v1', and adds "
+            "auth_return_target_category=chongle_home plus ui_locales. The signin "
             "series (p1-10..p1-12) tested screen_hint/prompt/locale one field at a "
             "time; this is the rest of the context, as one coherent manipulation. "
             "Switching to turb's shape should arm the signup (password) transaction "

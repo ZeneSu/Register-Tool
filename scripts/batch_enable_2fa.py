@@ -430,10 +430,10 @@ def run_one(
     if mailbox is None:
         return {"email": email, "ok": False, "state": "no_mailbox", "error": "missing_mailbox"}
 
-    _raw_chat_cfg: object = CFG.get("chatgpt")
+    _raw_chat_cfg: object = CFG.get("chongle")
     chat_cfg: dict = _raw_chat_cfg if isinstance(_raw_chat_cfg, dict) else {}
     auth_base = str(chat_cfg.get("auth_base_url") or "https://auth.openai.com").rstrip("/")
-    chat_base = str(chat_cfg.get("chat_base_url") or "https://chatgpt.com").rstrip("/")
+    chat_base = str(chat_cfg.get("chat_base_url") or "https://chongle.com").rstrip("/")
 
     try:
         candidates = [

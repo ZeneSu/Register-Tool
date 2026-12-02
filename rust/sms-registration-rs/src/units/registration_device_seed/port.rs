@@ -3,7 +3,7 @@
 const NAMESPACE_URL: [u8; 16] = [
     0x6b, 0xa7, 0xb8, 0x11, 0x9d, 0xad, 0x11, 0xd1, 0x80, 0xb4, 0x00, 0xc0, 0x4f, 0xd4, 0x30, 0xc8,
 ];
-const DEVICE_SEED_SALT: &str = "gpt-register-tool:registration:";
+const DEVICE_SEED_SALT: &str = "chongel-register-tool:registration:";
 const HEX_LOWER: &[u8; 16] = b"0123456789abcdef";
 
 fn sha1_digest(parts: &[&[u8]]) -> [u8; 20] {

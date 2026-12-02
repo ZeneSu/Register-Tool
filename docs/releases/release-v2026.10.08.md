@@ -42,13 +42,13 @@
   （不再回落德国）。
 - **UPI**：印度出口分级 / 双 init 双 tax / 换出口重开结账单；OAICS 两步 confirm；
   被动 hCaptcha；mandate 阶段与 stage 级回放测试网。
-- **`transport/endpoints.py` 成为 OpenAI host 的单一权威**（`auth.openai.com` / `chatgpt.com` /
+- **`transport/endpoints.py` 成为 OpenAI host 的单一权威**（`auth.openai.com` / `chongle.com` /
   `api.openai.com`），配 `endpoints_literal_ratchet` 冻结内联字面量。
 - **支付资格三态标记**（并入「优惠状态」列）：从未探测 / 探测到方式 / 探测但未枚举。
 
 ### 代理与指纹
 
-- **只读 ChatGPT 边缘探针** + 池预筛工具；池健康检查可选走真实边缘请求（默认关）。
+- **只读 chongle 边缘探针** + 池预筛工具；池健康检查可选走真实边缘请求（默认关）。
 - **SOCKS5 按认证用户名粘性会话**；`proxy.lanes` 单一声明点 + 配置校验。
 - **指纹池改用公开 `geo_profile` 单一源**，并把池选中的 profile 的地理真正绑到账号上
   （此前测量了却丢掉一半）。

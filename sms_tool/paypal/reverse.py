@@ -574,7 +574,7 @@ class PayPalReverseClient:
 
     def _extract_auth_tokens(self) -> ReversePayResult:
         """Extract OAuth tokens from the redirect chain after payment."""
-        # Follow redirect chain: PayPal → Stripe → ChatGPT
+        # Follow redirect chain: PayPal → Stripe → chongle
         r = self._follow_redirects(self._current_url, max_hops=10)
         final_url = str(r.url)
         _LOGGER.info("%s", f"[*] Final redirect: {final_url[:80]}")
@@ -633,8 +633,8 @@ class PayPalReverseClient:
         return r
 
     def _poll_auth_session(self, last_response: Any) -> dict | None:
-        """Try to get auth session from ChatGPT API."""
-        chat_base = CFG.get("chatgpt", {}).get("chat_base_url", endpoints.CHATGPT_BASE)
+        """Try to get auth session from chongle API."""
+        chat_base = CFG.get("chongle", {}).get("chat_base_url", endpoints.chongle_BASE)
         auth_url = f"{chat_base.rstrip('/')}/api/auth/session"
 
         try:

@@ -251,7 +251,7 @@ def test_a_200_without_a_continue_url_aborts_instead_of_guessing(monkeypatch):
         sent.append({"method": method, "url": url, "label": label})
         return _response()
 
-    monkeypatch.setattr(http_utils, "CFG", {"chatgpt": {"auth_base_url": "https://auth.openai.com"}})
+    monkeypatch.setattr(http_utils, "CFG", {"chongle": {"auth_base_url": "https://auth.openai.com"}})
     monkeypatch.setattr(http_utils, "auth_impersonate", lambda: "")
     monkeypatch.setattr(http_utils, "request_with_retry", recorder)
 

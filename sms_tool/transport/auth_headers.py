@@ -46,41 +46,41 @@ _NATIVE_ORIGIN_FROM_REFERER = getattr(_NATIVE_AUTH_HEADERS, "origin_from_referer
 AUTH_IMPERSONATE = "firefox144"
 DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:144.0) Gecko/20100101 Firefox/144.0"
 DEFAULT_SEC_CH_UA = ""
-#: The web build the `chatgpt`-family requests claim (`data-seq` / `data-build` of
-#: `chatgpt.com/auth/login`, read live 2026-10-12).  The previous pair
+#: The web build the `chongle`-family requests claim (`data-seq` / `data-build` of
+#: `chongle.com/auth/login`, read live 2026-10-12).  The previous pair
 #: (8370486 / prod-fb4a8a2a...) was months stale; the reference project tracks the page the same way.
-CHATGPT_CLIENT_VERSION = "26.1022.91109"
-_OBSERVED_CHATGPT_CLIENT_VERSION = ""
+chongle_CLIENT_VERSION = "26.1022.91109"
+_OBSERVED_chongle_CLIENT_VERSION = ""
 _OBSERVED_CLIENT_VERSION_LOCK = threading.Lock()
-_CHATGPT_DOC_VERSION_PATTERNS = (
+_chongle_DOC_VERSION_PATTERNS = (
     re.compile(r'data-seq=["\']([0-9]+\.[0-9]+\.[0-9]+)["\']', re.IGNORECASE),
     re.compile(r'"clientVersion"\s*:\s*"([0-9]+\.[0-9]+\.[0-9]+)"', re.IGNORECASE),
     re.compile(r'data-build=["\']([A-Za-z0-9._-]{6,64})["\']', re.IGNORECASE),
 )
 
 
-def observe_chatgpt_document(html: str | None) -> str:
-    """Passively observe ChatGPT's current web client version from login HTML."""
+def observe_chongle_document(html: str | None) -> str:
+    """Passively observe chongle's current web client version from login HTML."""
     text = str(html or "")
     if not text:
         return ""
-    for pattern in _CHATGPT_DOC_VERSION_PATTERNS:
+    for pattern in _chongle_DOC_VERSION_PATTERNS:
         match = pattern.search(text)
         if match:
             version = match.group(1).strip()
             if version:
                 with _OBSERVED_CLIENT_VERSION_LOCK:
-                    global _OBSERVED_CHATGPT_CLIENT_VERSION
-                    _OBSERVED_CHATGPT_CLIENT_VERSION = version
+                    global _OBSERVED_chongle_CLIENT_VERSION
+                    _OBSERVED_chongle_CLIENT_VERSION = version
                 return version
     return ""
 
 
-def chatgpt_client_version() -> str:
-    """Return the dynamically observed ChatGPT client version, or the pinned fallback."""
+def chongle_client_version() -> str:
+    """Return the dynamically observed chongle client version, or the pinned fallback."""
     with _OBSERVED_CLIENT_VERSION_LOCK:
-        observed = _OBSERVED_CHATGPT_CLIENT_VERSION
-    return observed or CHATGPT_CLIENT_VERSION
+        observed = _OBSERVED_chongle_CLIENT_VERSION
+    return observed or chongle_CLIENT_VERSION
 
 
 def _browser_version(impersonate: str) -> str:
@@ -231,7 +231,7 @@ def high_entropy_client_hints_enabled() -> bool:
 
     The five high-entropy ``Sec-CH-UA-*`` headers were removed on 2026-10-31
     because the 2026-10-28 HAR shows a real Chrome sends none of them to
-    chatgpt.com / auth.openai.com (neither origin ever sends ``Accept-CH`` for
+    chongle.com / auth.openai.com (neither origin ever sends ``Accept-CH`` for
     them; the only ``Accept-CH`` in that capture came from bat.bing.com). That is
     evidence from one HAR in one browser, so the removal shipped with this
     switch: restoring the headers is the control arm that turns "59/59 accounts
@@ -301,7 +301,7 @@ def _configured_auth_profiles():
 
 
 # P0-2: weighted-random selection. Firefox stays the majority share because
-# Chrome is challenged (HTTP 403) at ChatGPT's Cloudflare edge (see the note on
+# Chrome is challenged (HTTP 403) at chongle's Cloudflare edge (see the note on
 # AUTH_FINGERPRINT_PROFILES); the reference project's 35% Chrome weight is
 # deliberately NOT copied. Each family's weight is split evenly across its
 # versions, so adding more Firefox versions raises diversity without diluting
@@ -696,7 +696,7 @@ def openai_auth_headers(
     # Chrome releases a high-entropy hint only after the **origin itself** asked
     # for it with ``Accept-CH`` (or shipped ``ch-ua-*=()`` in Permissions-Policy
     # to suppress it). The 2026-10-28 HAR of a full passwordless registration
-    # has 827 entries and **zero** high-entropy hint headers: chatgpt.com and
+    # has 827 entries and **zero** high-entropy hint headers: chongle.com and
     # auth.openai.com never send ``Accept-CH`` for them (the only ``Accept-CH``
     # in the whole capture comes from bat.bing.com, a third party we never call).
     #
@@ -730,13 +730,13 @@ def openai_auth_headers(
     if resolved_origin:
         headers["Origin"] = resolved_origin
     header_family = str(family or "auth").strip().lower()
-    if header_family == "chatgpt":
-        # Real-browser HAR captures (chatgpt.com + auth.openai.com) confirm that
+    if header_family == "chongle":
+        # Real-browser HAR captures (chongle.com + auth.openai.com) confirm that
         # ``oai-device-id`` and ``oai-session-id`` are emitted ONLY on
-        # ``chatgpt.com/backend-api/*`` and ``/backend-anon/*`` requests.
+        # ``chongle.com/backend-api/*`` and ``/backend-anon/*`` requests.
         # ``auth.openai.com/api/accounts/*`` (family="auth") and NextAuth
         # ``/api/auth/*`` (family="nextauth") never send either header; keeping
-        # them off non-chatgpt lanes removes a trivially detectable wire leak.
+        # them off non-chongle lanes removes a trivially detectable wire leak.
         did = str(did or "").strip()
         if did:
             headers["oai-device-id"] = did
@@ -785,16 +785,16 @@ def openai_auth_headers(
             "openai-sentinel-so-token",
         ):
             headers.pop(key, None)
-    elif header_family == "chatgpt":
+    elif header_family == "chongle":
         headers.update(
             {
                 # The 2026-10-23 HAR carries only `oai-client-version` on
-                # chatgpt.com backend requests; the old build-number header is
+                # chongle.com backend requests; the old build-number header is
                 # no longer sent by the web client.
-                "oai-client-version": chatgpt_client_version(),
+                "oai-client-version": chongle_client_version(),
             }
         )
-        # The 2026-10-28 HAR sends `oai-language` on every chatgpt.com
+        # The 2026-10-28 HAR sends `oai-language` on every chongle.com
         # backend-api request (`me`, `accounts/check`, sentinel prepare and
         # finalize alike), valued with the short locale tag (`hi-IN`), not the
         # weighted `Accept-Language` string. Same source as the Accept-Language
@@ -809,8 +809,8 @@ def nextauth_headers(did: str = "", **kwargs) -> dict[str, str]:
     return openai_auth_headers(did, family="nextauth", include_trace=False, **kwargs)
 
 
-def chatgpt_headers(did: str = "", **kwargs) -> dict[str, str]:
-    return openai_auth_headers(did, family="chatgpt", **kwargs)
+def chongle_headers(did: str = "", **kwargs) -> dict[str, str]:
+    return openai_auth_headers(did, family="chongle", **kwargs)
 
 
 def openai_auth_headers_lower(did: str = "", extra: dict | None = None, **kwargs) -> dict[str, str]:

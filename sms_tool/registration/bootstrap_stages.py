@@ -134,9 +134,9 @@ def bootstrap(workflow: RegistrationWorkflow) -> None:
     if not s.resume_checkpoint:
         workflow._persist_checkpoint("mailbox_ready")
     s.mailbox_service = _mailbox_service.MailboxService.create(config)
-    chatgpt_cfg = config.get("chatgpt", {})
-    s.auth_base = chatgpt_cfg.get("auth_base_url", endpoints.AUTH_BASE)
-    s.chat_base = chatgpt_cfg.get("chat_base_url", endpoints.CHATGPT_BASE)
+    chongle_cfg = config.get("chongle", {})
+    s.auth_base = chongle_cfg.get("auth_base_url", endpoints.AUTH_BASE)
+    s.chat_base = chongle_cfg.get("chat_base_url", endpoints.chongle_BASE)
     r.set_fingerprint_geo(_proxy_entry.infer_proxy_country(s.proxy))
     workflow.machine.transition(RegistrationState.MAILBOX_READY)
     if s.resume_checkpoint:
@@ -158,7 +158,7 @@ def bootstrap(workflow: RegistrationWorkflow) -> None:
     # where ``before_ids`` is captured during identity resolution.
     _emit(_LOGGER, "[*] Snapshotting mailbox (pre-OTP baseline)")
     r.snapshot_mailbox_message(s.mailbox, proxy=s.proxy)
-    _emit(_LOGGER, "[*] ChatGPT Email Registration Started")
+    _emit(_LOGGER, "[*] chongle Email Registration Started")
     # Close 0-Bootstrap before the nested sentinel and identity stages so its
     # duration and timing.total_seconds do not double-count those two stages.
     tock_named(r._tl(), "0-Bootstrap")

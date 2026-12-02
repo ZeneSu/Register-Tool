@@ -5,7 +5,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:local="clr-namespace:SmsWorkbench.Views"
                  xmlns:sys="clr-namespace:System;assembly=System.Runtime"
-                 Title="GPT Register Tool"
+                 Title="chongel Register Tool"
                  Width="1360" Height="860" MinWidth="1220" MinHeight="720"
                  WindowStartupLocation="CenterScreen"
                  Background="{DynamicResource Surface.Chrome}"

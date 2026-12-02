@@ -15,7 +15,7 @@ get wrong:
    "blank never overwrites" would silently break that, which is why the guard is
    a per-column table (``store.accounts._COALESCE_IF_BLANK``) rather than a rule.
 
-Reference for the mechanism: the third-party ``gpt-auto-register-simulated-qc-source``
+Reference for the mechanism: the third-party ``chongle-auto-register-simulated-qc-source``
 project coalesces exactly ``password`` / ``totp_secret`` in its ``save_registered``
 (``webui/db.py:595-620``).  Only the mechanism is borrowed -- that project is
 AGPL-3.0 and this repository carries no licence, so no code was copied.  The same
@@ -35,7 +35,7 @@ EMAIL = "coalesce@example.test"
 
 def _config(tmp_path: Path) -> dict:
     return {
-        "chatgpt": {},
+        "chongle": {},
         "storage": {"sqlite_path": str(tmp_path / "accounts.sqlite3")},
         "runtime": {"directory": str(tmp_path)},
     }

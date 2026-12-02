@@ -11,7 +11,7 @@
 ## 0. 结论先行
 
 1. **远端（公开）仓库确实泄露过 2 组真实供应商凭据**：一组来自 rola 的注册池条目，一组来自 kookeey 的解析样例。它们从 **2026-08-06 / 2026-09-13** 起就在 `origin/main` 上，公开可检索，仓库当时有 187 个 fork（见 2026-08-31 评估）⇒ **按已泄露处理：历史重写无意义，只能轮换**。
-2. **当前运营凭据没有泄露**：`proxylane` 那一对在 HEAD 与全部 616 个提交里 **0 命中**（逐串 pickaxe + 全历史正则两路复核），只存在于 `%LOCALAPPDATA%\GPTRegisterTool\config\proxy.json`。
+2. **当前运营凭据没有泄露**：`proxylane` 那一对在 HEAD 与全部 616 个提交里 **0 命中**（逐串 pickaxe + 全历史正则两路复核），只存在于 `%LOCALAPPDATA%\chongelRegisterTool\config\proxy.json`。
 3. **运行期通道是干净的**：`runtime/**/*.log` 里 3708 处代理串**全部已脱敏，明文 0**；代理不进 argv（走 `SMS_TOOL_PROXY*` 环境变量）；`admin.list_pool` 用 `mask_proxy`；`proxy_affinity` 只存 scheme/host/port/`session_id`；工作区备份是白名单（不吞 `runtime/`）。
 4. **真正的结构性缺陷是守卫盲区，不是某一次手滑**：`precommit_guard.py` 的内容闸门对 `docs/`、`tests/` **提前返回**，且只认 `scheme://user:pass@host`、不认 `host:port:user:pass`。两条真实凭据正好落在这两个盲区里——`--all` 当时报 clean。已修（§3）。
 5. **本地未跟踪残留已清**：`runtime/ab/p1-18/arm-*/config/` 的 9 份完整配置副本（458 处明文凭据）已删除，实验结论文件（funnel / log）保留。

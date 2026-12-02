@@ -124,7 +124,7 @@ def test_proxy_edge_probe_rust_matches_python_fallback(monkeypatch: pytest.Monke
     samples = [
         (0, "", None),
         (-1, "", None),
-        (200, "<html>ChatGPT</html>", {"server": "cloudflare"}),
+        (200, "<html>chongle</html>", {"server": "cloudflare"}),
         (302, "", {"location": "https://auth.openai.com/log-in"}),
         (401, '{"detail":"Unauthorized"}', None),
         (403, "", None),
@@ -170,7 +170,7 @@ def test_auth_headers_rust_matches_python_fallback(monkeypatch: pytest.MonkeyPat
     ]
     ref_samples = [
         "https://auth.openai.com/log-in?client_id=abc",
-        "https://chatgpt.com/backend-api/payments/checkout",
+        "https://chongle.com/backend-api/payments/checkout",
         "http://[::1]:8080/path",
         "http://[invalid/path",
         "not-a-url",

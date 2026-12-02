@@ -134,11 +134,11 @@ def test_registration_state_and_basis_stay_consistent(success, probe_pending, ex
 @pytest.mark.parametrize(
     "chat_base, page_url, expected",
     [
-        ("https://chatgpt.com/", "https://chatgpt.com/", False),
-        ("https://chatgpt.com/", "https://chatgpt.com/c/abc", False),
-        ("https://chatgpt.com/", "https://auth.openai.com/login", True),
-        ("https://chatgpt.com/", "https://CHATGPT.COM/", False),
-        ("https://chatgpt.com", "", True),
+        ("https://chongle.com/", "https://chongle.com/", False),
+        ("https://chongle.com/", "https://chongle.com/c/abc", False),
+        ("https://chongle.com/", "https://auth.openai.com/login", True),
+        ("https://chongle.com/", "https://chongle.COM/", False),
+        ("https://chongle.com", "", True),
         ("", "https://auth.openai.com/login", False),
         ("not a url", "https://auth.openai.com/login", False),
     ],

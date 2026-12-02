@@ -43,7 +43,7 @@ class PaymentCapabilityProbeTests(unittest.TestCase):
     def test_checkout_post_uses_a_supported_matching_browser_profile(self):
         with patch.object(paypal_extract.curl_requests, "post", return_value=SimpleNamespace(status_code=200)) as post:
             paypal_extract._checkout_post(
-                "https://chatgpt.com/backend-api/payments/checkout",
+                "https://chongle.com/backend-api/payments/checkout",
                 {"plan_name": "plus"},
                 "access-token",
                 "oai-did=device-1",
@@ -68,7 +68,7 @@ class PaymentCapabilityProbeTests(unittest.TestCase):
             patch.object(payment_wire.requests, "post", side_effect=AssertionError("plain TLS")),
         ):
             with self.assertRaisesRegex(RuntimeError, "curl_cffi is required"):
-                payment_wire._checkout_post("https://chatgpt.com/checkout", {}, "token")
+                payment_wire._checkout_post("https://chongle.com/checkout", {}, "token")
 
     def test_one_custom_probe_reuses_device_cookie_proxy_and_browser_identity(self):
         checkout_response = SimpleNamespace(
@@ -109,7 +109,7 @@ class PaymentCapabilityProbeTests(unittest.TestCase):
     def test_custom_session_get_uses_the_same_supported_browser_profile(self):
         with patch.object(paypal_extract.curl_requests, "get", return_value=SimpleNamespace(status_code=200)) as get:
             paypal_extract._checkout_get(
-                "https://chatgpt.com/backend-api/payments/checkout/sessions/oaics_fixture",
+                "https://chongle.com/backend-api/payments/checkout/sessions/oaics_fixture",
                 "access-token",
                 "oai-did=device-1",
                 "http://exit.test:80",

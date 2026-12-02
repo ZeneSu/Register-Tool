@@ -10,17 +10,17 @@ use crate::pynum::Num;
 
 pub mod port;
 
-fn _is_chatgpt_auth_login_landing_inner(url: Bound<'_, PyAny>) -> Result<bool, String> {
+fn _is_chongle_auth_login_landing_inner(url: Bound<'_, PyAny>) -> Result<bool, String> {
     let url: serde_json::Value = crate::pyconv::FromPy::from_py(&url)?;
-    let out = port::_is_chatgpt_auth_login_landing(url)?;
+    let out = port::_is_chongle_auth_login_landing(url)?;
     Ok(out)
 }
 
-/// `_is_chatgpt_auth_login_landing`.
+/// `_is_chongle_auth_login_landing`.
 #[pyfunction]
-#[pyo3(name = "_is_chatgpt_auth_login_landing", signature = (url))]
-fn _is_chatgpt_auth_login_landing(url: Bound<'_, PyAny>) -> PyResult<bool> {
-    _is_chatgpt_auth_login_landing_inner(url).map_err(error)
+#[pyo3(name = "_is_chongle_auth_login_landing", signature = (url))]
+fn _is_chongle_auth_login_landing(url: Bound<'_, PyAny>) -> PyResult<bool> {
+    _is_chongle_auth_login_landing_inner(url).map_err(error)
 }
 
 fn _is_signup_password_page_inner(url: Bound<'_, PyAny>) -> Result<bool, String> {
@@ -100,7 +100,7 @@ fn same_flow_so_token(
 
 pub fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {
     let sub = PyModule::new(parent.py(), "auth_flow_steps")?;
-    sub.add_function(wrap_pyfunction!(_is_chatgpt_auth_login_landing, &sub)?)?;
+    sub.add_function(wrap_pyfunction!(_is_chongle_auth_login_landing, &sub)?)?;
     sub.add_function(wrap_pyfunction!(_is_signup_password_page, &sub)?)?;
     sub.add_function(wrap_pyfunction!(_is_signup_password_step, &sub)?)?;
     sub.add_function(wrap_pyfunction!(_is_email_verification_step, &sub)?)?;

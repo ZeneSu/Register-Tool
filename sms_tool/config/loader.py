@@ -41,7 +41,7 @@ SHARD_OWNERSHIP: dict[str, str] = {
     "output": "runtime",
     "account_health": "runtime",
     "registration": "runtime",
-    "chatgpt": "runtime",
+    "chongle": "runtime",
     "email_registration": "runtime",
     "codex_oauth": "runtime",
     "payment_qualification": "runtime",
@@ -189,8 +189,8 @@ def _write_shards(shards: Mapping[str, Mapping], config_dir: Path) -> list[str]:
     ([configuration.md](../../docs/current/configuration.md)). A concurrent
     reader — the WPF shell starts several Python backends on one config
     directory, and pytest-xdist workers share one — that looks while only
-    ``proxy.json`` is published therefore sees a config with no ``chatgpt``
-    section and fails with ``chatgpt must be an object``. Staging first shrinks
+    ``proxy.json`` is published therefore sees a config with no ``chongle``
+    section and fails with ``chongle must be an object``. Staging first shrinks
     that window from "two fsyncs" to three consecutive renames. It cannot be
     closed entirely without a cross-process lock; that is why the test harness
     also gives every worker its own config directory.

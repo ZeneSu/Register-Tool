@@ -7,7 +7,7 @@ account_creation, account_2fa, codex_oauth, session_refresh, and auth_state:
   * _absolute_url         – resolve relative URLs against a base
   * _follow_continue_url  – GET a continue URL with impersonation
   * _cookie_header        – serialize session cookies to a header string
-  * _minimal_chatgpt_cookie_header  – keep only essential ChatGPT cookies
+  * _minimal_chongle_cookie_header  – keep only essential chongle cookies
   * _cookie_presence      – which auth-relevant cookies a session currently holds
   * _validate_email_otp   – POST OTP code to validate endpoint(s)
 """
@@ -32,7 +32,7 @@ _LOGGER = logging.getLogger(__name__)
 
 _NATIVE_HTTP_UTILS = load_native_module("sms-kernel-rs", "sms_kernel_rs.http_utils", "RUST_ANYTHING_UNIT_HTTP_UTILS")
 _NATIVE_IS_ALLOWED_CALLBACK_URL = getattr(_NATIVE_HTTP_UTILS, "_is_allowed_callback_url", None)
-_NATIVE_MINIMAL_CHATGPT_COOKIE_HEADER = getattr(_NATIVE_HTTP_UTILS, "_minimal_chatgpt_cookie_header", None)
+_NATIVE_MINIMAL_chongle_COOKIE_HEADER = getattr(_NATIVE_HTTP_UTILS, "_minimal_chongle_cookie_header", None)
 _NATIVE_SCALAR_TYPES = (str, type(None), bool, int, float)
 _SESSION_ID_RE = re.compile(r"\bus_[A-Za-z0-9]{16,}\b")
 _WORKSPACE_FIELD_RE = re.compile(r'"(?:workspace_id|workspaceId)"\s*:\s*"([^"\s]+)"')
@@ -268,7 +268,7 @@ def _select_callback_workspace(session, auth_base: str, current_url: str, html: 
 
 
 def _is_workspace_interstitial_path(path: str) -> bool:
-    return path in ("/workspace", "/consent") or path.startswith(("/workspace/", "/consent/", "/sign-in-with-chatgpt/"))
+    return path in ("/workspace", "/consent") or path.startswith(("/workspace/", "/consent/", "/sign-in-with-chongle/"))
 
 
 def _resolve_auth_callback_stops(
@@ -326,9 +326,9 @@ def follow_continue_url(session, url, base_headers, referer="", label="continue"
     """GET a continue URL (resolved against auth_base) with impersonation."""
     if not url:
         return None
-    chat_cfg = CFG.get("chatgpt") if isinstance(CFG, Mapping) else {}
+    chat_cfg = CFG.get("chongle") if isinstance(CFG, Mapping) else {}
     auth_base = (chat_cfg or {}).get("auth_base_url", endpoints.AUTH_BASE)
-    chat_base = (chat_cfg or {}).get("chat_base_url", endpoints.CHATGPT_BASE)
+    chat_base = (chat_cfg or {}).get("chat_base_url", endpoints.chongle_BASE)
     full_url = absolute_url(auth_base, url)
     headers = {**base_headers, "Accept": "text/html,application/xhtml+xml"}
     if referer:
@@ -362,10 +362,10 @@ _follow_continue_url = follow_continue_url
 # ── cookie helpers ────────────────────────────────────────────────────────────
 
 
-def minimal_chatgpt_cookie_header(cookie_header) -> str:
-    """Return a minimal cookie header with only essential ChatGPT cookies."""
-    if _NATIVE_MINIMAL_CHATGPT_COOKIE_HEADER is not None and isinstance(cookie_header, _NATIVE_SCALAR_TYPES):
-        return str(_NATIVE_MINIMAL_CHATGPT_COOKIE_HEADER(cookie_header))
+def minimal_chongle_cookie_header(cookie_header) -> str:
+    """Return a minimal cookie header with only essential chongle cookies."""
+    if _NATIVE_MINIMAL_chongle_COOKIE_HEADER is not None and isinstance(cookie_header, _NATIVE_SCALAR_TYPES):
+        return str(_NATIVE_MINIMAL_chongle_COOKIE_HEADER(cookie_header))
     keep = {
         "__Host-next-auth.csrf-token",
         "__Secure-next-auth.callback-url",
@@ -389,11 +389,11 @@ def minimal_chatgpt_cookie_header(cookie_header) -> str:
     return "; ".join(output)
 
 
-_minimal_chatgpt_cookie_header = minimal_chatgpt_cookie_header
+_minimal_chongle_cookie_header = minimal_chongle_cookie_header
 
 
 def cookie_header(session) -> str:
-    """Serialize session cookies to a header string, keeping only ChatGPT essentials."""
+    """Serialize session cookies to a header string, keeping only chongle essentials."""
     cookies = getattr(session, "cookies", None)
     if not cookies:
         return ""
@@ -401,7 +401,7 @@ def cookie_header(session) -> str:
         items = cookies.get_dict().items()
     else:
         items = [(cookie.name, cookie.value) for cookie in cookies]
-    return minimal_chatgpt_cookie_header("; ".join(f"{name}={value}" for name, value in items))
+    return minimal_chongle_cookie_header("; ".join(f"{name}={value}" for name, value in items))
 
 
 _cookie_header = cookie_header

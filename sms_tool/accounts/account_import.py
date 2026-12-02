@@ -118,7 +118,7 @@ def _session_input(item: Mapping[str, Any]) -> tuple[dict[str, Any] | None, str]
         "session_token": _text(item, "session_token"),
         "refresh_token": _text(item, "refresh_token"),
         "id_token": _id_token(item),
-        "plan_type": _text(item, "plan_type", "chatgpt_plan_type"),
+        "plan_type": _text(item, "plan_type", "chongle_plan_type"),
         "register_method": REGISTER_METHOD,
         "import_source": "account_cpa_json",
         # The exported ``last_refresh``/``expired`` fields describe the file, not

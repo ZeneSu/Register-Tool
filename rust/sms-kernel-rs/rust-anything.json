@@ -258,7 +258,7 @@
           "uses_instanceof": false
         },
         {
-          "name": "_minimal_chatgpt_cookie_header",
+          "name": "_minimal_chongle_cookie_header",
           "file": "sms_tool/transport/http_utils.py",
           "line": 322,
           "params": [

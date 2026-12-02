@@ -4,6 +4,6 @@ from . import _native as _root_native
 
 _native = _root_native.team_trial
 
-_jwt_chatgpt_account_id = _native._jwt_chatgpt_account_id
+_jwt_chongle_account_id = _native._jwt_chongle_account_id
 
-__all__ = ['_jwt_chatgpt_account_id']
+__all__ = ['_jwt_chongle_account_id']

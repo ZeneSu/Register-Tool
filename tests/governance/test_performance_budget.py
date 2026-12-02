@@ -64,7 +64,7 @@ def test_cli_import_stays_within_its_time_and_memory_budget() -> None:
 
 
 def test_help_stays_within_its_budget() -> None:
-    elapsed, stdout = _measure([PYTHON, str(ROOT / "chatgpt_phone_reg.py"), "--help"])
+    elapsed, stdout = _measure([PYTHON, str(ROOT / "chongle_phone_reg.py"), "--help"])
 
     assert "--registration-driver" in stdout
     assert elapsed < HELP_SECONDS, f"--help took {elapsed:.2f}s"

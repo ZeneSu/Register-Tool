@@ -68,7 +68,7 @@ public class BackendLogPresenterTests
     }
 
     [Theory]
-    [InlineData("ChatGPT Email Batch Registration - 50 accounts", "── 批量注册开始 · 共 50 个账号 ──")]
+    [InlineData("chongle Email Batch Registration - 50 accounts", "── 批量注册开始 · 共 50 个账号 ──")]
     [InlineData("Account 3/50", "── 账号 3/50 ──")]
     public void BatchBannersBecomeStageHeaders(string raw, string expected)
     {

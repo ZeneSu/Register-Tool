@@ -7,15 +7,15 @@ Two different questions were being answered by one signal:
 * **"can this proxy carry traffic?"** — ``Socks5Server``'s health probe opens a
   TCP/TLS tunnel to ``cloudflare.com:443`` and closes it.  It never sends an
   HTTP request, so an exit that Cloudflare answers with a **403 challenge for
-  ``chatgpt.com``** is still reported healthy.
-* **"will ChatGPT actually serve this exit?"** — only
+  ``chongle.com``** is still reported healthy.
+* **"will chongle actually serve this exit?"** — only
   ``registration_preflight.registration_network_preflight`` answers it, and only
   per account, so a batch discovers a blocked pool entry by burning a preflight
   slot rather than before the run.
 
 This module extracts that second question into one read-only probe an operator
 tool can run over a whole pool first.  It performs a single anonymous ``GET`` to
-the ChatGPT login edge, classifies the reply, and **never raises and never
+the chongle login edge, classifies the reply, and **never raises and never
 mutates state** -- no mailbox, no account, no checkout.
 
 Verdict vocabulary
@@ -60,12 +60,12 @@ STATUSES = (CLEAN, BLOCKED, DEGRADED, DEAD)
 #: The registration entry page.  It is Cloudflare-fronted, so an exit that can
 #: reach it is a plausible registration exit; a CF block shows up as 403/challenge
 #: here rather than only at account creation.
-CHATGPT_LOGIN_PATH = "/login"
+chongle_LOGIN_PATH = "/login"
 #: Checkout admission path an anonymous probe can hit without a session.  A real
 #: frontend reaches it during the payment flow; a non-CF <500 reply means the
 #: exit can enter that flow.
-CHATGPT_CHECKOUT_PATH = "/backend-api/payments/checkout"
-DEFAULT_CHAT_BASE = endpoints.CHATGPT_BASE
+chongle_CHECKOUT_PATH = "/backend-api/payments/checkout"
+DEFAULT_CHAT_BASE = endpoints.chongle_BASE
 DEFAULT_TIMEOUT = 15.0
 PROBE_IMPERSONATE = "chrome146"
 
@@ -87,7 +87,7 @@ _BODY_LIMIT = 65536
 
 @dataclass(frozen=True)
 class EdgeVerdict:
-    """One proxy's anonymous reachability of the ChatGPT edge.
+    """One proxy's anonymous reachability of the chongle edge.
 
     ``proxy`` is always redacted (``***:***`` credentials) so the verdict is
     safe to log, print or persist.
@@ -143,7 +143,7 @@ def classify_edge_response(
     body: str = "",
     headers: Mapping[str, Any] | Sequence[tuple[str, str]] | None = None,
 ) -> str:
-    """Map an HTTP reply from the ChatGPT edge to a verdict status.
+    """Map an HTTP reply from the chongle edge to a verdict status.
 
     Pure and total: any integer status maps to exactly one of
     :data:`STATUSES`.  The only statuses that mean "usable for registration" are
@@ -281,9 +281,9 @@ def probe_openai_edge(
     chat_base: str = DEFAULT_CHAT_BASE,
     timeout: float = DEFAULT_TIMEOUT,
     impersonate: str = PROBE_IMPERSONATE,
-    path: str = CHATGPT_LOGIN_PATH,
+    path: str = chongle_LOGIN_PATH,
 ) -> EdgeVerdict:
-    """Send one anonymous GET to a ChatGPT/OpenAI edge path through ``proxy``.
+    """Send one anonymous GET to a chongle/OpenAI edge path through ``proxy``.
 
     ``path`` defaults to the login page; callers probing *checkout admission*
     pass ``/backend-api/payments/checkout`` so the verdict answers "can this
@@ -293,7 +293,7 @@ def probe_openai_edge(
     the direct egress.  The returned verdict carries a redacted URL.
     """
     value = normalize_proxy_url(proxy)
-    target = str(chat_base or DEFAULT_CHAT_BASE).rstrip("/") + (str(path or "").strip() or CHATGPT_LOGIN_PATH)
+    target = str(chat_base or DEFAULT_CHAT_BASE).rstrip("/") + (str(path or "").strip() or chongle_LOGIN_PATH)
     redacted = redact_proxy_url(value) if value else "DIRECT"
     started = time.monotonic()
 
@@ -381,7 +381,7 @@ def edge_health(proxy: str, timeout: float = DEFAULT_TIMEOUT) -> tuple[bool, str
 
 __all__ = [
     "BLOCKED",
-    "CHATGPT_LOGIN_PATH",
+    "chongle_LOGIN_PATH",
     "CLEAN",
     "DEAD",
     "DEFAULT_CHAT_BASE",

@@ -221,8 +221,8 @@ SmsWorkbench/
 ## 5. 验收门禁（每个提交）
 
 ```bash
-dotnet build GPTRegisterTool.slnx -c Release      # 0 warning
-dotnet test  GPTRegisterTool.slnx -c Release
+dotnet build chongelRegisterTool.slnx -c Release      # 0 warning
+dotnet test  chongelRegisterTool.slnx -c Release
 python -m pytest -q tests/registration tests/workbench tests/governance
 python scripts/architecture_scan.py
 python scripts/docs_consistency_scan.py

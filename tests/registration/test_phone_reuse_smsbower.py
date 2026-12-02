@@ -35,7 +35,7 @@ from sms_tool.phone.smsbower import (
 class SmsBowerPhoneReuseTests(unittest.TestCase):
     def test_openai_ghana_aliases(self):
         self.assertEqual(normalize_service("openai"), "dr")
-        self.assertEqual(normalize_service("OpenAI (ChatGPT)"), "dr")
+        self.assertEqual(normalize_service("OpenAI (chongle)"), "dr")
         self.assertEqual(normalize_country("Ghana"), "38")
         self.assertEqual(normalize_country("+233"), "38")
         self.assertEqual(normalize_phone("233555123456"), "+233555123456")
@@ -1378,7 +1378,7 @@ class RentalProviderLifecycleTests(unittest.TestCase):
         from sms_tool.phone import registration as phone_registration
 
         cfg = {
-            "chatgpt": {},
+            "chongle": {},
             "phone_reuse": {
                 "source": "herosms",
                 "smsbower": {"api_key": "smsbower-key", "country": "38"},

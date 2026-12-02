@@ -41,7 +41,7 @@ def auto_pay(
     link_factory: Callable[[str], dict[str, Any]] | None = None,
     reverse_pay: Callable[..., dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Automatically complete PayPal payment for a ChatGPT account.
+    """Automatically complete PayPal payment for a chongle account.
 
     Args:
         reverse_only: If True, only use reverse protocol (no browser fallback).

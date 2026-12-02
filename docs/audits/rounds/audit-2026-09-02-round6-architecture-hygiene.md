@@ -44,7 +44,7 @@
 **这不是历史包袱，是模块建好了没接。** 直接后果：异常**永远没有堆栈**——
 第五轮报的「82 处 `str(e)` 进返回值伪装成功」之所以难查，根因就在这里：没有地方记录原始异常。
 
-> 二选一：在 `cli.py` / `chatgpt_phone_reg.py` / `desktop serve` 入口调 `configure_logging()`；
+> 二选一：在 `cli.py` / `chongle_phone_reg.py` / `desktop serve` 入口调 `configure_logging()`；
 > 或把文件删掉。**留着会让人误以为项目有日志。**
 
 ### 2. 🟠 P1 邮箱参数判定有两份等价实现 —— 测试保护的是没被用的那份
@@ -307,7 +307,7 @@ Python `store/normalize.py:315-349` 有 17 个平行副本，**两侧无共享�
 
 | # | 动作 | 收益 |
 |---|---|---|
-| 1 | **给 `configure_logging()` 接线**（cli.py / chatgpt_phone_reg.py / desktop serve 三处入口） | 拿到持久化日志与异常堆栈，这是后续所有排障的前提 |
+| 1 | **给 `configure_logging()` 接线**（cli.py / chongle_phone_reg.py / desktop serve 三处入口） | 拿到持久化日志与异常堆栈，这是后续所有排障的前提 |
 | 2 | 生产改调 `BackendCommandPlanner.MailboxArgumentForLine`，删 `MainWindow.Register.cs:727` 私有版 | 消一份等价实现，6 个测试转为守护生产路径 |
 | 3 | `"Saved session:"` 提为**共享常量**并加守护测试（或改走 IPC v2 事件） | 消一处静默失效 |
 | 4 | C# 删 14 个死私有方法 + 8 个零引用 public + `RunUiTaskAsync` 死参数 + `account_deatived` 死分支 | 减噪声 |
@@ -642,7 +642,7 @@ example 是**文档**，里面写着 35 个代码根本不读的键 —— 任�
 已同步给 4 处 doctor 测试的 probes 字典加上该键。
 
 ```
-[WARN] config_unread_keys: 61 key(s) set but never read: chatgpt.chat_web_client_id,
+[WARN] config_unread_keys: 61 key(s) set but never read: chongle.chat_web_client_id,
        email_registration.smailr.domains, email_registration.use_as_username, ...
          -> remove them or wire them up; run with --json for the full list
 ```

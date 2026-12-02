@@ -9,7 +9,7 @@ See [current architecture](../architecture.md) and [directory map](../directory-
 ```text
 WPF or CLI
   -> mailbox source selection
-  -> ChatGPT email registration
+  -> chongle email registration
   -> auth session/access token fetch and stable HTTP-200 AT persistence boundary
   -> JIT AT probe/OAuth refresh when payment starts
   -> unified PayPal/GoPay/GCash/GrabPay/UPI/iDEAL/PIX/Kakao Pay/BLIK/TWINT/直卡 Checkout/MoMo link extraction
@@ -35,7 +35,7 @@ WPF selected rows / CLI --email-file
 ## Repository Layout
 
 ```text
-chatgpt_phone_reg.py        Compatibility entrypoint; delegates to sms_tool.cli.
+chongle_phone_reg.py        Compatibility entrypoint; delegates to sms_tool.cli.
 config.example.json         Portable config template. Copy to config.json locally.
 config_schema.json          Cross-language config ownership manifest.
 ipc_schema.json             Resident desktop-read protocol manifest.
@@ -103,7 +103,7 @@ docs/
   k12_identity.py           Legacy Workspace identity extraction helper.
   workspace_scan.py         Legacy Workspace health check adapter; CLI scanning keeps it disabled.
   gen_pp_link.py            PayPal/Stripe payment-link generation. PayPal supports hosted long URL and PP direct approve URL; UPI uses a hosted link variant.
-  checkout_contract.py      Canonical ChatGPT Checkout/Stripe init request and response contracts.
+  checkout_contract.py      Canonical chongle Checkout/Stripe init request and response contracts.
   payment_capability.py     Checkout + Stripe init capability probe; no PM creation or confirm.
   payment_catalog.py        Versioned shared payment-method catalog loader and alias normalization.
   payment_adapters.py       Typed adapter protocol and complete registry validation.
@@ -140,7 +140,7 @@ docs/
   smsbower.py               SMSBower SMS provider activation and polling.
   sms_provider.py           SMS provider abstraction layer.
   proxy_pool.py             SOCKS5 proxy pool server with health checking.
-  session_refresh.py        Protocol and isolated-browser ChatGPT session acquisition.
+  session_refresh.py        Protocol and isolated-browser chongle session acquisition.
   payment_auth.py           JIT payment AT probe, HTTP-401 recovery chain, and token telemetry.
   payment_batch.py          Resumable batch payment executor, eligibility matrix, canary, retries, and atomic reports.
   account_liveness.py       Side-effect-free account liveness classification and quota parsing.
@@ -177,13 +177,13 @@ runtime/                    SQLite, debug output, caches, ignored by Git.
 
 | Feature surface | Owning module | May call | Must not own |
 | --- | --- | --- | --- |
-| Desktop buttons/dialogs | `SmsWorkbench/` | `chatgpt_phone_reg.py`, SQLite/session read-only display helpers, read-only SMSBower catalog lookup | ChatGPT activation lifecycle, payment protocol, mailbox polling loops |
+| Desktop buttons/dialogs | `SmsWorkbench/` | `chongle_phone_reg.py`, SQLite/session read-only display helpers, read-only SMSBower catalog lookup | chongle activation lifecycle, payment protocol, mailbox polling loops |
 | CLI command routing | `sms_tool.cli` | Focused command modules | Provider protocol internals, payment workflow implementation, or long-lived state mutation outside handlers |
 | Payment command adaptation | `sms_tool.commands.payment` | payment-link and batch public contracts, config and command helper seams | provider wire protocol, WPF state, account persistence implementation |
 | Desktop payment command planning | `SmsWorkbench.ProtocolPaymentExecution*` | immutable request/view models and Python backend command names | WPF control access, provider protocol, process-global mutable state |
 | Mailbox parsing/polling | `sms_tool.mailbox`, `sms_tool.providers/*` | Microsoft Graph, Gmail IMAP/SMTP, mailbox provider clients | Registration success persistence, payment state |
-| Phone inventory | `sms_tool.phone_reuse`, `sms_tool.smsbower` | SMS provider APIs | ChatGPT account state, payment state |
-| ChatGPT registration | `sms_tool.registration_handlers`, `sms_tool.registration_state`, `sms_tool.registration_concurrency` | immutable runtime config, mailbox/phone seams, stage resource gates, storage through result writers | Payment execution, CPA upload, process-current-directory config lookup |
+| Phone inventory | `sms_tool.phone_reuse`, `sms_tool.smsbower` | SMS provider APIs | chongle account state, payment state |
+| chongle registration | `sms_tool.registration_handlers`, `sms_tool.registration_state`, `sms_tool.registration_concurrency` | immutable runtime config, mailbox/phone seams, stage resource gates, storage through result writers | Payment execution, CPA upload, process-current-directory config lookup |
 | Auth/session refresh | `sms_tool.codex_oauth`, `sms_tool.session_refresh` | mailbox OTP seam, phone seam when explicitly enabled | Phone inventory purchasing outside configured provider seam |
 | Account liveness | `sms_tool.account_liveness` | account seed data, `/backend-api/wham/usage` | Persistence, OAuth relogin, payment creation |
 | Account recovery | `sms_tool.account_recovery` | account liveness, Codex OAuth/session refresh, storage | CPA API calls, payment creation |
@@ -193,7 +193,7 @@ runtime/                    SQLite, debug output, caches, ignored by Git.
 | Payment route planning | `sms_tool.payment_routing` | method config, named pools, stage policy | registration/mailbox proxies, provider execution |
 | Payment execution state | `sms_tool.payment_executor` | immutable request, adapter result, terminal state | CLI parsing, persistence, provider protocol details |
 | Protocol extractor terminal reporting | `services/protocol-payment/common/protocol_core.py` | method result payload, shared sensitive-data policy | route planning, account persistence, provider orchestration |
-| Checkout capability probing | `sms_tool.checkout_contract`, `sms_tool.payment_capability` | ChatGPT Checkout, Stripe init, matrix-selected country/proxy context | payment-method creation, confirm, approve, provider redirect |
+| Checkout capability probing | `sms_tool.checkout_contract`, `sms_tool.payment_capability` | chongle Checkout, Stripe init, matrix-selected country/proxy context | payment-method creation, confirm, approve, provider redirect |
 | Batch payment execution | `sms_tool.payment_batch` | JIT auth, capability probe/payment manager, eligibility matrix, proxy stages, atomic reports | Registration/mailbox procurement, token-bearing public reports |
 | PayPal return reconciliation | `sms_tool.paypal_reconciliation` | caller-supplied authenticated transport, allowlisted merchant return hosts | payment-link extraction, link persistence, payment authorization |
 | Payment reconciliation dispatch | `sms_tool.payment_reconciliation` | catalog reconciliation policy and method-owned reconciler | link generation, automatic retry of unknown side effects |
@@ -789,12 +789,12 @@ for external adapters while they migrate to typed adapter objects.
 
 ### Registration Protocol Consistency
 
-The CLI runs ChatGPT/Auth/Sentinel transport and browser-profile preflight before
+The CLI runs chongle/Auth/Sentinel transport and browser-profile preflight before
 claiming a paid or disposable mailbox. A selected route is promoted to the front
 of the account proxy pool. Each account then keeps one proxy-bound HTTP session;
 only classified network or auth-state retries create a fresh session and route.
 
-`auth_headers` owns three explicit families: NextAuth, Auth API, and ChatGPT.
+`auth_headers` owns three explicit families: NextAuth, Auth API, and chongle.
 They share the account DID, stable session logging ID, flow invocation ID, UA,
 client hints, and a GeoIP-derived locale/timezone. Sentinel QuickJS consumes the
 same fingerprint and emits separate tokens for `username_password_create`,
@@ -816,7 +816,7 @@ excluded-code checks still apply.
 
 Account liveness has one canonical backend contract. The owning implementation is
 `sms_tool.account_liveness.probe_account_liveness`, and its endpoint is
-`https://chatgpt.com/backend-api/wham/usage` (`CODEX_USAGE_URL`). The desktop
+`https://chongle.com/backend-api/wham/usage` (`CODEX_USAGE_URL`). The desktop
 `--refresh-local-quota` action, maintenance scripts, batch selection, and future
 API surfaces must reuse this implementation instead of issuing their own probe.
 
@@ -832,7 +832,7 @@ API surfaces must reuse this implementation instead of issuing their own probe.
 `sms_tool.account_recovery` owns all side effects around that contract: local
 quota-status persistence, ordered 401 recovery, verified candidate persistence,
 and permanent-deactivation records. Recovery order is OAuth Refresh Token,
-existing ChatGPT session cookie, protocol email-OTP login (curl_cffi), then
+existing chongle session cookie, protocol email-OTP login (curl_cffi), then
 Codex OAuth PKCE. Browser-based re-login has been removed; recovery is
 protocol-only. `sms_tool.cpa_import` owns only CPA-side listing, remote quota proxying,
 payload conversion, and upload; it must not become the local liveness owner again.
@@ -958,15 +958,15 @@ country rules.
 - `paypal_direct_zero_due`（PP直链-强制0元试用）: same direct PayPal approval flow, but `require_zero_due=true`; if Stripe init shows any non-zero amount, the flow stops with `checkout_not_zero_due` and does not persist a BA approval link. This strict mode also disables hosted-link fallback and old saved-link reuse so UI state cannot show a stale `link_ready` URL after the current zero-due direct generation fails.
 
 Checkout session families are deliberately split. An `oaics_*` identifier is a
-native ChatGPT Checkout session and immediately returns its
-`chatgpt.com/checkout/...` link; it must never be sent to Stripe's
+native chongle Checkout session and immediately returns its
+`chongle.com/checkout/...` link; it must never be sent to Stripe's
 `/payment_pages/{id}/init`. A `cs_*` identifier remains on the Stripe/PayPal
 protocol path and is initialized before hosted-link or direct-approval handling.
 
 #### PayPal standard approval and promotion order
 
 The direct PayPal workflow uses one isolated Checkout transaction in this
-order: Checkout creation, Stripe init, PayPal PM creation, confirm, one ChatGPT
+order: Checkout creation, Stripe init, PayPal PM creation, confirm, one chongle
 approval submission, promotion/update on that same approved Checkout, then
 polling and redirect extraction. The implementation never sends a second
 approval request for the same Checkout. An HTTP 409 payload whose approval
@@ -1007,7 +1007,7 @@ The desktop `【一键注册】` action is only a launcher; source selection is
 translated into CLI flags and the protocol remains in `sms_tool.registration`.
 
 - Mailbox registration emits `--registration-at-only --no-phone-reuse`,
-  registers by mailbox email OTP, and stores the ChatGPT access token/session.
+  registers by mailbox email OTP, and stores the chongle access token/session.
 - Phone registration uses SMSBower and stores the resulting auth session.
 - Registration never invokes a payment adapter. Protocol link extraction and
   payment execution are explicit follow-up workflows owned by the standalone
@@ -1060,13 +1060,13 @@ Legacy `SmsWorkbench/MainWindow.xaml.cs` code may:
 - Read `config.json`.
 - Apply the configured registration proxy (with local `127.0.0.1:7897` fallback) and the fixed `mailbox_proxy` route when launching non-payment commands.
 - Create temporary mailbox selection files.
-- Start `chatgpt_phone_reg.py`.
+- Start `chongle_phone_reg.py`.
 - Display SQLite/session/mailbox state.
 - Open PayPal links in Chrome incognito.
 - Render custom account and inbox popups.
 - Copy verification codes from already-fetched mailbox previews.
 
-It must not implement ChatGPT registration, PayPal protocol details, mailbox OTP polling, or direct SQLite business rules beyond display and deletion.
+It must not implement chongle registration, PayPal protocol details, mailbox OTP polling, or direct SQLite business rules beyond display and deletion.
 
 Payment and CPA operations stay separated in the UI: marking payment complete only updates PayPal status, while CPA import is launched by the explicit CPA action.
 
@@ -1074,7 +1074,7 @@ Payment and CPA operations stay separated in the UI: marking payment complete on
 
 `SmsWorkbench/build_dotnet.ps1` is the **only** supported build entrypoint. It uses `dotnet publish` (not `dotnet build`) to emit the single canonical runnable desktop artifact to `dist/net10/SmsWorkbench.exe`, then calls `SmsWorkbench/clean_dotnet_workspaces.ps1` to remove intermediate `SmsWorkbench/bin/Debug/net10.0-windows`, `SmsWorkbench/bin/Release/net10.0-windows`, and nested runtime folders such as `win-x64` so they are never treated as second distribution directories.
 
-`GPTRegisterTool.slnx` and `tests/SmsWorkbench.Tests` are the standard .NET solution and xUnit test project. `global.json` pins the SDK and `Directory.Packages.props` centralizes package versions. The analyzer baseline is limited to named legacy code-behind files; new services and view models keep the full configured analyzer set.
+`chongelRegisterTool.slnx` and `tests/SmsWorkbench.Tests` are the standard .NET solution and xUnit test project. `global.json` pins the SDK and `Directory.Packages.props` centralizes package versions. The analyzer baseline is limited to named legacy code-behind files; new services and view models keep the full configured analyzer set.
 
 > **⚠ 禁止直接运行 `dotnet build`**。直接 `dotnet build` 只会输出中间产物到 `SmsWorkbench/bin/Release/net10.0-windows/`，该路径不是分发目录，且不会自动清理。所有编译必须通过 `SmsWorkbench/build_dotnet.ps1` 完成。
 
@@ -1187,7 +1187,7 @@ it with later auth-session transport errors.
 - Load the SQLite account row for an email.
 - Merge persisted raw JSON with the session file.
 - Expose normalized `email`, `access_token`, `cookie_header`, and refresh-token fields.
-- Extract a ChatGPT access token from flat or `auth_session` shaped data.
+- Extract a chongle access token from flat or `auth_session` shaped data.
 
 Payment adapters may call this seam, but must not duplicate SQLite/session merging logic or import private helpers from each other. This keeps PayPal link regeneration, PayPal browser payment, and legacy PayPal automation independent from one another.
 
@@ -1209,13 +1209,13 @@ Payment adapters may call this seam, but must not duplicate SQLite/session mergi
 }
 ```
 
-`paypal.billing_regions` controls the Checkout billing country/currency, not the proxy exit. The current PayPal regeneration path follows the standalone long-link script logic with `paypal.link_mode=chatgpt_checkout` and `paypal.checkout_ui_mode=hosted`: it posts ChatGPT checkout for the configured billing region, calls Stripe `/v1/payment_pages/{cs_id}/init`, reads `stripe_hosted_url`, and stores the resulting hosted long URL (`checkout.stripe.com/c/pay/...` normalized to `pay.openai.com/c/pay/...`). It deliberately does not enter Stripe payment-method creation, confirm, or ChatGPT checkout approve, so it avoids the BA-specific `confirm returned no redirect` / `approve blocked` path. `paypal.resolve_ba_redirect=false` and `paypal.require_ba_token=false` are expected in this mode. With `paypal.explicit_proxy_overrides_stage_proxies=false`, a UI/CLI `--proxy` is used as the default candidate proxy but does not override stage-specific routing. Batch regeneration is intentionally conservative: `paypal.max_regenerate_workers` defaults to `1`, and `paypal.regenerate_delay_seconds` staggers accounts so a UI request with `--workers 4` does not fan out four simultaneous checkout creations and trigger `429`. With `paypal.require_zero_due=true`, non-zero checkout totals fail immediately.
+`paypal.billing_regions` controls the Checkout billing country/currency, not the proxy exit. The current PayPal regeneration path follows the standalone long-link script logic with `paypal.link_mode=chongle_checkout` and `paypal.checkout_ui_mode=hosted`: it posts chongle checkout for the configured billing region, calls Stripe `/v1/payment_pages/{cs_id}/init`, reads `stripe_hosted_url`, and stores the resulting hosted long URL (`checkout.stripe.com/c/pay/...` normalized to `pay.openai.com/c/pay/...`). It deliberately does not enter Stripe payment-method creation, confirm, or chongle checkout approve, so it avoids the BA-specific `confirm returned no redirect` / `approve blocked` path. `paypal.resolve_ba_redirect=false` and `paypal.require_ba_token=false` are expected in this mode. With `paypal.explicit_proxy_overrides_stage_proxies=false`, a UI/CLI `--proxy` is used as the default candidate proxy but does not override stage-specific routing. Batch regeneration is intentionally conservative: `paypal.max_regenerate_workers` defaults to `1`, and `paypal.regenerate_delay_seconds` staggers accounts so a UI request with `--workers 4` does not fan out four simultaneous checkout creations and trigger `429`. With `paypal.require_zero_due=true`, non-zero checkout totals fail immediately.
 
 The WPF config dropdown and `sms_tool.gen_pp_link` presets currently support `JP`, `US`, `AU`, `DE`, `FR`, `GB`, `IN`, and `BR` for checkout billing-region generation. UPI QR generation separates `checkout_country` from `payment_country`: the checkout request uses `checkout_country` for `billing_details.country/currency`, while `payment_country` records the intended local payment method country and stage routing still comes from `upi.stage_proxies`. The default split is JP checkout billing plus IN payment/provider routing. Stripe remains authoritative: if a JP checkout does not expose `upi` in `payment_method_types`, generation fails with `upi_not_available` instead of fabricating a QR.
 
 ### Checkout Contract and Capability Probe
 
-`sms_tool.checkout_contract` is the canonical schema for ChatGPT Checkout and
+`sms_tool.checkout_contract` is the canonical schema for chongle Checkout and
 Stripe init. `CheckoutRequestContract` owns the plan, entry point, promotion,
 billing country/currency, Checkout UI mode, browser locale/timezone, and Stripe
 payment-method profile. `CheckoutSessionContract` normalizes current `cs_*` and
@@ -1227,8 +1227,8 @@ response layout.
 
 `sms_tool.payment_capability.payment_method_capability_probe` is a
 side-effect-limited network probe, not a liveness-only check. It creates a
-ChatGPT Checkout and calls Stripe init, then stops before payment-method
-creation, confirm, ChatGPT approve, polling, or provider redirect. Its output is
+chongle Checkout and calls Stripe init, then stops before payment-method
+creation, confirm, chongle approve, polling, or provider redirect. Its output is
 structured as `eligible`, `ineligible`, or `unknown`, with `decision`,
 `conclusive`, amount/currency/method evidence, `retryable`, and `error_stage`.
 When zero due is required, an available method with a non-zero amount is a
@@ -1259,7 +1259,7 @@ stage-proxy routing live in `sms_tool.wallet_transport`. GoPay uses ID/IDR and
 adds an independent Promotion/Update request after Checkout so a TH promotion
 exit can produce and verify a zero-due offer before the flow returns to its ID
 provider route. GrabPay uses PH/PHP without that GoPay-only update requirement.
-The remaining sequence is Stripe init -> wallet PM -> confirm -> ChatGPT
+The remaining sequence is Stripe init -> wallet PM -> confirm -> chongle
 approve -> poll -> allowlisted provider redirect. Checkout, promotion,
 Stripe init/provider, payment-method, confirm, approve, and redirect stages may
 be routed independently.
@@ -1450,7 +1450,7 @@ module used by the PayPal adapter.
 API. It accepts an observed return URL or return payload plus a caller-supplied
 authenticated transport, disables automatic redirect following, and validates
 every hop against the `pm-redirects.stripe.com`, `pay.openai.com`, and
-`chatgpt.com/checkout/verify` route allowlist. Its typed result separates
+`chongle.com/checkout/verify` route allowlist. Its typed result separates
 `classification` (`conclusive`, `unknown`, or `failed`) from payment `outcome`
 (`succeeded`, `failed`, `cancelled`, or `unknown`) and includes structured
 retryability, stage, code, and secret-free hop evidence. Full URLs, client

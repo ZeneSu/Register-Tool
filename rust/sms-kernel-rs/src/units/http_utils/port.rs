@@ -1,4 +1,4 @@
-//! Rust port of `_is_allowed_callback_url` and `_minimal_chatgpt_cookie_header`
+//! Rust port of `_is_allowed_callback_url` and `_minimal_chongle_cookie_header`
 //! from `sms_tool/transport/http_utils.py`.
 
 use serde_json::Value;
@@ -308,7 +308,7 @@ pub fn _is_allowed_callback_url(
     Ok(matches!(port, None | Some(80) | Some(443)))
 }
 
-pub fn _minimal_chatgpt_cookie_header(cookie_header: serde_json::Value) -> Result<String, String> {
+pub fn _minimal_chongle_cookie_header(cookie_header: serde_json::Value) -> Result<String, String> {
     let raw = py_str_or_empty(&cookie_header);
     if raw.is_empty() {
         return Ok(String::new());
@@ -347,25 +347,25 @@ mod tests {
     fn allows_valid_callback_and_rejects_evil_or_userinfo() {
         assert!(
             _is_allowed_callback_url(
-                json!("https://chatgpt.com/api/auth/callback/openai?code=abc"),
+                json!("https://chongle.com/api/auth/callback/openai?code=abc"),
                 json!("https://auth.openai.com"),
-                json!("https://chatgpt.com"),
+                json!("https://chongle.com"),
             )
             .unwrap()
         );
         assert!(
             !_is_allowed_callback_url(
-                json!("https://user:pass@chatgpt.com/api/auth/callback"),
+                json!("https://user:pass@chongle.com/api/auth/callback"),
                 json!("https://auth.openai.com"),
-                json!("https://chatgpt.com"),
+                json!("https://chongle.com"),
             )
             .unwrap()
         );
         assert!(
             !_is_allowed_callback_url(
-                json!("https://chatgpt.com:8443/api/auth/callback"),
+                json!("https://chongle.com:8443/api/auth/callback"),
                 json!("https://auth.openai.com"),
-                json!("https://chatgpt.com"),
+                json!("https://chongle.com"),
             )
             .unwrap()
         );
@@ -375,7 +375,7 @@ mod tests {
     fn filters_only_essential_cookies() {
         let header = "foo=bar; __Host-next-auth.csrf-token=abc; __Secure-next-auth.session-token.0=s0; empty=; __Secure-next-auth.session-token.1=s1";
         assert_eq!(
-            _minimal_chatgpt_cookie_header(json!(header)).unwrap(),
+            _minimal_chongle_cookie_header(json!(header)).unwrap(),
             "__Host-next-auth.csrf-token=abc; __Secure-next-auth.session-token.0=s0; __Secure-next-auth.session-token.1=s1"
         );
     }

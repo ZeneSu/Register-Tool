@@ -54,7 +54,7 @@ def read_json(path: Path) -> dict[str, Any]:
 
 
 def extract_access_token(data: dict[str, Any]) -> str:
-    """Extract ChatGPT access token from flat or auth-session shaped seed data."""
+    """Extract chongle access token from flat or auth-session shaped seed data."""
     token = str(data.get("access_token") or "").strip()
     if token:
         return token

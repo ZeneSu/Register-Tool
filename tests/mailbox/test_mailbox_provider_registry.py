@@ -14,7 +14,7 @@ from sms_tool.mailbox.types import MailboxAccount
 def _config():
     return RuntimeConfig.from_mapping(
         {
-            "chatgpt": {},
+            "chongle": {},
             "email_registration": {"otp_poll_interval": 1},
             "protocol_payments": {"matrix": {"cells": []}},
         }

@@ -26,7 +26,7 @@ def _accounts_body(*, plan="free", active=False, campaign=None):
 
 
 def _account():
-    return {"access_token": "at", "chatgpt_account_id": "acc"}
+    return {"access_token": "at", "chongle_account_id": "acc"}
 
 
 def test_parse_coupon_check_eligible():
@@ -170,7 +170,7 @@ def test_not_eligible_coupon_overrides_the_campaign_hint(monkeypatch):
             ),
         )
 
-    account = {"access_token": "at", "chatgpt_account_id": "acc"}
+    account = {"access_token": "at", "chongle_account_id": "acc"}
     with patch.object(account_promotion.curl_requests, "get", side_effect=fake_get):
         result = account_promotion.check_account_promotion(account, proxy="http://exit.example:8080", coupon_probe=True)
 
@@ -199,7 +199,7 @@ def test_unconfirmed_coupon_never_advertises_a_trial(monkeypatch):
 
     with patch.object(account_promotion.curl_requests, "get", side_effect=fake_get):
         result = account_promotion.check_account_promotion(
-            {"access_token": "at", "chatgpt_account_id": "acc"},
+            {"access_token": "at", "chongle_account_id": "acc"},
             proxy="http://exit.example:8080",
             coupon_probe=True,
         )
@@ -290,7 +290,7 @@ def _accounts_body_with_personal_and_workspace(*, plan="free", active=False, plu
 
 
 def test_team_coupon_probe_detects_5_seat_trial_with_personal_account_id(monkeypatch):
-    """Probes team-1-month-free using the personal account's ChatGPT-Account-ID."""
+    """Probes team-1-month-free using the personal account's chongle-Account-ID."""
     seen: list[tuple[str, dict]] = []
 
     def fake_get(url, **kwargs):
@@ -328,7 +328,7 @@ def test_team_coupon_probe_detects_5_seat_trial_with_personal_account_id(monkeyp
     team_calls = [(u, h) for u, h in seen if "coupon=team-1-month-free" in u]
     assert len(team_calls) == 1
     assert "is_coupon_from_query_param=true" in team_calls[0][0]
-    assert team_calls[0][1]["Chatgpt-Account-Id"] == "11111111-1111-1111-1111-111111111111"
+    assert team_calls[0][1]["chongle-Account-Id"] == "11111111-1111-1111-1111-111111111111"
 
 
 def test_team_coupon_probe_combines_with_plus_trial_and_subscribed_plan(monkeypatch):

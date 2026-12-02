@@ -339,7 +339,7 @@ def _probe_config(config: Mapping[str, Any], config_source: str) -> list[dict[st
     # a question about the three files, not about the directory. Before this
     # check a fresh machine reported `config_source: ok` for an empty config
     # directory and then failed on the first command with
-    # "chatgpt must be an object".
+    # "chongle must be an object".
     source_path = Path(config_source) if config_source else None
     if source_path is not None and source_path.is_dir():
         missing = [filename for filename in SHARD_FILES.values() if not (source_path / filename).is_file()]

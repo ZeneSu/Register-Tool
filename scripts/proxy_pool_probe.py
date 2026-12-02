@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Probe the configured proxy pool against the ChatGPT edge (read-only).
+"""Probe the configured proxy pool against the chongle edge (read-only).
 
 A residential pool always contains some exits that Cloudflare answers with a
-403 challenge for ``chatgpt.com``.  ``Socks5Server``'s own health probe cannot
+403 challenge for ``chongle.com``.  ``Socks5Server``'s own health probe cannot
 see that: it opens a tunnel to ``cloudflare.com:443`` and closes it without
 sending an HTTP request, so a blocked exit is marked healthy.  Registration
 only finds out per account, through ``registration_network_preflight``.
@@ -52,10 +52,10 @@ _ORDER = {CLEAN: 0, DEGRADED: 1, BLOCKED: 2, DEAD: 3}
 
 
 def _chat_base(config: dict) -> str:
-    chatgpt = config.get("chatgpt")
-    if not isinstance(chatgpt, dict):
-        chatgpt = {}
-    return str(chatgpt.get("chat_base_url") or DEFAULT_CHAT_BASE).rstrip("/") or DEFAULT_CHAT_BASE
+    chongle = config.get("chongle")
+    if not isinstance(chongle, dict):
+        chongle = {}
+    return str(chongle.get("chat_base_url") or DEFAULT_CHAT_BASE).rstrip("/") or DEFAULT_CHAT_BASE
 
 
 def load_pool(args: argparse.Namespace, config: dict) -> list[str]:
@@ -152,11 +152,11 @@ def format_report(verdicts: list[EdgeVerdict]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Probe the proxy pool against the ChatGPT edge (read-only).")
+    parser = argparse.ArgumentParser(description="Probe the proxy pool against the chongle edge (read-only).")
     parser.add_argument("--pool", default="", help="comma/newline separated proxies (overrides config)")
     parser.add_argument("--file", default="", help="file with one proxy per line (overrides config)")
     parser.add_argument("--lane", default="protocol_registration", help="config lane when no --pool/--file")
-    parser.add_argument("--chat-base", default="", help="override the ChatGPT base URL")
+    parser.add_argument("--chat-base", default="", help="override the chongle base URL")
     parser.add_argument("--timeout", type=float, default=15.0, help="per-probe timeout seconds")
     parser.add_argument("--workers", type=int, default=8, help="concurrent probes (1 = sequential)")
     parser.add_argument("--json", action="store_true", help="emit JSON instead of a text table")

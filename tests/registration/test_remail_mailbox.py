@@ -496,9 +496,9 @@ class ReMailPickupTests(unittest.TestCase):
 
     def test_structured_code_accepts_localized_subject_from_exact_openai_sender(self):
         item = {
-            "sender": "ChatGPT <otp@tm1.openai.com>",
+            "sender": "chongle <otp@tm1.openai.com>",
             "recipient": self.account.email,
-            "subject": "ChatGPT localized subject",
+            "subject": "chongle localized subject",
             "verificationCode": "654321",
         }
 
@@ -515,7 +515,7 @@ class ReMailPickupTests(unittest.TestCase):
             "verificationCode": "654321",
         }
         self.assertEqual(mailbox_remail._trusted_structured_remail_code(self.account, item), "")
-        item.update({"sender": "ChatGPT <otp@tm1.openai.com>", "recipient": "other@example.com"})
+        item.update({"sender": "chongle <otp@tm1.openai.com>", "recipient": "other@example.com"})
         self.assertEqual(mailbox_remail._trusted_structured_remail_code(self.account, item), "")
 
     def test_router_uses_remail_polling_and_applies_clock_skew_grace(self):

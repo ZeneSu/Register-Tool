@@ -557,7 +557,7 @@ class TestTwoHopProxyChaining(unittest.TestCase):
         finally:
             closer()
 
-        with patch.dict(os.environ, {"GPT_PROXY_CHAIN_HOP": "socks5://127.0.0.1:10808"}, clear=False):
+        with patch.dict(os.environ, {"chongle_PROXY_CHAIN_HOP": "socks5://127.0.0.1:10808"}, clear=False):
             self.assertTrue(needs_bridge("socks5://host:1080"))
             env_url, env_closer = proxy_for_browser("socks5://host:1080")
             try:

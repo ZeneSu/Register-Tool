@@ -355,19 +355,19 @@ with 0 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first f
 
 | 请求 | 标签 | 重试行数 |
 |---|---|---|
-| `GET https://chatgpt.com/` | `ChatGPT prime` | **174**（其中 `1/3` 首轮 **91** 个账号命中） |
+| `GET https://chongle.com/` | `chongle prime` | **174**（其中 `1/3` 首轮 **91** 个账号命中） |
 | `GET https://auth.openai.com/create-account` | `Auth prime` | **0** |
-| `GET https://chatgpt.com/api/auth/csrf` | `Auth csrf` | **0** |
+| `GET https://chongle.com/api/auth/csrf` | `Auth csrf` | **0** |
 
-⇒ 超时**全部**发生在 `chatgpt.com`，`auth.openai.com` 一次都没有。
+⇒ 超时**全部**发生在 `chongle.com`，`auth.openai.com` 一次都没有。
 
-**为什么打的是 `chatgpt.com`**：`registration_handlers.auth_flow` 按 `registration_mode` 二选一 ——
-`passwordless` 打 `chat_base`（chatgpt.com），否则打 `auth_base/create-account`。
+**为什么打的是 `chongle.com`**：`registration_handlers.auth_flow` 按 `registration_mode` 二选一 ——
+`passwordless` 打 `chat_base`（chongle.com），否则打 `auth_base/create-account`。
 而 `email_registration.registration_mode` 在 `runtime.json` 与 `config.json` **都不存在**，
-落到 `registration_checkpoint.py:123` 的默认值 **`"passwordless"`** ⇒ 这批打的是 chatgpt.com。
+落到 `registration_checkpoint.py:123` 的默认值 **`"passwordless"`** ⇒ 这批打的是 chongle.com。
 
 ⚠️ **但改模式不是解药**：`Auth csrf`（`registration_handlers.py:738`）**无条件**打 `chat_base`，
-两种模式都会经过 chatgpt.com。改模式只降低暴露次数，不消除。
+两种模式都会经过 chongle.com。改模式只降低暴露次数，不消除。
 
 #### 5.2.2 重试阶梯：6 次请求，但只有 **2 个出口 IP**
 
@@ -384,8 +384,8 @@ with 0 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first f
 
 #### 5.2.3 现状复测（本机实测，2026-09-18 11:2x）
 
-用**生产同款调用**（`request_with_retry` + 真实 `chatgpt_headers` + `oai-did` cookie +
-`impersonate='firefox144'` + `timeout=20`）逐出口打 `chatgpt.com/`，每出口 3 次（共 30 次）：
+用**生产同款调用**（`request_with_retry` + 真实 `chongle_headers` + `oai-did` cookie +
+`impersonate='firefox144'` + `timeout=20`）逐出口打 `chongle.com/`，每出口 3 次（共 30 次）：
 
 | 出口 | 结果 |
 |---|---|
@@ -398,7 +398,7 @@ with 0 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first f
 ⇒ **6/30 = 20% 的请求吃满 20 s 超时、`0 bytes received`**，且**与出口不相关**（同一出口 3 次里时好时坏）。
 
 ⚠️ **一处必须记下的探针教训**：第一次探针自己拼请求（只给 UA + Accept，无 `oai-did` cookie、
-无 `chatgpt_headers`），得到「6/10 出口被 Cloudflare 403」的结论 —— **纯属夹具失真**。
+无 `chongle_headers`），得到「6/10 出口被 Cloudflare 403」的结论 —— **纯属夹具失真**。
 换成生产同款调用后 **403 归零、8/10 返回 200 / 460 KB**。
 ⇒ **先怀疑夹具，再怀疑实现**；探针必须复用生产调用，不能自己拼。
 
@@ -409,13 +409,13 @@ with 0 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first f
 - ❌ **不是单一坏出口**：复测里 6 个出口全绿、4 个间歇；09-17 的 78 条也均匀分布在全部 10 个索引上。
 - ✅ **是供应商/地区单一**：池中 10 条**全是同一个 rola 账号**（`SYS436615dpm_1..10`）、
   **同一个地区**（`-country-in`）、**同一个网关**（`proxysg.rola.vip:2000`）。
-  账号级重试换 sid 仍留在**同一供应商**内 ⇒ 一旦该供应商的印度出口对 `chatgpt.com` 大面积挂死，
+  账号级重试换 sid 仍留在**同一供应商**内 ⇒ 一旦该供应商的印度出口对 `chongle.com` 大面积挂死，
   **2 个 IP × 3 次尝试全部落空，账号必丢**。
 
-自洽性校验：设「出口对 chatgpt.com 挂死」的概率为 q，坏出口会让 3 次 HTTP 尝试全部挂死，
-则账号失败率 ≈ q²。实测 `ChatGPT prime` 首轮命中率 **91/126 = 72%**（≈ q），
+自洽性校验：设「出口对 chongle.com 挂死」的概率为 q，坏出口会让 3 次 HTTP 尝试全部挂死，
+则账号失败率 ≈ q²。实测 `chongle prime` 首轮命中率 **91/126 = 72%**（≈ q），
 账号失败 **78/126 = 62%**（≈ q² = 0.72² = 52%，同量级）⇒ **模型成立**：
-当晚约 **4/5 的出口**打不通 chatgpt.com。
+当晚约 **4/5 的出口**打不通 chongle.com。
 
 #### 5.2.5 建议（**未落地，需拍板**）
 
@@ -480,7 +480,7 @@ with 0 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first f
 | 四道 pre-commit 实跑 | — | 全绿（含新增 `sentinel-asset-guard: 2 pinned asset(s) match their digests`） |
 | 改动文件行尾符 | — | 7 个文件全部纯 LF，**无混合**（逐文件 `len / CRLF / LF` 三元组核对） |
 | 根因穿透（离线端到端） | `sentinel_runtime_hash_mismatch` 在事故批日志出现 **0 次** | 三层全部带出根因（`runtime/tmp/_prove_root_reason.py`，error 字段 120 字符） |
-| 出口复测（30 次请求） | 09-17：约 4/5 出口打不通 chatgpt.com | 今日：**6/30 吃满 20 s 超时**，与出口不相关（`runtime/tmp/_probe_prime_faithful.py`） |
+| 出口复测（30 次请求） | 09-17：约 4/5 出口打不通 chongle.com | 今日：**6/30 吃满 20 s 超时**，与出口不相关（`runtime/tmp/_probe_prime_faithful.py`） |
 | **全量 `pytest -q`** | 改前基线**已红**（`test_sentinel_runner.py` 3 failed，且靠命令行 `--deselect` 压成绿） | **4522 passed / 6 skipped / 841 subtests / 0 failed**，**零 deselect**（6 个 skip 为既有 skipif，非压制） |
 
 ### 7.3 备份与回滚
@@ -619,8 +619,8 @@ with 0 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first f
 
 ### 8.4 ⚠️ 该池**不解决** 62% 超时
 
-用**生产调用路径**（`request_with_retry` + `chatgpt_headers` + `oai-did` + `auth_impersonate()`）
-实测 9http 10 条在 `chatgpt.com` 上：
+用**生产调用路径**（`request_with_retry` + `chongle_headers` + `oai-did` + `auth_impersonate()`）
+实测 9http 10 条在 `chongle.com` 上：
 
 | 结果 | 条数 |
 |---|---|
@@ -629,7 +629,7 @@ with 0 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first f
 | 403 / 429 | **0** |
 
 ⇒ 与 rola **完全同一签名**（0 字节超时、零 403）。这反过来**加强**了 §5.2 的归因：
-瓶颈**不在某一家的出口信誉**，而在"印度 → chatgpt.com"这条**路径**本身
+瓶颈**不在某一家的出口信誉**，而在"印度 → chongle.com"这条**路径**本身
 （或本机到印度的链路）。加第二家的真正收益是**把单点故障域拆开**
 ——一家被封不再等于整批全灭 —— 而不是把 62% 降下来。
 

@@ -41,9 +41,9 @@ def prepare_browser_context(
     timezone_id = str(_config_value(config, "browser_timezone", "America/New_York") or "America/New_York")
     _raw_email_cfg: object = config.get("email_registration")
     email_cfg: Mapping = _raw_email_cfg if isinstance(_raw_email_cfg, Mapping) else {}
-    _raw_chat_cfg: object = config.get("chatgpt")
+    _raw_chat_cfg: object = config.get("chongle")
     chat_cfg: Mapping = _raw_chat_cfg if isinstance(_raw_chat_cfg, Mapping) else {}
-    chat_base = str(chat_cfg.get("chat_base_url") or endpoints.CHATGPT_BASE).rstrip("/")
+    chat_base = str(chat_cfg.get("chat_base_url") or endpoints.chongle_BASE).rstrip("/")
     auth_base = str(chat_cfg.get("auth_base_url") or endpoints.AUTH_BASE).rstrip("/")
     return BrowserRegistrationContext(
         selected,

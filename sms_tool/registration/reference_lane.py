@@ -1,9 +1,9 @@
 """Reference-ordered password registration lane (``registration.reference_lane``).
 
-The reference project (``turb-gpt-free-register`` ``main.py::run_registration``)
+The reference project (``turb-chongle-free-register`` ``main.py::run_registration``)
 registers in one fixed order::
 
-    preflight -> anonymous ChatGPT bootstrap -> providers -> csrf -> signin
+    preflight -> anonymous chongle bootstrap -> providers -> csrf -> signin
     (login_or_signup + prompt=login) -> follow authorize -> GET /create-account/password
     -> password-page Sentinel bundle -> user/register (email + password)
     -> GET email-otp/send -> wait code -> validate (authorize_continue Sentinel)
@@ -18,7 +18,7 @@ lane.  It owns three things:
 * :func:`apply_reference_lane` -- the preset: the lane's toggles are forced on and
   ``email_registration.registration_mode`` is forced to ``password``.
 * :func:`pre_signin` -- the two stages the toggles could not express, an anonymous
-  ChatGPT bootstrap and the ``providers`` read, run before ``csrf``.
+  chongle bootstrap and the ``providers`` read, run before ``csrf``.
 * :func:`prime_password_bundle` -- the password page's Sentinel iframe load
   (``frame.html`` + three flows sharing one ``p``).
 
@@ -34,7 +34,7 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
 from ..transport import endpoints
-from ..transport.auth_headers import auth_impersonate, chatgpt_headers, nextauth_headers
+from ..transport.auth_headers import auth_impersonate, chongle_headers, nextauth_headers
 from ..observability.operator_output import emit as _emit
 from . import sentinel_stages as _sentinel_stages
 from .flags import registration_flag
@@ -64,10 +64,10 @@ LANE_FLAGS = (
 )
 
 #: The reference opens the sign-in funnel from the login page.
-LOGIN_PAGE_REFERER = endpoints.CHATGPT_LOGIN_PAGE
-_ANON_BASE = endpoints.CHATGPT_BACKEND_ANON
-_CES_SETTINGS = endpoints.CHATGPT_CES_SETTINGS
-_PROVIDERS = endpoints.CHATGPT_AUTH_PROVIDERS
+LOGIN_PAGE_REFERER = endpoints.chongle_LOGIN_PAGE
+_ANON_BASE = endpoints.chongle_BACKEND_ANON
+_CES_SETTINGS = endpoints.chongle_CES_SETTINGS
+_PROVIDERS = endpoints.chongle_AUTH_PROVIDERS
 
 
 def reference_lane_enabled(config: Any) -> bool:
@@ -90,10 +90,10 @@ def apply_reference_lane(config: Any) -> Any:
     registration = dict(config.get("registration") or {})
     for key in LANE_FLAGS:
         registration[key] = True
-    bootstrap = dict(registration.get("chatgpt_bootstrap") or {})
+    bootstrap = dict(registration.get("chongle_bootstrap") or {})
     bootstrap["enabled"] = True
     bootstrap["authenticated"] = True
-    registration["chatgpt_bootstrap"] = bootstrap
+    registration["chongle_bootstrap"] = bootstrap
     humanize = dict(registration.get("humanize") or {})
     humanize["enabled"] = True
     registration["humanize"] = humanize
@@ -105,7 +105,7 @@ def apply_reference_lane(config: Any) -> Any:
 
 
 def anonymous_bootstrap(workflow: RegistrationWorkflow) -> list[int]:
-    """The reference's pre-signin anonymous reads of ``chatgpt.com``.
+    """The reference's pre-signin anonymous reads of ``chongle.com``.
 
     ``accounts/check``, the CES settings, ``me`` and the regional pricing config --
     exactly the set the 2026-09-14 web trace shows on the login page, nothing
@@ -126,7 +126,7 @@ def anonymous_bootstrap(workflow: RegistrationWorkflow) -> list[int]:
         if url == _CES_SETTINGS:
             headers = nextauth_headers(s.device_id, session_id=s.session_logging_id, referer=LOGIN_PAGE_REFERER)
         else:
-            headers = chatgpt_headers(
+            headers = chongle_headers(
                 s.device_id, accept="application/json", referer=LOGIN_PAGE_REFERER, session_id=s.session_logging_id
             )
         status = 0

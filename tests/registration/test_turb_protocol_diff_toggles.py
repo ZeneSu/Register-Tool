@@ -1,14 +1,14 @@
 """The four offline landings from the 2026-10-10 turb protocol diff.
 
-A function-by-function read of ``myfanhua/turb-gpt-free-register@ffcda12``
+A function-by-function read of ``myfanhua/turb-chongle-free-register@ffcda12``
 against this repo's protocol lane found four wire/flow differences that were
 never controlled variables (``docs/audits/scans/scan-2026-10-10-protocol-registration.md``
 §D1-D4).  Each now has one default-**off** toggle and one pre-registered A/B:
 
 * D1 ``registration.turb_signin_authorize_context`` -- turb's signin/authorize
   context (no ``device_id`` / passkey capabilities / ``ccaps`` on the signin
-  query; ``ccaps="login_methods chatgpt_login_finalizer_v1"``,
-  ``auth_return_target_category=chatgpt_home`` and ``ui_locales`` on the
+  query; ``ccaps="login_methods chongle_login_finalizer_v1"``,
+  ``auth_return_target_category=chongle_home`` and ``ui_locales`` on the
   authorize URL).
 * D2 ``registration.prime_password_page_fatal`` -- a password-page prime that
   does not reach ``/create-account/password`` aborts the attempt instead of
@@ -57,7 +57,7 @@ class TurbSigninAuthorizeContextTests(unittest.TestCase):
     def _url(self, enabled: bool):
         with patch.object(auth_flow.steps, "_turb_signin_authorize_context_enabled", lambda: enabled):
             return auth_flow.steps._openai_signin_url(
-                "https://chatgpt.com",
+                "https://chongle.com",
                 "did-1",
                 "logging-1",
                 "user@example.com",
@@ -108,8 +108,8 @@ class TurbSigninAuthorizeContextTests(unittest.TestCase):
             )
         params = _signin_params(url)
         self.assertNotIn("ext-passkey-client-capabilities", params)
-        self.assertEqual(params["ccaps"], ["login_methods chatgpt_login_finalizer_v1"])
-        self.assertEqual(params["auth_return_target_category"], ["chatgpt_home"])
+        self.assertEqual(params["ccaps"], ["login_methods chongle_login_finalizer_v1"])
+        self.assertEqual(params["auth_return_target_category"], ["chongle_home"])
         self.assertEqual(params["ui_locales"], ["en-US"])
 
     def test_ui_locales_is_the_first_accept_language_tag(self):
@@ -422,7 +422,7 @@ class OtpExternalUrlBranchTests(unittest.TestCase):
             branch_enabled=False,
             otp_data={
                 "page": {"type": "external_url"},
-                "continue_url": "https://chatgpt.com/api/auth/callback/openai?code=x",
+                "continue_url": "https://chongle.com/api/auth/callback/openai?code=x",
             },
         )
         self.assertEqual(stage.runtime.otp_external_url, "")
@@ -433,10 +433,10 @@ class OtpExternalUrlBranchTests(unittest.TestCase):
             branch_enabled=True,
             otp_data={
                 "page": {"type": "external_url"},
-                "continue_url": "https://chatgpt.com/api/auth/callback/openai?code=x",
+                "continue_url": "https://chongle.com/api/auth/callback/openai?code=x",
             },
         )
-        self.assertEqual(stage.runtime.otp_external_url, "https://chatgpt.com/api/auth/callback/openai?code=x")
+        self.assertEqual(stage.runtime.otp_external_url, "https://chongle.com/api/auth/callback/openai?code=x")
 
     def test_about_you_is_not_an_external_url(self):
         self.assertEqual(otp_stages._external_url_after_otp({"continue_url": "https://auth.openai.com/about-you"}), "")
@@ -450,13 +450,13 @@ class OtpExternalUrlBranchTests(unittest.TestCase):
         self.assertEqual(otp_stages._external_url_after_otp("nope"), "")
 
     def test_create_account_is_skipped_when_the_flag_is_set(self):
-        fake = _FakeWorkflow(otp_external_url="https://chatgpt.com/api/auth/callback/openai?code=x", create_data={})
+        fake = _FakeWorkflow(otp_external_url="https://chongle.com/api/auth/callback/openai?code=x", create_data={})
         fake.r.think_stage = Mock()
         cast(Any, RegistrationEmailWorkflow.create_account)(fake)
         self.assertTrue(fake.runtime.create_ok)
         self.assertEqual(
             fake.runtime.create_data,
-            {"_external_url": "https://chatgpt.com/api/auth/callback/openai?code=x"},
+            {"_external_url": "https://chongle.com/api/auth/callback/openai?code=x"},
         )
         fake.r.think_stage.assert_called_once_with("post_create_account")
 

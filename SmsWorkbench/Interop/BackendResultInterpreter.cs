@@ -234,7 +234,7 @@ public static class BackendResultInterpreter
                 else if (state == "auth_invalid") tokenInvalid++;
                 // Kept out of "其他失败": the operator's fix is a different exit, not
                 // a different account or method. Measured 2026-10-27, every row of a
-                // ChatGPT-only pool landed here with "503 Target host denied".
+                // chongle-only pool landed here with "503 Target host denied".
                 else if (state == "egress_denied") egressDenied++;
                 else failed++;
                 if (row.ContainsKey("persisted") && !BackendJson.GetBool(row, "persisted"))

@@ -67,7 +67,7 @@ class RegistrationDriverTests(unittest.TestCase):
         self.assertEqual(session["registration_driver"], "playwright")
 
     def test_browser_result_persists_mode_and_diagnostics(self):
-        diagnostics = {"url": "https://chatgpt.com/", "title": "ChatGPT"}
+        diagnostics = {"url": "https://chongle.com/", "title": "chongle"}
         session = build_browser_session_file(
             {
                 "email": "user@example.com",
@@ -95,7 +95,7 @@ class RegistrationDriverTests(unittest.TestCase):
         session = build_browser_session_file(
             {
                 "email": "user@example.com",
-                "access_token": "chatgpt-at",
+                "access_token": "chongle-at",
                 "mailbox": {
                     "email": "user@example.com",
                     "provider": "graph",
@@ -175,7 +175,7 @@ class RegistrationDriverTests(unittest.TestCase):
         from sms_tool.registration_drivers.playwright import run_browser_registration
 
         mailbox = type("Mailbox", (), {"email": "user@example.com"})()
-        config = {"chatgpt": {"chat_base_url": "https://chatgpt.com"}, "registration": {}}
+        config = {"chongle": {"chat_base_url": "https://chongle.com"}, "registration": {}}
         for driver in ("protocol", "not-a-driver"):
             with self.subTest(driver=driver):
                 result = run_browser_registration(
@@ -197,7 +197,7 @@ class RegistrationDriverTests(unittest.TestCase):
         result = run_email(
             mailbox=mailbox,
             registration_driver="protocol",
-            runtime_config={"chatgpt": {}, "registration": {}},
+            runtime_config={"chongle": {}, "registration": {}},
             persistence=persistence,
             post_process_result=post_process,
         )
@@ -221,7 +221,7 @@ class RegistrationDriverTests(unittest.TestCase):
                     mailbox=mailbox,
                     registration_driver=driver,
                     runtime_config={
-                        "chatgpt": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chatgpt.com"},
+                        "chongle": {"auth_base_url": "https://auth.openai.com", "chat_base_url": "https://chongle.com"},
                         "registration": {
                             "driver": "protocol",
                             "drivers": {
@@ -249,9 +249,9 @@ class RegistrationDriverTests(unittest.TestCase):
                         mailbox=mailbox,
                         registration_driver=driver,
                         runtime_config={
-                            "chatgpt": {
+                            "chongle": {
                                 "auth_base_url": "https://auth.openai.com",
-                                "chat_base_url": "https://chatgpt.com",
+                                "chat_base_url": "https://chongle.com",
                             },
                             "registration": {"driver": "protocol"},
                         },
@@ -281,7 +281,7 @@ class RegistrationDriverTests(unittest.TestCase):
             proxy=None,
             password="Password!1",
             mailbox=mailbox,
-            config={"chatgpt": {"chat_base_url": "https://chatgpt.com"}, "registration": {}},
+            config={"chongle": {"chat_base_url": "https://chongle.com"}, "registration": {}},
             session_factory=session_cls,
         )
         self.assertFalse(result["success"])

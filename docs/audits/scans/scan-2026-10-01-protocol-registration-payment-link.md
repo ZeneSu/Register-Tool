@@ -10,8 +10,8 @@
 >
 > | 参考 | 提交 | 日期 | 说明 |
 > |---|---|---|---|
-> | `myfanhua/turb-gpt-free-register` | `ffcda12` | 2026-09-29 | 多驱动注册（protocol/roxy/cloak/browser_use/skyvern）+ 远程提链服务 |
-> | `wangshen233/turb-gpt-free-register-oss-20260928` | `7df094e` | 2026-09-28 | 上者的 OSS 精简版；含 `promo_detector/` 与内置的 `vendor/gpt-register-tool/协议` |
+> | `myfanhua/turb-chongle-free-register` | `ffcda12` | 2026-09-29 | 多驱动注册（protocol/roxy/cloak/browser_use/skyvern）+ 远程提链服务 |
+> | `wangshen233/turb-chongle-free-register-oss-20260928` | `7df094e` | 2026-09-28 | 上者的 OSS 精简版；含 `promo_detector/` 与内置的 `vendor/chongel-register-tool/协议` |
 >
 > 本报告记录**对照取证 + 落地结果**。所有判定均给出本仓或参考仓的文件行号；
 > 落地项见 §7。
@@ -24,7 +24,7 @@
 
 | 项 | 变更 | 文件 | 测试 |
 |---|---|---|---|
-| P0-1 | 预检登录入口改为浏览器页 `chatgpt.com/auth/login?next=%2F`，`registration.preflight_login_page=legacy` 可回退 | `sms_tool/registration_preflight.py` | `tests/test_registration_preflight_login_page.py` |
+| P0-1 | 预检登录入口改为浏览器页 `chongle.com/auth/login?next=%2F`，`registration.preflight_login_page=legacy` 可回退 | `sms_tool/registration_preflight.py` | `tests/test_registration_preflight_login_page.py` |
 | P0-2 | 预检失败区分 Cloudflare 挑战（`CLOUDFLARE_CHALLENGE_MARKER`），命令层按出口整体跳过 | `sms_tool/registration_preflight.py`、`sms_tool/commands/registration.py` | 同上 + `tests/test_registration_preflight_budget.py` |
 | P1-1 | 新增只读 Plus 试用券探测并合入查优惠（`coupon_probe`，批路径默认开） | `sms_tool/accounts/account_promotion.py`、`accounts/promotion_batch.py` | `tests/test_account_promotion_coupon.py` |
 | P1-2 | 新增 `payable_amount` / `discount_breakdown` / `amount_observations` 纯解析，`offer_state` 增 `discounted_zero_due` 子态 | `sms_tool/checkout_contract.py`、`sms_tool/payment_capability.py` | `tests/test_checkout_amount_evidence.py` |
@@ -45,7 +45,7 @@ P1-3 的密码页 bundle 形态。落地只提供开关与能力，默认值见�
 | # | 结论 | 方向 | 证据 |
 |---|---|---|---|
 | ✅ | 支付链接提取：本仓本地实现 **15 个方法**（`blik/ideal/kakao/momo/pix/twint/direct_card/paypal/upi/gopay/grabpay/gcash/qris/bizum/naver_pay`），参考项目只有 **4 个方法**且**外包给远程 CDK 服务** | 本仓领先 | `payment_catalog.PAYMENT_METHODS`；`myfanhua/core/extract_link_service.py:50` |
-| ✅ | Sentinel：参考项目**反向复用本仓协议组件**作为其 Sentinel 引擎 | 本仓领先 | `wangshen233/core/sentinel_protocol.py` docstring；`vendor/gpt-register-tool/协议/` |
+| ✅ | Sentinel：参考项目**反向复用本仓协议组件**作为其 Sentinel 引擎 | 本仓领先 | `wangshen233/core/sentinel_protocol.py` docstring；`vendor/chongel-register-tool/协议/` |
 | 🔴 | **P0-1** 预检 GET `{auth_base}/log-in` 是纯机器特征（真浏览器不单独访问） | 改端点 + 加 CF 判据 | `sms_tool/registration_preflight.py:122`；`wangshen233/core/openai_auth.py:154` |
 | 🔴 | **P0-2** 注册流程内无 Cloudflare challenge 检测与换出口；403 只进会话熔断 | 对齐 `follow_authorize` | `sms_tool/http_client.py:140`；`myfanhua/core/openai_auth.py:263` |
 | 🟡 | **P1-1** 缺只读 Plus 试用券探测（`promo_campaign/check_coupon`） | 新增薄探测 | `vendor/.../plus_trial_checker.py:20,134` |
@@ -66,7 +66,7 @@ P1-3 的密码页 bundle 形态。落地只提供开关与能力，默认值见�
 | 阶段编排 + 运行时状态 | `sms_tool/registration_handlers.py` | 阶段序：auth_flow → user_register → OTP send/wait/validate → create_account → session → AT probe → TOTP |
 | 预检 | `sms_tool/registration_preflight.py` | 4 端点 + 代理 scheme 纠正 |
 | HTTP 重试 / 熔断 | `sms_tool/http_client.py` | 403/429 → `session_circuit_open` |
-| Sentinel | `sms_tool/sentinel/`（`bundle`/`client`/`runner`） | Node SDK runner + `chatgpt_checkout` 缓存 |
+| Sentinel | `sms_tool/sentinel/`（`bundle`/`client`/`runner`） | Node SDK runner + `chongle_checkout` 缓存 |
 | 失败分类 / 死路账本 | `failure_registry.py`、`registration_retry_guard.py`、`accounts/account_terminal.py` | |
 
 **已具备、与参考项目同级或更强**：
@@ -100,7 +100,7 @@ P1-3 的密码页 bundle 形态。落地只提供开关与能力，默认值见�
 |---|---|---|---|
 | `network_preflight()` 三边缘预检 | `myfanhua:236` | `registration_network_preflight` | 同级（本仓多代理 scheme 纠正） |
 | **CF challenge 检测 + 换上游重试** | `wangshen233:149,154`；`myfanhua:263 follow_authorize` | 无（见 P0-2） | **差距** |
-| 预检打 `chatgpt.com/auth/login?next=%2F` | `wangshen233:154` | 打 `{auth_base}/log-in`（P0-1） | **差距** |
+| 预检打 `chongle.com/auth/login?next=%2F` | `wangshen233:154` | 打 `{auth_base}/log-in`（P0-1） | **差距** |
 | `request_password_sentinel_bundle`（同一 `p` 三 flow） | `myfanhua:413` | `_issue_sentinel` 单 flow | 次要（P1-3） |
 | `navigate_create_account_password` / `navigate_about_you`（先导航建状态） | `myfanhua:564,695` | 直接 POST（`referer=/about-you`）；`codex_oauth` 另有 about-you 处理 | 次要（P2-2） |
 | `detect_account_unusable_text` + `_ACCOUNT_DEAD_CODES` | `myfanhua:80` | `failure_registry`/`account_terminal` | 同级 |
@@ -122,10 +122,10 @@ P1-3 的密码页 bundle 形态。落地只提供开关与能力，默认值见�
 
 `wangshen233/core/sentinel_protocol.py` 的模块 docstring 明写：
 
-> "主人手上有一份**已经改好并验证过**的协议注册机（GPT-Register-Tool 的 `协议/`），
+> "主人手上有一份**已经改好并验证过**的协议注册机（chongel-Register-Tool 的 `协议/`），
 > 它直接跑 OpenAI 的**真 sdk.js**，两趟出 token。本模块就是那个路径的适配层。"
 
-该仓 `vendor/gpt-register-tool/协议/` 即本仓协议组件的较早副本。**结论**：Sentinel
+该仓 `vendor/chongel-register-tool/协议/` 即本仓协议组件的较早副本。**结论**：Sentinel
 路径本仓是上游，不需要向参考项目学习；参考项目里"t 长度偏短"的旧告警已被其自行证伪
 （`sentinel_protocol.py` 注释）。
 
@@ -144,17 +144,17 @@ P1-3 的密码页 bundle 形态。落地只提供开关与能力，默认值见�
 > "真浏览器从不 GET auth.openai.com/log-in（09-11 抓包 219 条 ABSENT；09-13 真机复抓
 > 也没有）。这个端点只在流程内被 authorize 重定向自然触达，脱离流程单独打是纯机器特征。"
 
-因此参考项目改打 `https://chatgpt.com/auth/login?next=%2F`。
+因此参考项目改打 `https://chongle.com/auth/login?next=%2F`。
 
 **风险**：预检发生在**领取付费邮箱之前**（`commands/registration.py:100
 preflight_registration_before_mailbox`），本意是省邮箱；但用一个只有协议端会打的端点
 做预检，可能反而把出口送进 CF challenge，形成"预检越勤、越容易被拦"的自伤。
 
 **建议**：
-1. 把 `auth-login` 检查换成 `https://chatgpt.com/auth/login?next=%2F`；
+1. 把 `auth-login` 检查换成 `https://chongle.com/auth/login?next=%2F`；
    `sentinel-frame` 的 referer 同步改。
-2. `chatgpt-login`（`{chat_base}/login`）同样需要复核：参考项目证据只覆盖
-   `auth.openai.com/log-in`，但 `chatgpt.com/login` 也不在 09-11 的 219 条里。
+2. `chongle-login`（`{chat_base}/login`）同样需要复核：参考项目证据只覆盖
+   `auth.openai.com/log-in`，但 `chongle.com/login` 也不在 09-11 的 219 条里。
 3. **必须做受控线上对照**（参见 `docs/current/protocol-registration.md`
    "Validation limits"）：同一批邮箱、同一组出口，A/B 预检端点，比较
    `registration_preflight_failed:*` 与首轮 `authorize` 落点分布。不得仅凭注释改。
@@ -189,11 +189,11 @@ preflight_registration_before_mailbox`），本意是省邮箱；但用一个只
 参考项目用一个**更直接的官方端点**作主判据：
 
 ```
-GET https://chatgpt.com/backend-api/promo_campaign/check_coupon
+GET https://chongle.com/backend-api/promo_campaign/check_coupon
       ?coupon=plus-1-month-free&is_coupon_from_query_param=true
 ```
 
-（`vendor/gpt-register-tool/协议/plus_trial_checker.py:20`，
+（`vendor/chongel-register-tool/协议/plus_trial_checker.py:20`，
 `check_plus_trial()` 见 `:134`；accounts/check 只用于补充 plan/兑换细节。）
 
 **建议**：在 `account_promotion` 增加只读 `check_coupon` 探测（不兑换），与
@@ -292,8 +292,8 @@ auth step 状态并检测落入旧密码路径。本仓 `create_account`（`regi
 
 ```powershell
 cd runtime/tmp/refrepos
-git clone --depth 1 https://github.com/myfanhua/turb-gpt-free-register myfanhua
-git clone --depth 1 https://github.com/wangshen233/turb-gpt-free-register-oss-20260928 wangshen233
+git clone --depth 1 https://github.com/myfanhua/turb-chongle-free-register myfanhua
+git clone --depth 1 https://github.com/wangshen233/turb-chongle-free-register-oss-20260928 wangshen233
 ```
 
 `runtime/tmp/` 已被 `.gitignore` 排除；参考仓副本仅供对照，**不得**成为项目依赖

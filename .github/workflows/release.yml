@@ -112,17 +112,17 @@ jobs:
       # three files agree before anything is published.
       #
       # The manifest is located by GLOB, not by re-deriving its name: the build
-      # script owns that naming (`GPT-Register-Tool-v<version>.sha256.txt`, see
+      # script owns that naming (`chongel-Register-Tool-v<version>.sha256.txt`, see
       # `$safeVersion` in `scripts/build_installer.ps1`). This step used to say
-      # `GPT-Register-Tool-$env:VERSION.sha256.txt` -- no `v` -- and the first
+      # `chongel-Register-Tool-$env:VERSION.sha256.txt` -- no `v` -- and the first
       # tag-driven release died here on 2026-11-20 with
-      # "Cannot find path ...\GPT-Register-Tool-2026.11.20.sha256.txt". The
+      # "Cannot find path ...\chongel-Register-Tool-2026.11.20.sha256.txt". The
       # count guard keeps a stale manifest from being silently ignored.
       - name: Verify the assets against their checksums
         shell: pwsh
         run: |
           $dir = Join-Path $PWD 'dist/release'
-          $pattern = 'GPT-Register-Tool-*.sha256.txt'
+          $pattern = 'chongel-Register-Tool-*.sha256.txt'
           $manifests = @(Get-ChildItem -Path $dir -Filter $pattern -File)
           if ($manifests.Count -ne 1) {
             throw "expected one checksum manifest, found $($manifests.Count)"

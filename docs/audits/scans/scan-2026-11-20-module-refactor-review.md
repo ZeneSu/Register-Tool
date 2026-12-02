@@ -147,7 +147,7 @@ teardown 不执行。175 个文件一次性 codemod 属于本仓明确视为不�
 
 - `python -m pytest tests -q -n 4 --dist loadfile` → **7669 passed / 12 skipped / 1367 subtests**
 - `python -m pytest tests -q`（带 `--cov`）→ **72%**（57721 / 16107）
-- `dotnet test GPTRegisterTool.slnx -c Release` → **787 passed**，`dotnet build` 0 warning
+- `dotnet test chongelRegisterTool.slnx -c Release` → **787 passed**，`dotnet build` 0 warning
 - `pyright` → 0 error；`format_guard` / `line_ending_guard` / `docs_consistency_scan` /
   `module_coverage_check` / `architecture_scan` / `config_schema_check` /
   `ipc_schema_check` / `result_schema_check` 全绿

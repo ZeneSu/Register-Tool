@@ -5,6 +5,6 @@ from . import _native as _root_native
 _native = _root_native.agent_identity_jwt
 
 _jwt_claims = _native._jwt_claims
-_chatgpt_user_id = _native._chatgpt_user_id
+_chongle_user_id = _native._chongle_user_id
 
-__all__ = ['_jwt_claims', '_chatgpt_user_id']
+__all__ = ['_jwt_claims', '_chongle_user_id']

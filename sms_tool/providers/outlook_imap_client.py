@@ -32,7 +32,7 @@ def is_outlook_mailbox(mailbox):
 def outlook_login_email(mailbox):
     """Return the Microsoft mailbox principal used for OAuth IMAP login.
 
-    ChatGPT may register a ``+alias`` address, but Microsoft XOAUTH2 expects the
+    chongle may register a ``+alias`` address, but Microsoft XOAUTH2 expects the
     owning mailbox address rather than that delivery alias.
     """
     explicit = str(getattr(mailbox, "login_email", "") or "").strip().lower()

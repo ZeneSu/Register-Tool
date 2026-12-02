@@ -211,7 +211,7 @@ _diag_x.py               已忽略
 - **[中]** `constraints.txt` 是孤儿：`.github/workflows/ci.yml:42` 实测为 `pip install -r requirements.txt`，**无 `-c constraints.txt`**；`pytest-cov` 进了 `requirements.txt:24` 却未进 constraints
 - **[中]** `playwright-stealth==2.0.3` — 上游为 fork 链（原项目 → AtuboDad → Mattwmaster58 2.x），PyPI 自述 "proof-of-concept starting point"、"Don't expect this to bypass anything"。仅 `registration_drivers/stealth.py` 1 处使用，却承担反检测职责
 - **[低]** `httpx[http2,socks]`（`requirements.txt:5`）与 `selenium`（`:19`）在 `sms_tool/`/`services/`/`scripts/`/`tests/` 中 **0 处 import**
-- **[低]** `scripts/installer/GPTRegisterToolSetup.csproj` **未列入 `GPTRegisterTool.slnx`** → 解决方案级构建跳过安装器；同时它 0 个 `PackageReference` 却继承 CPM 与 `RestorePackagesWithLockFile=true` 并已生成 lock 文件
+- **[低]** `scripts/installer/chongelRegisterToolSetup.csproj` **未列入 `chongelRegisterTool.slnx`** → 解决方案级构建跳过安装器；同时它 0 个 `PackageReference` 却继承 CPM 与 `RestorePackagesWithLockFile=true` 并已生成 lock 文件
 - **[低]** NuGet 治理到位：`Directory.Packages.props` 10 个 `PackageVersion` **全部被消费，无孤儿包**；4 个项目 lock 文件齐备；`Directory.Build.props:9` 把 NU1901-NU1904（漏洞包）设为错误
 
 ## 六、P1/P2：类型化与可维护性（Python）

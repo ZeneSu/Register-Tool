@@ -4,7 +4,7 @@
 > The **number is a contract**: tests, scripts and other docs cite `Rule 24`,
 > so a renumbered rule is a broken reference, not a cosmetic change.
 
-- **Enforced by**: `pytest tests/workbench/test_desktop_read.py::test_desktop_read_is_reported_as_handled`; `python chatgpt_phone_reg.py --desktop-read accounts --desktop-ipc` exits 0 with exactly one result frame
+- **Enforced by**: `pytest tests/workbench/test_desktop_read.py::test_desktop_read_is_reported_as_handled`; `python chongle_phone_reg.py --desktop-read accounts --desktop-ipc` exits 0 with exactly one result frame
 - **Source section**: CLI; WPF UI
 
 ## Rule

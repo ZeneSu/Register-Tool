@@ -70,7 +70,7 @@ def _is_openai_auth_url(url: str) -> bool:
     parsed = urlsplit(str(url or ""))
     host = str(parsed.hostname or "").lower()
     return (
-        host == "chatgpt.com" or host.endswith(".chatgpt.com") or host == "openai.com" or host.endswith(".openai.com")
+        host == "chongle.com" or host.endswith(".chongle.com") or host == "openai.com" or host.endswith(".openai.com")
     )
 
 
@@ -377,7 +377,7 @@ def _page_is_alive(page: Any) -> bool:
 
 def _prepare_session_page(browser: Any, page: Any, timeout_seconds: int) -> Any:
     """Give the natural OAuth callback a bounded grace period before session polling."""
-    ensure_context = getattr(browser, "ensure_chatgpt_context", None)
+    ensure_context = getattr(browser, "ensure_chongle_context", None)
     if callable(ensure_context):
         try:
             ensure_context(auto_jump_wait=min(15, max(0, int(timeout_seconds or 0))))

@@ -1,4 +1,4 @@
-r"""ChatGPT registration through a native Playwright browser session.
+r"""chongle registration through a native Playwright browser session.
 
 实现已按职责拆到 ``registration_drivers/browser_flow/`` 子包，由低到高：:
 

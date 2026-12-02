@@ -112,7 +112,7 @@ jobs:
       # because an earlier test resolves the same symbols outside a patch, so
       # that ordering can never see this class of defect.
       - run: python -m pytest -q tests/registration tests/workbench
-      - run: dotnet test GPTRegisterTool.slnx -c Release
+      - run: dotnet test chongelRegisterTool.slnx -c Release
       # C# build-warning ratchet. `Directory.Build.props` turns only NuGet codes
       # into errors, so CS/CA/xUnit-analyzer warnings had no gate at all: 12 of
       # them had accumulated in the test project by 2026-10-20 with every check

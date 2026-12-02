@@ -629,8 +629,8 @@ def test_node_runner_failure_without_configured_fallback_propagates():
             )
 
 
-def test_chatgpt_checkout_flow_is_registered():
-    assert client.CHECKOUT_SENTINEL_FLOW == "chatgpt_checkout"
+def test_chongle_checkout_flow_is_registered():
+    assert client.CHECKOUT_SENTINEL_FLOW == "chongle_checkout"
     assert client.FLOW_PAGE_URLS[client.CHECKOUT_SENTINEL_FLOW]
 
 
@@ -695,7 +695,7 @@ def test_authorize_continue_bundle_cannot_satisfy_the_email_otp_validate_flow():
 
 
 def test_checkout_sentinel_never_uses_the_legacy_issuer():
-    """The legacy issuer cannot mint ``chatgpt_checkout``; it must raise instead."""
+    """The legacy issuer cannot mint ``chongle_checkout``; it must raise instead."""
     with (
         patch(
             "sms_tool.sentinel.client.issue_sentinel_token",
@@ -703,7 +703,7 @@ def test_checkout_sentinel_never_uses_the_legacy_issuer():
         ),
         patch("sms_tool.registration.sentinel_tokens.extract_sentinel", return_value={}) as legacy,
     ):
-        with pytest.raises(client.SentinelIssueError, match="sentinel_fallback_incomplete:chatgpt_checkout"):
+        with pytest.raises(client.SentinelIssueError, match="sentinel_fallback_incomplete:chongle_checkout"):
             client.issue_sentinel_flow(
                 flow=client.CHECKOUT_SENTINEL_FLOW,
                 device_id=DEVICE_ID,

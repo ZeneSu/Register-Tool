@@ -1,4 +1,4 @@
-"""Real-browser fallback for the ChatGPT Checkout capability probe.
+"""Real-browser fallback for the chongle Checkout capability probe.
 
 The protocol ``payments/checkout`` create gate answers ``400 unusual activity``
 for some accounts regardless of egress (see ``docs/current/account-health.md``).
@@ -27,7 +27,7 @@ from .checkout_contract import (
 )
 from .capability import (
     CapabilityProbeError,
-    ChatGPTStripeCapabilityTransport,
+    chongleStripeCapabilityTransport,
 )
 from .qualification_states import load_native_module
 
@@ -43,7 +43,7 @@ _NATIVE_SCALAR_TYPES = (str, type(None), bool, int, float)
 #: Route fetched from the page. Relative on purpose: it inherits the real
 #: browser origin so the request is same-origin.
 CHECKOUT_ROUTE = "/backend-api/payments/checkout"
-_CHATGPT_ORIGIN = endpoints.CHATGPT_ORIGIN
+_chongle_ORIGIN = endpoints.chongle_ORIGIN
 
 
 def _load_sync_playwright() -> Any:
@@ -72,9 +72,9 @@ def _cookies_from_header(cookie_header: str, device_id: str) -> list[dict[str, s
         value = value.strip().strip('"')
         if name and value and name not in seen:
             seen.add(name)
-            cookies.append({"name": name, "value": value, "url": _CHATGPT_ORIGIN})
+            cookies.append({"name": name, "value": value, "url": _chongle_ORIGIN})
     if device_id and "oai-did" not in seen:
-        cookies.append({"name": "oai-did", "value": device_id, "url": _CHATGPT_ORIGIN})
+        cookies.append({"name": "oai-did", "value": device_id, "url": _chongle_ORIGIN})
     return cookies
 
 
@@ -117,7 +117,7 @@ class BrowserCapabilityTransport:
         except (TypeError, ValueError):
             resolved_timeout = 45000
         self.timeout_ms = max(10_000, min(resolved_timeout, 120_000))
-        self._protocol = ChatGPTStripeCapabilityTransport()
+        self._protocol = chongleStripeCapabilityTransport()
 
     # ── later stages are unchanged; delegate to the protocol transport ──
     def stripe_init(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
@@ -187,7 +187,7 @@ class BrowserCapabilityTransport:
                     def route_handler(route: Any) -> None:
                         request = route.request
                         low = str(request.url or "").lower()
-                        if "chatgpt.com/backend-api/" not in low:
+                        if "chongle.com/backend-api/" not in low:
                             route.continue_()
                             return
                         try:
@@ -203,7 +203,7 @@ class BrowserCapabilityTransport:
 
                     page = browser_context.new_page()
                     page.route("**/*", route_handler)
-                    page.goto(_CHATGPT_ORIGIN, wait_until="domcontentloaded", timeout=self.timeout_ms)
+                    page.goto(_chongle_ORIGIN, wait_until="domcontentloaded", timeout=self.timeout_ms)
                     page.wait_for_timeout(1500)
                     fetched = page.evaluate(
                         """async ({route, body, device}) => {

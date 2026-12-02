@@ -6,9 +6,9 @@ from typing import Any
 
 def _base_config() -> dict[str, Any]:
     return {
-        "chatgpt": {
+        "chongle": {
             "auth_base_url": "https://auth.openai.com",
-            "chat_base_url": "https://chatgpt.com",
+            "chat_base_url": "https://chongle.com",
         }
     }
 

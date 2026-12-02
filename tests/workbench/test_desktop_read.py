@@ -16,7 +16,7 @@ from sms_tool.storage import mark_promotion_status, upsert_account
 
 def _config(tmp_path: Path) -> dict:
     return {
-        "chatgpt": {},
+        "chongle": {},
         "storage": {"sqlite_path": str(tmp_path / "accounts.sqlite3")},
         "runtime": {"directory": str(tmp_path)},
     }
@@ -27,7 +27,7 @@ def _access_token(plan_type: str) -> str:
         base64.urlsafe_b64encode(
             json.dumps(
                 {
-                    "https://api.openai.com/auth": {"chatgpt_plan_type": plan_type},
+                    "https://api.openai.com/auth": {"chongle_plan_type": plan_type},
                 }
             ).encode()
         )

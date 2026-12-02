@@ -1,6 +1,6 @@
 """Checkout-create Sentinel wiring and the read-only payment-methods signal.
 
-The create gate needs the ``chatgpt_checkout`` token *pair*; a lone main token
+The create gate needs the ``chongle_checkout`` token *pair*; a lone main token
 is answered with ``400 unusual activity`` (reference project + UPI lane). These
 tests pin the wiring at the shared ``_checkout_post`` seam and the read-only
 signal that survives a refused create.
@@ -18,7 +18,7 @@ from sms_tool.payment import capability as pc
 from sms_tool.payment.checkout_contract import CheckoutRequestContract, CheckoutSessionContract
 from sms_tool.payment.capability import (
     CapabilityProbeError,
-    ChatGPTStripeCapabilityTransport,
+    chongleStripeCapabilityTransport,
     payment_method_capability_probe,
 )
 
@@ -27,7 +27,7 @@ SENTINEL_PAIR = {
     "OpenAI-Sentinel-Token": "sentinel-token-fixture",
     "OpenAI-Sentinel-SO-Token": "sentinel-so-fixture",
 }
-CREATE_URL = "https://chatgpt.com/backend-api/payments/checkout"
+CREATE_URL = "https://chongle.com/backend-api/payments/checkout"
 
 
 class _Resp:
@@ -55,7 +55,7 @@ def test_checkout_create_attaches_sentinel_pair():
         patch("sms_tool.sentinel.checkout_sentinel_headers", return_value=dict(SENTINEL_PAIR)) as mint,
     ):
         paypal_extract._checkout_post(
-            CREATE_URL, {"plan_name": "chatgptplusplan"}, "at", "oai-did=device-1", "http://exit.test:80", 20
+            CREATE_URL, {"plan_name": "chongleplusplan"}, "at", "oai-did=device-1", "http://exit.test:80", 20
         )
 
     assert seen["headers"]["OpenAI-Sentinel-Token"] == "sentinel-token-fixture"
@@ -72,8 +72,8 @@ def test_checkout_update_does_not_attach_create_sentinel():
         patch("sms_tool.sentinel.checkout_sentinel_headers", return_value=dict(SENTINEL_PAIR)) as mint,
     ):
         paypal_extract._checkout_post(
-            "https://chatgpt.com/backend-api/payments/checkout/update",
-            {"plan_name": "chatgptplusplan"},
+            "https://chongle.com/backend-api/payments/checkout/update",
+            {"plan_name": "chongleplusplan"},
             "at",
             "oai-did=device-1",
             "",
@@ -134,7 +134,7 @@ def test_capability_transport_attaches_sentinel_pair_to_create():
         patch.object(paypal_extract.curl_requests, "post", side_effect=fake_post),
         patch("sms_tool.sentinel.checkout_sentinel_headers", return_value=dict(SENTINEL_PAIR)) as mint,
     ):
-        ChatGPTStripeCapabilityTransport().create_checkout(
+        chongleStripeCapabilityTransport().create_checkout(
             contract,
             access_token="at",
             auth_context={"device_id": "device-1"},
@@ -362,7 +362,7 @@ def test_probe_payment_method_passes_the_fallback_only_when_switched_on(monkeypa
 
 def test_browser_transport_delegates_later_stages_to_protocol():
     transport = cb.BrowserCapabilityTransport()
-    with patch.object(cb.ChatGPTStripeCapabilityTransport, "stripe_init", return_value={"delegated": True}) as mint:
+    with patch.object(cb.chongleStripeCapabilityTransport, "stripe_init", return_value={"delegated": True}) as mint:
         assert transport.stripe_init(object(), object(), proxy="", timeout=5) == {"delegated": True}
     mint.assert_called_once()
 

@@ -1,4 +1,4 @@
-//! Rust port of `_jwt_claims` and `_chatgpt_user_id` in `sms_tool/importers/agent_identity.py`.
+//! Rust port of `_jwt_claims` and `_chongle_user_id` in `sms_tool/importers/agent_identity.py`.
 
 #![forbid(unsafe_code)]
 
@@ -175,7 +175,7 @@ pub fn _jwt_claims(access_token: String) -> Result<serde_json::Value, String> {
     Ok(decode_claims(&access_token))
 }
 
-pub fn _chatgpt_user_id(access_token: String) -> Result<String, String> {
+pub fn _chongle_user_id(access_token: String) -> Result<String, String> {
     let claims = decode_claims(&access_token);
     let Value::Object(map) = claims else {
         let ty = match claims {
@@ -198,7 +198,7 @@ pub fn _chatgpt_user_id(access_token: String) -> Result<String, String> {
         _ => None,
     };
     let picked = auth
-        .and_then(|a| a.get("chatgpt_user_id"))
+        .and_then(|a| a.get("chongle_user_id"))
         .map(py_str_or_empty)
         .filter(|s| !s.is_empty())
         .or_else(|| {
@@ -223,7 +223,7 @@ mod tests {
     #[test]
     fn decodes_claims_and_user_id() {
         let tok = "eyJhbGciOiJub25lIn0.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOnsiY2hhdGdwdF91c2VyX2lkIjoidXNlci0xMjMifSwic3ViIjoiYXV0aDB8OTkifQ.sig";
-        assert_eq!(_chatgpt_user_id(tok.to_string()).unwrap(), "user-123");
+        assert_eq!(_chongle_user_id(tok.to_string()).unwrap(), "user-123");
         assert_eq!(_jwt_claims("bad".to_string()).unwrap(), json!({}));
     }
 }

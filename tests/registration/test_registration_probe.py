@@ -81,8 +81,8 @@ def test_classify_otp_without_mode_is_unknown():
     assert (status, reason) == (rp.STATUS_UNKNOWN, "email_verification_without_mode")
 
 
-def test_classify_chatgpt_login_landing_is_unknown():
-    status, _ = rp.classify_registration_landing("https://chatgpt.com/auth/login")
+def test_classify_chongle_login_landing_is_unknown():
+    status, _ = rp.classify_registration_landing("https://chongle.com/auth/login")
     assert status == rp.STATUS_UNKNOWN
 
 

@@ -3,7 +3,7 @@
 Why this exists
 ---------------
 ``tests/conftest.py`` creates a temporary config directory and exports it as
-``GPT_REGISTER_CONFIG_DIR`` before any ``sms_tool`` import. The pytest
+``chongle_REGISTER_CONFIG_DIR`` before any ``sms_tool`` import. The pytest
 *controller* imports that file too, and xdist workers are subprocesses that
 inherit the controller's environment -- so the naive form of that fixture hands
 all four workers the SAME directory.
@@ -12,10 +12,10 @@ Each worker then runs the first-load migration (legacy ``config.json`` -> the
 proxy/runtime/payment shards) at the same moment. ``load_merged_config`` treats
 "any shard exists" as "the sharded layout is authoritative" and deliberately
 never backfills from the legacy file, so a worker that looks while only
-``proxy.json`` is published sees a config with no ``chatgpt`` section:
+``proxy.json`` is published sees a config with no ``chongle`` section:
 
     ERROR collecting tests/mailbox/test_email_otp_filtering.py
-    sms_tool.config.schema.ConfigError: chatgpt must be an object
+    sms_tool.config.schema.ConfigError: chongle must be an object
 
 That is the 2026-10-23 CI failure: both runs died on that one file (gw1 in one
 run, gw2 in the other), because it imports ``sms_tool.registration`` -- which
@@ -39,8 +39,8 @@ from typing import TypedDict, cast
 ROOT = Path(__file__).resolve().parents[2]
 CONFTEST = ROOT / "tests" / "conftest.py"
 
-CONFIG_DIR_ENV = "GPT_REGISTER_CONFIG_DIR"
-CONFIG_DIR_OWNER_ENV = "GPT_REGISTER_TEST_CONFIG_DIR_OWNER"
+CONFIG_DIR_ENV = "chongle_REGISTER_CONFIG_DIR"
+CONFIG_DIR_OWNER_ENV = "chongle_REGISTER_TEST_CONFIG_DIR_OWNER"
 WORKER_ENV = "PYTEST_XDIST_WORKER"
 _PROBE_PREFIX = "config-dir-probe:"
 
@@ -126,13 +126,13 @@ def test_worker_does_not_reuse_the_controller_directory() -> None:
 
     assert worker["dir"] != controller["dir"], (
         "an xdist worker inherited the controller's config directory; all workers then migrate "
-        "the same directory concurrently and a partial shard set reads as 'chatgpt must be an object'"
+        "the same directory concurrently and a partial shard set reads as 'chongle must be an object'"
     )
     assert worker["config_json"] is True, "a worker's own directory must be seeded as well"
 
 
 def test_operator_supplied_directory_is_never_replaced(tmp_path: Path) -> None:
-    """An explicit ``GPT_REGISTER_CONFIG_DIR`` is an operator decision, worker or not."""
+    """An explicit ``chongle_REGISTER_CONFIG_DIR`` is an operator decision, worker or not."""
     chosen = str(tmp_path / "operator_config")
     worker = _probe(
         {

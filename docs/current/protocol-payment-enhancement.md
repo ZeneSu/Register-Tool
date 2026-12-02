@@ -92,7 +92,7 @@ Load-bearing rules:
   `BatchCircuitBreaker` only trips on `network` / `auth_state`.
 * **Stripe is a separate egress gate, and no longer a hard one.**
   `_stripe_preflight` probes `https://api.stripe.com/` through the candidate
-  pool before any account. A proxy can answer `chatgpt.com` with 200 and still
+  pool before any account. A proxy can answer `chongle.com` with 200 and still
   deny Stripe at the tunnel (measured 2026-10-27: all nine proxylane exits
   returned `503 Target host denied`). A failed preflight now **warns and keeps
   going** (`batch_warning` + `summary.warnings` + first denial host/status),
@@ -107,7 +107,7 @@ Load-bearing rules:
   is passed as *explicit* egress input, so it outranks the registration proxy
   that the desktop always also passes; the desktop pool stays as a fallback.
   When empty, the promotion lane is used unchanged. This exists because the
-  registration pool is a ChatGPT edge, not a Stripe edge.
+  registration pool is a chongle edge, not a Stripe edge.
 * **Rotation moves exactly one step per attempt.** The batch resolves the whole
   egress order once (`_routing_inputs`: dedicated pool, then the desktop route)
   and hands one candidate per attempt with `pinned_proxy=True`, which puts that
@@ -130,14 +130,14 @@ Load-bearing rules:
   already found 0/N Stripe-reachable candidates. Measured 2026-10-27: two
   accounts burnt 3 attempts each (54 s + 43 s) against a pool the preflight had
   just proven dead. A risk refusal (`400 unusual activity`) keeps rotating: it
-  happens on `chatgpt.com` and *is* exit-dependent. The rule "an HTTP answer
+  happens on `chongle.com` and *is* exit-dependent. The rule "an HTTP answer
   proves the exit worked, so do not rotate" reads `status_code`, which
   `check_payment_qualification` now carries from the first non-eligible row
   (`_method_row` keeps `http_status` / `retryable`) — before that the field was
   dropped and the rule could never see a status.
 * **The egress preflight probes the head first.** `_stripe_preflight` dials
   `candidates[0]` alone; only a denial widens to the rest in parallel, so a
-  healthy pool costs **one** request instead of nine. The `chatgpt.com` preflight
+  healthy pool costs **one** request instead of nine. The `chongle.com` preflight
   samples `PREFLIGHT_SAMPLE` and reports `sampled` / `pool` separately, so the
   abort line says "抽样的 3 条（池内共 9 条）" instead of implying all nine died.
 * **The account badge keeps the failure's flavour.** `_aggregate_label` consults

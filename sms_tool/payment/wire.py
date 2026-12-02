@@ -21,7 +21,7 @@ r"""中性支付内核 —— Checkout 原语、会话工厂与共享失败词�
 
 依赖方向: ``paypal_extract`` -> 本模块。本模块**不得** import
 ``paypal_extract`` / ``pp_link_helpers`` / ``checkout_contract`` /
-``paypal_proxy`` —— 那会把 PayPal 专属依赖拉回中性内核。``CHATGPT_TIMEOUT``
+``paypal_proxy`` —— 那会把 PayPal 专属依赖拉回中性内核。``chongle_TIMEOUT``
 取自 ``timeouts``（常量唯一来源），而不是从 ``pp_link_helpers`` 转一手。
 """
 
@@ -38,7 +38,7 @@ import requests
 
 from ..transport.auth_headers import AUTH_FINGERPRINT_PROFILES
 
-from ..kernel.timeouts import CHATGPT_TIMEOUT
+from ..kernel.timeouts import chongle_TIMEOUT
 from ..kernel.native_loader import load_native_module
 
 # curl_cffi functional API (preferred for checkout to avoid Session cookie conflicts)
@@ -59,7 +59,7 @@ _NATIVE_SCALAR_TYPES = (str, type(None), bool, int, float)
 # ``docs/architecture.md`` Boundary Rule 20 gives this module -- nothing more.
 #
 # Deliberately **not** here: ``json`` / ``re`` / ``urlsplit`` / ``requests`` /
-# ``curl_requests`` / ``AUTH_FINGERPRINT_PROFILES`` / ``CHATGPT_TIMEOUT``.  Those
+# ``curl_requests`` / ``AUTH_FINGERPRINT_PROFILES`` / ``chongle_TIMEOUT``.  Those
 # are this module's own imports, not symbols it owns; declaring them would repeat
 # the mechanical-split leak that put ``json`` and ``re`` into
 # ``paypal_link.__all__`` (see ``tests/governance/test_all_export_hygiene.py``).  They stay
@@ -260,7 +260,7 @@ def _checkout_headers(access_token, cookie_header="", extra_headers=None):
     headers = {
         "Authorization": f"Bearer {access_token}",
         "Accept": "application/json",
-        "Referer": endpoints.CHATGPT_ORIGIN,
+        "Referer": endpoints.chongle_ORIGIN,
         "User-Agent": _CHECKOUT_FINGERPRINT["user_agent"],
     }
     if cookie_header:
@@ -272,7 +272,7 @@ def _checkout_headers(access_token, cookie_header="", extra_headers=None):
     return headers
 
 
-#: The Checkout *create* path. Only this route needs the ``chatgpt_checkout``
+#: The Checkout *create* path. Only this route needs the ``chongle_checkout``
 #: Sentinel pair; update/taxes/approve/confirm carry their own gates.
 _CHECKOUT_CREATE_PATH = "/backend-api/payments/checkout"
 
@@ -303,7 +303,7 @@ def _is_checkout_create_url(url):
 
 
 def _checkout_sentinel_headers(cookie_header, extra_headers, proxy):
-    """Advisory ``chatgpt_checkout`` token pair for a Checkout create POST.
+    """Advisory ``chongle_checkout`` token pair for a Checkout create POST.
 
     Without both ``openai-sentinel-token`` and ``openai-sentinel-so-token`` the
     create endpoint answers ``400 unusual activity``. Never fatal: a missing
@@ -320,7 +320,7 @@ def _checkout_sentinel_headers(cookie_header, extra_headers, proxy):
             device_id=device_id,
             proxy=proxy or "",
             cookie_header=str(cookie_header or ""),
-            timeout_seconds=CHATGPT_TIMEOUT,
+            timeout_seconds=chongle_TIMEOUT,
         )
     except Exception:
         return {}
@@ -331,7 +331,7 @@ _ATTESTATION_ENV_KEYS = (
     "MIN_OAICS_ATTESTATION",
     "MIN_GCASH_ATTESTATION",
 )
-_ATTESTATION_FETCH_ENV_KEYS = ("GPT_ATTESTATION_FETCH", "TURB_ATTESTATION_FETCH")
+_ATTESTATION_FETCH_ENV_KEYS = ("chongle_ATTESTATION_FETCH", "TURB_ATTESTATION_FETCH")
 _ATTESTATION_JSON_RE = re.compile(r'\\?"webDeploymentAttestation\\?"\s*:\s*\\?"([^"\\]+)\\?"')
 _ATTESTATION_ALT_RE = re.compile(r"[^A-Za-z0-9]webDeploymentAttestation[=:]\s*[\"']?([A-Za-z0-9._-]+)")
 
@@ -346,7 +346,7 @@ def env_web_deployment_attestation() -> str:
 
 
 def extract_web_deployment_attestation(html: str) -> str:
-    """Extract ``webDeploymentAttestation`` from a ChatGPT HTML/RSC page body."""
+    """Extract ``webDeploymentAttestation`` from a chongle HTML/RSC page body."""
     if _NATIVE_EXTRACT_WEB_DEPLOYMENT_ATTESTATION is not None and isinstance(html, _NATIVE_SCALAR_TYPES):
         return str(_NATIVE_EXTRACT_WEB_DEPLOYMENT_ATTESTATION(html))
     text = str(html or "")
@@ -374,7 +374,7 @@ def fetch_web_deployment_attestation(
     cookie_header: str = "",
     *,
     allow_html_fetch: bool | None = None,
-    timeout: int = CHATGPT_TIMEOUT,
+    timeout: int = chongle_TIMEOUT,
 ) -> str:
     """Resolve ``oai-web-deployment-attestation`` (env override first, opt-in HTML fetch)."""
     direct = env_web_deployment_attestation()
@@ -393,7 +393,7 @@ def fetch_web_deployment_attestation(
     proxies = {"http": proxy, "https": proxy} if proxy else None
     try:
         response = curl_requests.get(
-            endpoints.CHATGPT_ORIGIN,
+            endpoints.chongle_ORIGIN,
             headers=headers,
             proxies=proxies,  # pyright: ignore[reportArgumentType]
             timeout=timeout,
@@ -426,7 +426,7 @@ def _checkout_attestation_headers(
 
 
 def _checkout_post(url, json_body, access_token, cookie_header="", proxy="", timeout=30, extra_headers=None):
-    """Execute a ChatGPT checkout POST using the functional curl_cffi API.
+    """Execute a chongle checkout POST using the functional curl_cffi API.
 
     The functional API (not Session) is required here because ``curl_cffi``
     Session accumulates a Cloudflare ``__cf_bm`` cookie that conflicts with

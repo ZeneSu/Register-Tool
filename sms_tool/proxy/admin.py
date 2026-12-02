@@ -5,7 +5,7 @@ the *pool* rather than about a registration:
 
 * :func:`list_pool` — what is configured right now, credentials masked, plus the
   measured geo/health the process already has cached. No network.
-* :func:`test_pool` — "does this exit reach the ChatGPT edge, and where does it
+* :func:`test_pool` — "does this exit reach the chongle edge, and where does it
   exit from?" One edge probe + one geo pass per entry.
 * :func:`screen_report` — the dual-pass residential screening from
   :mod:`sms_tool.proxy.screening` plus the ASN ranking.

@@ -6,9 +6,9 @@
 # tests/governance/test_python_version_floor.py keeps it equal to every other
 # claim (CI, ruff, pyright, README, preflight, installer).
 [project]
-name = "gpt-register-tool"
+name = "chongel-register-tool"
 version = "0.0.0"
-description = "Windows desktop workbench for ChatGPT account registration, mailbox OTP and protocol payment links"
+description = "Windows desktop workbench for chongle account registration, mailbox OTP and protocol payment links"
 requires-python = ">=3.12"
 
 [tool.ruff]

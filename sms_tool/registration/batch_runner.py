@@ -754,7 +754,7 @@ def run_batch_impl(
         count=count,
     )
     safe_print(f"\n{'=' * 60}")
-    safe_print(f"  ChatGPT Email Batch Registration - {count} accounts")
+    safe_print(f"  chongle Email Batch Registration - {count} accounts")
     safe_print(f"{'=' * 60}\n")
     max_attempts = max(1, min(int(max_attempts or 1), 3))
     retry_delay_seconds = max(0.0, float(retry_delay_seconds or 0.0))

@@ -76,7 +76,7 @@ def test_generate_refuses_offline_method_before_any_checkout_or_subprocess(metho
         _patch_method_offline(method),
         patch(
             "sms_tool.pay_link.base.current_config_data",
-            return_value={"chatgpt": {}, "protocol_payments": {}},
+            return_value={"chongle": {}, "protocol_payments": {}},
         ),
         patch("sms_tool.pay_link.core.PAYMENT_ADAPTERS.execute_mapping") as adapter,
     ):
@@ -95,7 +95,7 @@ def test_generate_probe_only_is_not_refused_as_offline():
         _patch_method_offline("momo"),
         patch(
             "sms_tool.pay_link.base.current_config_data",
-            return_value={"chatgpt": {}, "protocol_payments": {}},
+            return_value={"chongle": {}, "protocol_payments": {}},
         ),
         patch("sms_tool.payment.capability.payment_method_capability_probe", return_value=observation),
     ):

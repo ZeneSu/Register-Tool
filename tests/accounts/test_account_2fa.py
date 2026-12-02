@@ -51,8 +51,8 @@ def test_newly_registered_session_uses_inline_totp_enrollment():
     assert result["ok"] is True
     assert result["totp_secret"] == "JBSWY3DPEHPK3PXPJBSWY3DP"
     assert [url for url, _ in session.post_calls] == [
-        "https://chatgpt.com/backend-api/accounts/mfa/enroll",
-        "https://chatgpt.com/backend-api/accounts/mfa/user/activate_enrollment",
+        "https://chongle.com/backend-api/accounts/mfa/enroll",
+        "https://chongle.com/backend-api/accounts/mfa/user/activate_enrollment",
     ]
 
 
@@ -133,7 +133,7 @@ def test_icloud_registration_reuses_mailbox_for_reauth_otp(monkeypatch):
     assert polled["excluded_otps"] == {"123456"}
 
 
-def test_trigger_password_reauth_targets_chatgpt_base():
+def test_trigger_password_reauth_targets_chongle_base():
     class ReauthFakeResponse(FakeResponse):
         def raise_for_status(self):
             return None
@@ -153,15 +153,15 @@ def test_trigger_password_reauth_targets_chatgpt_base():
         base_headers={},
     )
     assert auth_url == "https://auth.openai.com/authorize?x=1"
-    assert posted[0][0].startswith("https://chatgpt.com/api/auth/signin/openai?")
+    assert posted[0][0].startswith("https://chongle.com/api/auth/signin/openai?")
 
 
-def test_mfa_headers_follow_active_geo_locale_and_otp_validate_avoids_chatgpt_only_ids():
+def test_mfa_headers_follow_active_geo_locale_and_otp_validate_avoids_chongle_only_ids():
     from sms_tool.transport.auth_headers import set_fingerprint_geo
 
     set_fingerprint_geo("JP")
     try:
-        headers = account_2fa._mfa_chatgpt_headers("at-1", "did-1", {}, include_content_type=True)
+        headers = account_2fa._mfa_chongle_headers("at-1", "did-1", {}, include_content_type=True)
         assert headers["oai-language"] == "ja-JP"
         assert headers["oai-device-id"] == "did-1"
         assert headers["Authorization"] == "Bearer at-1"
@@ -177,10 +177,10 @@ def test_mfa_headers_follow_active_geo_locale_and_otp_validate_avoids_chatgpt_on
     class CaptureSession:
         def post(self, url, **kwargs):
             posted.append((url, kwargs))
-            return OkResp({"continue_url": "https://chatgpt.com/api/auth/callback/openai"})
+            return OkResp({"continue_url": "https://chongle.com/api/auth/callback/openai"})
 
     cont = account_2fa._validate_email_otp(CaptureSession(), "123456", {"oai-device-id": "leaked"})
-    assert cont.startswith("https://chatgpt.com/")
+    assert cont.startswith("https://chongle.com/")
     sent_headers = {k.lower(): v for k, v in posted[0][1]["headers"].items()}
     assert "x-access-flow-invocation-id" in sent_headers
     assert "oai-device-id" not in sent_headers

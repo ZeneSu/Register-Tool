@@ -11,7 +11,7 @@ def test_account_lifecycle_deletes_row_and_archives_session(tmp_path):
     session = sessions / "session_delete@example.com_1786415260.json"
     session.write_text(json.dumps({"email": "delete@example.com"}), encoding="utf-8")
     config = {
-        "chatgpt": {},
+        "chongle": {},
         "storage": {"sqlite_path": str(database)},
         "output": {"directory": str(sessions)},
         "protocol_payments": {"matrix": {"cells": []}},
@@ -35,7 +35,7 @@ def test_account_lifecycle_removes_all_supported_mailbox_line_shapes(tmp_path):
         encoding="utf-8",
     )
     config = {
-        "chatgpt": {},
+        "chongle": {},
         "email_registration": {"pool_files": [str(pool)]},
         "storage": {"sqlite_path": str(tmp_path / "accounts.sqlite3")},
         "output": {"directory": str(tmp_path / "sessions")},
@@ -53,7 +53,7 @@ def test_account_lifecycle_delete_many_preserves_order_and_shared_mailbox_file(t
         encoding="utf-8",
     )
     config = {
-        "chatgpt": {},
+        "chongle": {},
         "email_registration": {"pool_files": [str(pool)]},
         "storage": {"sqlite_path": str(tmp_path / "accounts.sqlite3")},
         "output": {"directory": str(tmp_path / "sessions")},
@@ -84,7 +84,7 @@ def test_account_lifecycle_fuzzy_deletes_at_plus_alias(tmp_path):
         encoding="utf-8",
     )
     config = {
-        "chatgpt": {},
+        "chongle": {},
         "email_registration": {"pool_files": [str(pool)]},
         "storage": {"sqlite_path": str(database)},
         "output": {"directory": str(tmp_path / "sessions")},
@@ -111,7 +111,7 @@ def test_account_lifecycle_fuzzy_match_does_not_over_delete(tmp_path):
     that merely shares a local-part prefix."""
     database = tmp_path / "accounts.sqlite3"
     config = {
-        "chatgpt": {},
+        "chongle": {},
         "storage": {"sqlite_path": str(database)},
         "output": {"directory": str(tmp_path / "sessions")},
         "protocol_payments": {"matrix": {"cells": []}},
@@ -156,7 +156,7 @@ def test_account_lifecycle_session_archive_does_not_parse_every_session(tmp_path
     match.write_text(json.dumps({"email": "target+tag@example.com"}), encoding="utf-8")
 
     config = {
-        "chatgpt": {},
+        "chongle": {},
         "storage": {"sqlite_path": str(tmp_path / "accounts.sqlite3")},
         "output": {"directory": str(sessions)},
         "protocol_payments": {"matrix": {"cells": []}},

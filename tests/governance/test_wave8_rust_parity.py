@@ -76,7 +76,7 @@ def test_codex_jwt_rust_matches_python_fallback(monkeypatch: pytest.MonkeyPatch)
         "a..c",
         "a.中文.c",
         f"h.{_b64u({'sub': 'auth0|1', 'exp': 1900000000})}.s",
-        f"h.{_b64u({'https://api.openai.com/auth': {'chatgpt_account_id': 'acct-1', 'chatgpt_plan_type': 'plus'}})}.s",
+        f"h.{_b64u({'https://api.openai.com/auth': {'chongle_account_id': 'acct-1', 'chongle_plan_type': 'plus'}})}.s",
         f"h.{_b64u([1, 2, 3])}.s",
     ]
     rust_out = [codex_export._jwt_claims(t) for t in tokens]

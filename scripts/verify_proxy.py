@@ -3,8 +3,8 @@
 
 用法:
   python scripts/verify_proxy.py
-  python scripts/verify_proxy.py --chatgpt
-  python scripts/verify_proxy.py --chatgpt --timeout 20
+  python scripts/verify_proxy.py --chongle
+  python scripts/verify_proxy.py --chongle --timeout 20
 """
 
 from __future__ import annotations
@@ -54,13 +54,13 @@ def _load_config():
 
 
 def _chat_base(config):
-    chatgpt = config.get("chatgpt")
-    if not isinstance(chatgpt, dict):
-        chatgpt = {}
-    return str(chatgpt.get("chat_base_url") or DEFAULT_CHAT_BASE).rstrip("/") or DEFAULT_CHAT_BASE
+    chongle = config.get("chongle")
+    if not isinstance(chongle, dict):
+        chongle = {}
+    return str(chongle.get("chat_base_url") or DEFAULT_CHAT_BASE).rstrip("/") or DEFAULT_CHAT_BASE
 
 
-def _report(label, proxy, config, *, with_chatgpt, timeout):
+def _report(label, proxy, config, *, with_chongle, timeout):
     """Print one proxy's connectivity result and, when asked, its edge verdict."""
     print(f"\n[{label}] {redact_proxy_url(proxy)}")
     if not proxy:
@@ -71,21 +71,21 @@ def _report(label, proxy, config, *, with_chatgpt, timeout):
         print(f"  [OK] IP: {result['ip']}  国家: {result['country']}  城市: {result['city']}")
     else:
         print(f"  [FAIL] {result['error']}")
-    if with_chatgpt:
+    if with_chongle:
         verdict = probe_openai_edge(proxy, chat_base=_chat_base(config), timeout=timeout)
         detail = f"http {verdict.http_status}" if verdict.http_status else (verdict.error or "-")
         if verdict.blocked_by_cloudflare:
             detail += " cloudflare-challenge"
         flag = "OK" if verdict.status == CLEAN else "FAIL"
-        print(f"  [{flag}] chatgpt-edge: {verdict.status} ({detail}, {verdict.elapsed_ms}ms)")
+        print(f"  [{flag}] chongle-edge: {verdict.status} ({detail}, {verdict.elapsed_ms}ms)")
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="验证代理配置（连通性，可选 ChatGPT 边缘探测）")
+    parser = argparse.ArgumentParser(description="验证代理配置（连通性，可选 chongle 边缘探测）")
     parser.add_argument(
-        "--chatgpt",
+        "--chongle",
         action="store_true",
-        help="额外匿名探测 ChatGPT 登录边缘（只读）：区分 clean / blocked / degraded / dead",
+        help="额外匿名探测 chongle 登录边缘（只读）：区分 clean / blocked / degraded / dead",
     )
     parser.add_argument("--timeout", type=float, default=15.0, help="边缘探测超时秒数（默认 15）")
     args = parser.parse_args(argv)
@@ -99,10 +99,10 @@ def main(argv=None):
     stage_proxies = paypal_cfg.get("stage_proxies") or {}
 
     print("=" * 60)
-    print("代理配置验证" + ("（含 ChatGPT 边缘探测）" if args.chatgpt else ""))
+    print("代理配置验证" + ("（含 chongle 边缘探测）" if args.chongle else ""))
     print("=" * 60)
 
-    _report("默认代理", default_proxy, cfg, with_chatgpt=args.chatgpt, timeout=args.timeout)
+    _report("默认代理", default_proxy, cfg, with_chongle=args.chongle, timeout=args.timeout)
 
     if pool:
         print(f"\n[代理池] ({len(pool)} 个)")
@@ -110,9 +110,9 @@ def main(argv=None):
             result = test_proxy(proxy)
             status = f"OK IP={result['ip']} {result['country']}" if result["ok"] else f"FAIL {result['error']}"
             print(f"  [{i}] {redact_proxy_url(proxy)} -> {status}")
-            if args.chatgpt:
+            if args.chongle:
                 verdict = probe_openai_edge(proxy, chat_base=_chat_base(cfg), timeout=args.timeout)
-                print(f"      chatgpt-edge: {verdict.status} (http {verdict.http_status or verdict.error})")
+                print(f"      chongle-edge: {verdict.status} (http {verdict.http_status or verdict.error})")
 
     if paypal_proxies:
         print(f"\n[PayPal 代理] ({len(paypal_proxies)} 个)")
@@ -132,8 +132,8 @@ def main(argv=None):
             print(f"  {stage}: {redact_proxy_url(proxy)} -> {status}")
 
     print("\n[直连]")
-    if args.chatgpt:
-        _report("直连", None, cfg, with_chatgpt=False, timeout=args.timeout)
+    if args.chongle:
+        _report("直连", None, cfg, with_chongle=False, timeout=args.timeout)
     result = test_proxy(None)
     if result["ok"]:
         print(f"  [OK] IP: {result['ip']}  国家: {result['country']}  城市: {result['city']}")

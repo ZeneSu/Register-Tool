@@ -41,19 +41,19 @@ _PASSKEY_CLIENT_CAPABILITIES = "11111"
 
 _CC_CAPS = "login_methods"
 
-#: turb's authorize context (`core/chatgpt_auth.py::_ensure_authorize_context`),
+#: turb's authorize context (`core/chongle_auth.py::_ensure_authorize_context`),
 #: measured on a 2026-09-14 successful sample: it *removes*
 #: ``ext-passkey-client-capabilities`` and declares the two-token capability
 #: list plus an explicit OAuth return target.  Kept as constants so the
 #: toggle's mechanism line and the request builder cannot drift.
-_TURB_CC_CAPS = "login_methods chatgpt_login_finalizer_v1"
-_TURB_AUTH_RETURN_TARGET = "chatgpt_home"
+_TURB_CC_CAPS = "login_methods chongle_login_finalizer_v1"
+_TURB_AUTH_RETURN_TARGET = "chongle_home"
 _NATIVE_SCALAR_TYPES = (str, type(None), bool, int, float)
 
 _NATIVE_AUTH_FLOW_STEPS = load_native_module(
     "sms-registration-rs", "sms_registration_rs.auth_flow_steps", "RUST_ANYTHING_UNIT_AUTH_FLOW_STEPS"
 )
-_NATIVE_IS_CHATGPT_AUTH_LOGIN_LANDING = getattr(_NATIVE_AUTH_FLOW_STEPS, "_is_chatgpt_auth_login_landing", None)
+_NATIVE_IS_chongle_AUTH_LOGIN_LANDING = getattr(_NATIVE_AUTH_FLOW_STEPS, "_is_chongle_auth_login_landing", None)
 _NATIVE_IS_SIGNUP_PASSWORD_PAGE = getattr(_NATIVE_AUTH_FLOW_STEPS, "_is_signup_password_page", None)
 _NATIVE_IS_SIGNUP_PASSWORD_STEP = getattr(_NATIVE_AUTH_FLOW_STEPS, "_is_signup_password_step", None)
 _NATIVE_IS_EMAIL_VERIFICATION_STEP = getattr(_NATIVE_AUTH_FLOW_STEPS, "_is_email_verification_step", None)
@@ -61,13 +61,13 @@ _NATIVE_SO_TOKEN_FLOW = getattr(_NATIVE_AUTH_FLOW_STEPS, "so_token_flow", None)
 _NATIVE_SAME_FLOW_SO_TOKEN = getattr(_NATIVE_AUTH_FLOW_STEPS, "same_flow_so_token", None)
 
 
-def _is_chatgpt_auth_login_landing(url):
-    if _NATIVE_IS_CHATGPT_AUTH_LOGIN_LANDING is not None and (url is None or isinstance(url, str)):
-        return bool(_NATIVE_IS_CHATGPT_AUTH_LOGIN_LANDING(url))
+def _is_chongle_auth_login_landing(url):
+    if _NATIVE_IS_chongle_AUTH_LOGIN_LANDING is not None and (url is None or isinstance(url, str)):
+        return bool(_NATIVE_IS_chongle_AUTH_LOGIN_LANDING(url))
     parsed = urlparse(url or "")
     host = (parsed.netloc or "").lower()
     path = (parsed.path or "").rstrip("/").lower()
-    return host.endswith("chatgpt.com") and path in {"/auth/login", "/auth/log-in"}
+    return host.endswith("chongle.com") and path in {"/auth/login", "/auth/log-in"}
 
 
 def _is_signup_password_page(url):
@@ -438,10 +438,10 @@ def _turb_signin_authorize_context_enabled():
     **Why this exists.**  The 2026-10-07/08 signin series tested ``screen_hint``,
     ``prompt`` and ``locale`` -- one field each -- and none of them moved the
     server off ``passwordless_*``.  A 2026-10-10 function-by-function diff
-    against ``myfanhua/turb-gpt-free-register@ffcda12`` found the *rest* of the
+    against ``myfanhua/turb-chongle-free-register@ffcda12`` found the *rest* of the
     context this repo sends differs, and turb's own comment dates the change to
-    a successful 2026-09-14 sample (``core/chatgpt_auth.py:17``): "signin 不再主动
-    携带 passkey capabilities；authorize 使用两个 ccaps，并明确返回 ChatGPT 首页".
+    a successful 2026-09-14 sample (``core/chongle_auth.py:17``): "signin 不再主动
+    携带 passkey capabilities；authorize 使用两个 ccaps，并明确返回 chongle 首页".
 
     The bundle, exactly as turb builds it:
 
@@ -450,8 +450,8 @@ def _turb_signin_authorize_context_enabled():
       ``device_id``, ``ext-passkey-client-capabilities=11111`` and
       ``ccaps=login_methods``.
     * **authorize URL** drops ``ext-passkey-client-capabilities``, sets
-      ``ccaps=login_methods chatgpt_login_finalizer_v1``, and adds
-      ``auth_return_target_category=chatgpt_home`` plus ``ui_locales``.
+      ``ccaps=login_methods chongle_login_finalizer_v1``, and adds
+      ``auth_return_target_category=chongle_home`` plus ``ui_locales``.
 
     These five parameters are one coherent manipulation (turb changed them
     together against the same HAR), so they ship as one toggle rather than five
@@ -513,7 +513,7 @@ def _is_about_you_step(url, payload=None):
     session, and the caller's ``/api/auth/session`` poll answers
     ``keys=['WARNING_BANNER']`` with no ``accessToken``.
 
-    ``turb-gpt-free-register`` reaches the same verdict from the same signal
+    ``turb-chongle-free-register`` reaches the same verdict from the same signal
     (``account_liveness.py``): ``"该邮箱登录后进入资料页，疑似不是完整已注册账号"``.
     """
     parsed = urlparse(url or "")
